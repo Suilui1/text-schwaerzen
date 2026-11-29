@@ -202,9 +202,15 @@ jobs:
           Terminal=false
           Categories=Utility;Graphics;
           MENUE
-          cat > deb/DEBIAN/control <<'CONTROL'
+          # Fassung aus dem Quelltext lesen, nicht fest eintragen (29.11.2026: im Paket
+          # stand 2.9.0, während die Veröffentlichung 2.10.0 hieß).
+          FASSUNG=$(python3 -c "import re,pathlib; \
+            print(re.search(r'__fassung__ = \"([^\"]+)\"', \
+            pathlib.Path('textschwaerzen/__init__.py').read_text(encoding='utf-8')).group(1))")
+          echo "Fassung im Paket: $FASSUNG"
+          cat > deb/DEBIAN/control <<CONTROL
           Package: text-schwaerzen
-          Version: 2.9.0
+          Version: $FASSUNG
           Section: utils
           Priority: optional
           Architecture: all
