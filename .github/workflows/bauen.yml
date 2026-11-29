@@ -268,8 +268,9 @@ jobs:
           # Zwischendatei liegt standardmäßig in einem kleinen temporären Bereich.
           df -h / || true
           rm -rf ~/Library/Caches/pip ~/.cache/pip 2>/dev/null || true
-          hdiutil create -volname "Text schwärzen" -srcfolder paket -ov -format UDZO \
-                         -tmpdir "$PWD" "Text-schwaerzen-macos.dmg"
+          # hdiutil kennt kein -tmpdir; die Zwischendatei folgt TMPDIR.
+          TMPDIR="$PWD" hdiutil create -volname "Text schwärzen" -srcfolder paket \
+                         -ov -format UDZO "Text-schwaerzen-macos.dmg"
           df -h / || true
           ls -lh "Text-schwaerzen-macos.dmg"
           cd paket && zip -r "../${{ matrix.paket }}" . >/dev/null
