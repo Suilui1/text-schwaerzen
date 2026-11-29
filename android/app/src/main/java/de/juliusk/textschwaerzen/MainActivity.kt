@@ -1258,7 +1258,15 @@ class MainActivity : AppCompatActivity() {
                     put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
                 }
             }
-            val ziel = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, werte)
+            // MediaStore.Downloads gibt es erst ab Android 10 (API 29). Vorher zeigt der
+            // Sammeleintrag auf den allgemeinen Speicher — gefunden von Android Lint
+            // (29.11.2026: „Field requires API level 29 (current min is 24)").
+            val sammlung = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            } else {
+                MediaStore.Files.getContentUri("external")
+            }
+            val ziel = contentResolver.insert(sammlung, werte)
             ziel?.let {
                 contentResolver.openOutputStream(it)?.use { strom ->
                     strom.write(text.toByteArray(Charsets.UTF_8))
