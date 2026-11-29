@@ -623,6 +623,12 @@ class App:
             threading.Thread(target=lauf, daemon=True).start()
 
             def nachsehen(versuche=20):
+                # Fenster kann inzwischen geschlossen sein (nach dem Test oder Beenden).
+                try:
+                    if not self.wurzel.winfo_exists():
+                        return
+                except Exception:      # noqa: BLE001  (Fenster weg, nichts zu tun)
+                    return
                 if ergebnis["stand"] is None:
                     if versuche > 0:
                         self.wurzel.after(500, lambda: nachsehen(versuche - 1))
