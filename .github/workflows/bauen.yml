@@ -248,6 +248,24 @@ jobs:
             Text-schwaerzen-linux.deb
           retention-days: 1
 
+      - name: macOS-App kennzeichnen (Fassung und Buendelkennung)
+        if: matrix.system == 'macos'
+        # Im Buendel stand 0.0.0 und die Kennung »Text-schwaerzen« (PyInstaller-Vorgabe).
+        # Gemessen am 29.11.2026 im gebauten DMG: PlistBuddy zeigte
+        # CFBundleShortVersionString 0.0.0 — Fassung im Finder und im PKG passte nicht zur App.
+        run: |
+          FASSUNG=$(python3 -c "import re,pathlib; print(re.search(r'__fassung__ = \"([^\"]+)\"', pathlib.Path('textschwaerzen/__init__.py').read_text(encoding='utf-8')).group(1))")
+          echo "Fassung: $FASSUNG"
+          P="dist/Text-schwaerzen.app/Contents/Info.plist"
+          for schluessel in CFBundleShortVersionString CFBundleVersion; do
+            /usr/libexec/PlistBuddy -c "Set :$schluessel $FASSUNG" "$P" 2>/dev/null \
+              || /usr/libexec/PlistBuddy -c "Add :$schluessel string $FASSUNG" "$P"
+          done
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier de.julius-k.text-schwaerzen" "$P" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string de.julius-k.text-schwaerzen" "$P"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$P"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$P"
+
       - name: macOS-App ad-hoc signieren
         if: matrix.system == 'macos'
         # Ohne Signatur meckert Gatekeeper beim ersten Start („unbekannter Entwickler").
