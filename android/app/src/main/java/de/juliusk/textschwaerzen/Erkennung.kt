@@ -164,9 +164,11 @@ fun schwaerzen(bild: Bitmap, erkennung: Erkennung, modus: String,
         var treffer = 0
         for (wort in woerter) {
             if (wort.text.trim().lowercase() !in gesucht) continue
+            val h = (wort.unten - wort.oben).coerceAtLeast(1)
+            val r = (h / 6).coerceAtLeast(4)
             zeichner.drawRect(
-                (wort.links - 2).toFloat(), (wort.oben - 4).toFloat(),
-                (wort.rechts + 2).toFloat(), (wort.unten + 4).toFloat(), stift
+                (wort.links - r).toFloat(), (wort.oben - r).toFloat(),
+                (wort.rechts + r).toFloat(), (wort.unten + r).toFloat(), stift
             )
             treffer++
         }
@@ -176,12 +178,20 @@ fun schwaerzen(bild: Bitmap, erkennung: Erkennung, modus: String,
             val text = zeile.joinToString(" ") { it.text }
             val arten = Regeln.treffer(text, modus)
             if (arten.isEmpty()) continue
-            for (wort in zeile) {
-                zeichner.drawRect(
-                    (wort.links - 2).toFloat(), (wort.oben - 4).toFloat(),
-                    (wort.rechts + 2).toFloat(), (wort.unten + 4).toFloat(), stift
-                )
-            }
+            // EIN Kasten je Zeile statt je Wort (29.11.2026, im Emulator gesehen):
+            // Bei Wort-Kästen blieben die Zwischenräume weiß, und Buchstaben, die die
+            // Texterkennung nicht zum Wort zählte (z. B. ein „s" am Wortrand), standen
+            // weiter lesbar da. Die Zeile wird deshalb vom ersten bis zum letzten Wort
+            // durchgehend geschwärzt, mit Rand nach allen Seiten.
+            val hoehe = (zeile.maxOf { it.unten } - zeile.minOf { it.oben }).coerceAtLeast(1)
+            val rand = (hoehe / 6).coerceAtLeast(4)
+            zeichner.drawRect(
+                (zeile.minOf { it.links } - rand).toFloat(),
+                (zeile.minOf { it.oben } - rand).toFloat(),
+                (zeile.maxOf { it.rechts } + rand).toFloat(),
+                (zeile.maxOf { it.unten } + rand).toFloat(),
+                stift
+            )
             for (art in arten) zaehler[art] = (zaehler[art] ?: 0) + 1
         }
     }
