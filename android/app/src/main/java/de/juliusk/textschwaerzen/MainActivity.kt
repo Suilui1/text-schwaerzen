@@ -1352,19 +1352,20 @@ class MainActivity : AppCompatActivity() {
 
     /** Hell, Dunkel oder wie das Gerät. */
     private fun darstellungWaehlen() {
-        val namen = arrayOf("Wie das Gerät", "Hell", "Dunkel")
-        val reihenfolge = arrayOf(Darstellung.Modus.SYSTEM, Darstellung.Modus.HELL,
-                                  Darstellung.Modus.DUNKEL)
-        val jetzt = reihenfolge.indexOf(Darstellung.modus(this)).coerceAtLeast(0)
+        // Seit 29.11.2026 dieselben fünf Paletten wie am Rechner (Tag, Abend, Nacht,
+        // Kunstlicht neutral, Kunstlicht warm) plus „Wie das Gerät".
+        val reihenfolge = Darstellung.Farbsatz.values()
+        val namen = reihenfolge.map { it.anzeige }.toTypedArray()
+        val jetzt = reihenfolge.indexOf(Darstellung.farbsatz(this)).coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle(Texte.t("darstellung"))
-            .setItems(arrayOf("Farbschema: " + namen[jetzt],
+            .setItems(arrayOf("Farbsatz: " + namen[jetzt],
                               "Stil: " + Darstellung.stil(this).anzeige)) { _, was ->
                 if (was == 0) {
                     AlertDialog.Builder(this)
-                        .setTitle("Farbschema")
+                        .setTitle("Farbsatz")
                         .setSingleChoiceItems(namen, jetzt) { _, welcher ->
-                            Darstellung.setzeModus(this, reihenfolge[welcher])
+                            Darstellung.setzeFarbsatz(this, reihenfolge[welcher])
                             recreate()
                         }
                         .setNegativeButton(Texte.t("abbrechen"), null)

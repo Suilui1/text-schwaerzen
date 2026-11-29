@@ -13,6 +13,13 @@ import java.util.Locale
 object Texte {
 
     private val de = mapOf(
+        "farbsatz" to "Farbsatz",
+        "farbsatz_system" to "Wie das Gerät",
+        "palette_tag" to "Tag",
+        "palette_abend" to "Abend",
+        "palette_nacht" to "Nacht",
+        "palette_kunstlicht_neutral" to "Kunstlicht neutral",
+        "palette_kunstlicht_warm" to "Kunstlicht warm",
         "abbrechen" to "Abbrechen",
         "alles" to "Alles",
         "aus_liste" to "Aus Liste entfernen",
@@ -78,6 +85,13 @@ object Texte {
     )
 
     private val en = mapOf(
+        "farbsatz" to "Colour scheme",
+        "farbsatz_system" to "Follow device",
+        "palette_tag" to "Day",
+        "palette_abend" to "Evening",
+        "palette_nacht" to "Night",
+        "palette_kunstlicht_neutral" to "Artificial light neutral",
+        "palette_kunstlicht_warm" to "Artificial light warm",
         "abbrechen" to "Cancel",
         "alles" to "Everything",
         "aus_liste" to "Remove from list",
@@ -143,6 +157,13 @@ object Texte {
     )
 
     private val fr = mapOf(
+        "farbsatz" to "Jeu de couleurs",
+        "farbsatz_system" to "Comme l'appareil",
+        "palette_tag" to "Jour",
+        "palette_abend" to "Soir",
+        "palette_nacht" to "Nuit",
+        "palette_kunstlicht_neutral" to "Lumière artificielle neutre",
+        "palette_kunstlicht_warm" to "Lumière artificielle chaude",
         "abbrechen" to "Annuler",
         "alles" to "Tout",
         "aus_liste" to "Retirer de la liste",
@@ -208,6 +229,13 @@ object Texte {
     )
 
     private val es = mapOf(
+        "farbsatz" to "Combinación de colores",
+        "farbsatz_system" to "Como el dispositivo",
+        "palette_tag" to "Día",
+        "palette_abend" to "Tarde",
+        "palette_nacht" to "Noche",
+        "palette_kunstlicht_neutral" to "Luz artificial neutra",
+        "palette_kunstlicht_warm" to "Luz artificial cálida",
         "abbrechen" to "Cancelar",
         "alles" to "Todo",
         "aus_liste" to "Quitar de la lista",
@@ -273,6 +301,13 @@ object Texte {
     )
 
     private val zh = mapOf(
+        "farbsatz" to "配色",
+        "farbsatz_system" to "跟随设备",
+        "palette_tag" to "白天",
+        "palette_abend" to "傍晚",
+        "palette_nacht" to "夜晚",
+        "palette_kunstlicht_neutral" to "灯光中性",
+        "palette_kunstlicht_warm" to "灯光暖色",
         "abbrechen" to "取消",
         "alles" to "全部",
         "aus_liste" to "从列表中移除",
