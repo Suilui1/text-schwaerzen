@@ -213,8 +213,14 @@ class PalettenDialog(context: Context) : android.app.AlertDialog.Builder(context
             dialog.findViewById<TextView>(android.R.id.title)?.setTextColor(fs.schrift)
             dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(fs.schrift)
             dialog.findViewById<android.widget.ListView>(android.R.id.list)?.setBackgroundColor(fs.karte)
-            for (i in 0..2) {
-                dialog.getButton(i)?.setTextColor(fs.auswahl)
+            // Die Kennungen sind BUTTON_POSITIVE (-1), BUTTON_NEGATIVE (-2), BUTTON_NEUTRAL (-3).
+            // Mit 0..2 kam immer null zurück — die Knöpfe blieben in der Plattformfarbe
+            // (29.11.2026 im Bild gesehen).
+            for (art in intArrayOf(
+                    android.content.DialogInterface.BUTTON_POSITIVE,
+                    android.content.DialogInterface.BUTTON_NEGATIVE,
+                    android.content.DialogInterface.BUTTON_NEUTRAL)) {
+                dialog.getButton(art)?.setTextColor(fs.auswahl)
             }
         }
     }
