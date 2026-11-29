@@ -130,6 +130,26 @@ data class SchwaeerzErgebnis(val bild: Bitmap, val zaehler: Map<String, Int>, va
  * wie in der Mac-Fassung („Nur markierte Wörter"). Anlaß (27.11.2026): Julius' Wunsch,
  * daß alle Fassungen die Funktionen der Mac-Fassung haben; auf Android fehlte sie.
  */
+/**
+ * Der Kasten einer Zeile: vom linken Rand des ersten bis zum rechten Rand des letzten Worts,
+ * mit Rand nach allen Seiten. Herausgelöst am 29.11.2026, damit die Prüfung ihn messen kann —
+ * vorher stand die Rechnung mitten in der Zeichenschleife und war nicht prüfbar.
+ */
+fun zeilenRahmen(zeile: List<Erkennung.Wort>): android.graphics.Rect? {
+    if (zeile.isEmpty()) return null
+    val hoehe = (zeile.maxOf { it.unten } - zeile.minOf { it.oben }).coerceAtLeast(1)
+    val rand = randFuer(hoehe)
+    return android.graphics.Rect(
+        zeile.minOf { it.links } - rand,
+        zeile.minOf { it.oben } - rand,
+        zeile.maxOf { it.rechts } + rand,
+        zeile.maxOf { it.unten } + rand
+    )
+}
+
+/** Rand um einen Kasten: ein Sechstel der Zeilenhöhe, mindestens 4 Pixel. */
+fun randFuer(hoehe: Int): Int = (hoehe / 6).coerceAtLeast(4)
+
 fun schwaerzen(bild: Bitmap, erkennung: Erkennung, modus: String,
                worte: Set<String> = emptySet()): SchwaeerzErgebnis {
     val kopie = bild.copy(Bitmap.Config.ARGB_8888, true)
@@ -164,8 +184,7 @@ fun schwaerzen(bild: Bitmap, erkennung: Erkennung, modus: String,
         var treffer = 0
         for (wort in woerter) {
             if (wort.text.trim().lowercase() !in gesucht) continue
-            val h = (wort.unten - wort.oben).coerceAtLeast(1)
-            val r = (h / 6).coerceAtLeast(4)
+            val r = randFuer((wort.unten - wort.oben).coerceAtLeast(1))
             zeichner.drawRect(
                 (wort.links - r).toFloat(), (wort.oben - r).toFloat(),
                 (wort.rechts + r).toFloat(), (wort.unten + r).toFloat(), stift
@@ -181,17 +200,9 @@ fun schwaerzen(bild: Bitmap, erkennung: Erkennung, modus: String,
             // EIN Kasten je Zeile statt je Wort (29.11.2026, im Emulator gesehen):
             // Bei Wort-Kästen blieben die Zwischenräume weiß, und Buchstaben, die die
             // Texterkennung nicht zum Wort zählte (z. B. ein „s" am Wortrand), standen
-            // weiter lesbar da. Die Zeile wird deshalb vom ersten bis zum letzten Wort
-            // durchgehend geschwärzt, mit Rand nach allen Seiten.
-            val hoehe = (zeile.maxOf { it.unten } - zeile.minOf { it.oben }).coerceAtLeast(1)
-            val rand = (hoehe / 6).coerceAtLeast(4)
-            zeichner.drawRect(
-                (zeile.minOf { it.links } - rand).toFloat(),
-                (zeile.minOf { it.oben } - rand).toFloat(),
-                (zeile.maxOf { it.rechts } + rand).toFloat(),
-                (zeile.maxOf { it.unten } + rand).toFloat(),
-                stift
-            )
+            // weiter lesbar da.
+            val rahmen = zeilenRahmen(zeile) ?: continue
+            zeichner.drawRect(rahmen, stift)
             for (art in arten) zaehler[art] = (zaehler[art] ?: 0) + 1
         }
     }
