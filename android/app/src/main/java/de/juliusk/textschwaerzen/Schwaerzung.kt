@@ -78,7 +78,7 @@ object Schwaeerzung {
         }
         stift.drawText("GEHEIM 12345", 20f, 100f, maler)
         val vorher = kontrast(bild, 20, 40, 560, 120)
-        val form = Formen.Form("verwischen", 20f, 40f, 560f, 120f)
+        val form = Form("verwischen", 20f, 40f, 560f, 120f)
         Formen.zeichne(bild, listOf(form))
         val nachher = kontrast(bild, 20, 40, 560, 120)
         val urteil = if (nachher <= 40) "in Ordnung" else "ZEICHEN NOCH LESBAR"
