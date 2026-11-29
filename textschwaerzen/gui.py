@@ -687,8 +687,9 @@ class App:
                                      justify="left")
         self.ablage_label.pack(anchor="w", pady=(0, 8))
         # Platz für den Update-Hinweis: erst anlegen, wenn es etwas zu melden gibt.
-        self.update_rahmen = None
-        self.update_knopf = None
+        # mypy braucht die Annotation: erst None, später Frame/Knopf.
+        self.update_rahmen: ttk.Frame | None = None
+        self.update_knopf: ttk.Button | None = None
         self._update_eltern = rahmen
 
         # Info-Knopf bleibt als kleiner Nebenweg erhalten
@@ -887,10 +888,11 @@ class App:
                                 self.t.get("update_aktuell", "Das ist die neueste Fassung (%s).")
                                 % neueste)
             return
-        frage = self.t.get("update_neuer",
-                           "Es gibt eine neuere Fassung: %s\n\nDies ist %s.\n\nZur Veröffentlichung?")
+        frage_text = self.t.get(
+            "update_neuer",
+            "Es gibt eine neuere Fassung: %s\n\nDies ist %s.\n\nZur Veröffentlichung?")
         if messagebox.askyesno(self.t.get("update_titel", "Update-Prüfung"),
-                               frage % (neueste, __kennung__)):
+                               frage_text % (neueste, __kennung__)):
             webbrowser.open("https://github.com/Suilui1/text-schwaerzen/releases")
 
     def groesse_nachziehen(self) -> None:
@@ -979,11 +981,11 @@ class App:
                         lambda d=pfad: self.zeige_im_ordner(d)).pack(side="left", padx=6)
             # Nur den Eintrag wegnehmen — die Datei bleibt (Julius, 25.11.2026).
             ttk.Button(zeile, text=self.t.get("k_entfernen", "Aus Liste entfernen"),
-                       command=lambda d=pfad, z=zeile: self.aus_liste_entfernen(d, z)
+                       command=lambda d=pfad, z=zeile: self.aus_liste_entfernen(d, z)   # type: ignore[misc]
                        ).pack(side="left", padx=2)
             # Löschen NUR für Ergebnisse; bei Originalen ist der Knopf grau.
             loeschen = ttk.Button(zeile, text=self.t.get("k_loeschen", "Löschen"),
-                                  command=lambda d=pfad, z=zeile: self.loesche_aus_liste(d, z))
+                                  command=lambda d=pfad, z=zeile: self.loesche_aus_liste(d, z))   # type: ignore[misc]
             loeschen.pack(side="left", padx=2)
             if not ist_ergebnis(pfad):
                 loeschen.state(["disabled"])
@@ -1294,7 +1296,9 @@ class App:
         leinwand = tk.Canvas(fenster, width=klein.width, height=klein.height)
         leinwand.pack()
         leinwand.create_image(0, 0, anchor="nw", image=foto)
-        leinwand.image = foto  # Referenz halten, sonst verschwindet das Bild
+        # Tk hält Bilder nur, wenn eine Referenz daran hängt — das ist ein Canvas-Attribut,
+        # das mypy nicht kennt.
+        leinwand.image = foto  # type: ignore[attr-defined]
 
         zustand: dict[str, float] = {}
         rechteck: list[int] = [0]

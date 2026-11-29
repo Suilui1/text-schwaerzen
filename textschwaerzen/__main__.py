@@ -124,7 +124,7 @@ def befehlszeile(argumente: list[str]) -> int:
         try:
             bericht_datei.write_text("\n".join(zeilen) + "\n", encoding="utf-8")
         except Exception:
-            bericht_datei = None
+            bericht_datei = None   # type: ignore[assignment]
         for z in zeilen:
             print(z)
         print("Bericht: %s" % (bericht_datei.resolve() if bericht_datei
@@ -156,13 +156,13 @@ def befehlszeile(argumente: list[str]) -> int:
         return 2
 
     worte = {w.strip() for w in a.worte.split(",") if w.strip()}
-    behalten = None
+    behalten: tuple[int, int, int, int] | None = None
     if a.behalten:
         teile = [int(z) for z in a.behalten.split(",")]
         if len(teile) != 4:
             print("  --behalten braucht x,y,breite,hoehe", file=sys.stderr)
             return 2
-        behalten = tuple(teile)
+        behalten = (teile[0], teile[1], teile[2], teile[3])
 
     if a.pdf:
         quelle = Path(a.pdf)

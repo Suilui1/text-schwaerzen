@@ -321,6 +321,19 @@ jobs:
         working-directory: android
         run: gradle :app:testDebugUnitTest --no-daemon
 
+      - name: Android Lint (Manifest, Ressourcen, API-Nutzung)
+        # Anlass 29.11.2026: Julius fragte, ob Android ueberhaupt geprueft wird. Bis dahin
+        # liefen nur Einheitstests und der Bau. Lint findet genau das, was dabei durchfaellt:
+        # fehlende Rechte, falsche API-Stufen, unbenutzte Ressourcen.
+        working-directory: android
+        run: gradle :app:lintDebug --no-daemon
+
+      - name: Lint-Bericht mitgeben
+        if: failure()
+        run: |
+          find android/app/build/reports -name "*.html" -o -name "*.txt" 2>/dev/null | head -20
+          cat android/app/build/intermediates/lint_intermediate_text_report/debug/*/lint-results-debug.txt 2>/dev/null | head -60 || true
+
       - name: Android-Paket bauen
         env:
           SCHWAERZEN_KEYSTORE: ${{ runner.temp }}/signatur/schwaerzen.jks

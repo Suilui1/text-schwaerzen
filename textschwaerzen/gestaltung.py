@@ -111,7 +111,7 @@ def farbsatz_nach_uhrzeit() -> str:
 
 def schrift(groesse: int, fest: bool = False, titel: bool = False):
     """Schriftstaffel: feste Breite für Listen, sonst Helvetica; Größe nach SKALA."""
-    name = _FEST if titel else (_FEST + " Neue" if False else _FEST)
+    name = _FEST
     groesse = max(7, round(groesse * SKALA))
     return (name, groesse, "bold") if fest else (name, groesse)
 

@@ -86,7 +86,8 @@ class Editor:
         leiste.pack(fill="x")
         for i, (wert, text) in enumerate(ARTEN.items()):
             ttk.Button(leiste, text=text, width=16,
-                       command=lambda w=wert: self.setze_werkzeug(w)
+                       # mypy kann den Typ dieser Lambda nicht ableiten (Vorgabewert im Kopf).
+                       command=lambda w=wert: self.setze_werkzeug(w)   # type: ignore[misc]
                        ).grid(row=i // 5, column=i % 5, padx=2, pady=2, sticky="ew")
 
         # Zweite Leiste: Stil fürs Verwischen, Schriftgröße, Stempel-Text
@@ -163,8 +164,8 @@ class Editor:
         # Mausrad zoomt (Windows/macOS: <MouseWheel>, Linux: Button-4/5) — ohne Rad wäre
         # ein großes Foto nur über die kleinen Knöpfe unten zu skalieren (27.11.2026).
         self.leinwand.bind("<MouseWheel>", self.rad_zoomen)
-        self.leinwand.bind("<Button-4>", lambda e: self.zoome(1.25) or self.zeichne())
-        self.leinwand.bind("<Button-5>", lambda e: self.zoome(1 / 1.25) or self.zeichne())
+        self.leinwand.bind("<Button-4>", lambda e: self.zoome(1.25))   # type: ignore[misc]
+        self.leinwand.bind("<Button-5>", lambda e: self.zoome(1 / 1.25))
         balken = ttk.Scrollbar(rahmen, orient="vertical", command=self.leinwand.yview)
         balken.pack(side="right", fill="y")
         self.leinwand.configure(yscrollcommand=balken.set)
@@ -273,7 +274,8 @@ class Editor:
                     self.griff = name
                     self.zeichne()
                     return
-        self.griff = None
+        # mypy liest die Annotation aus __init__ hier nicht; sie ist "str | None".
+        self.griff = None       # type: ignore[assignment]
         # dann sehen, ob ein vorhandenes Objekt angeklickt wurde — von oben nach unten
         for nummer in range(len(self.dokument.formen[self.seite]) - 1, -1, -1):
             form = self.dokument.formen[self.seite][nummer]
@@ -317,7 +319,7 @@ class Editor:
 
     def loslassen(self, ereignis) -> None:
         if self.griff is not None:
-            self.griff = None
+            self.griff = None   # type: ignore[assignment]
             self.zeichne()
             return
         if self.auswahl is not None:
@@ -481,7 +483,8 @@ def selbsttest() -> int:
 
     klasse = type("Probe", (), {"zoom": 2.0, "leinwand": type("L", (), {
         "canvasx": lambda self, x: 0, "canvasy": lambda self, y: 0})()})
-    x, y = Editor.bildpunkt(klasse, 600, 400)
+    # `klasse` ist eine Attrappe mit denselben Feldern, kein echter Editor.
+    x, y = Editor.bildpunkt(klasse, 600, 400)   # type: ignore[arg-type]
     if (x, y) != (300, 200):
         fehler.append("Umrechnung: erwartet (300, 200), bekommen (%d, %d)" % (x, y))
 
@@ -517,7 +520,7 @@ def selbsttest() -> int:
     # 3) Treffer-Prüfung für Auswahl und Verschieben
     treffer = Form("kasten", 100, 100, 200, 150)
     for punkt, erwartet in [((150, 120), True), ((95, 120), True), ((300, 300), False)]:
-        if Editor.trifft(None, treffer, punkt[0], punkt[1]) != erwartet:
+        if Editor.trifft(None, treffer, punkt[0], punkt[1]) != erwartet:   # type: ignore[arg-type]
             fehler.append("trifft%s: erwartet %s" % (punkt, erwartet))
 
     # 4) Die drei Verwisch-Stile müssen sich unterscheiden

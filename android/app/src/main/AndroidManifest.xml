@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- allowBackup=false: hier liegen ungeschwärzte Bilder; keine Cloud-Sicherung. -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:label="Text schwärzen"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
