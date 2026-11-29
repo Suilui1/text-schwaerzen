@@ -1354,7 +1354,7 @@ class MainActivity : AppCompatActivity() {
     /** Wie heißt die gerade geltende Sprache? „System" wird aufgelöst angezeigt. */
     private fun spracheAnzeige(): String =
         if (Texte.gewaehlt == "system") {
-            Texte.spracheName(Texte.sprache) + " (" + Texte.t("farbsatz_system").lowercase() + ")"
+            Texte.spracheName(Texte.sprache) + " (" + Texte.t("farbsatz_system") + ")"
         } else {
             Texte.spracheName(Texte.gewaehlt)
         }
