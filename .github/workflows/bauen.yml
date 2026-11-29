@@ -360,6 +360,8 @@ jobs:
         run: xvfb-run -a python tests/pruefe_tk_ablauf.py
       - name: Dialoge (78 Prüfungen)
         run: xvfb-run -a python tests/pruefe_dialoge.py
+      - name: Herunterladen und Ablegen (4b)
+        run: python tests/pruefe_aktualisierung.py
       - name: Editor-Fenster auf einem kleinen Bildschirm (1366x768)
         # Anlaß 29.11.2026: Das Editor-Fenster war auf einem 1366x768-Rechner oben und unten
         # abgeschnitten und trug Systemfarben. Die alte Prüfung zählte nur bedienbare Felder.

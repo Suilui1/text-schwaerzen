@@ -22,6 +22,12 @@ from .pdf import schwaeze_pdf
 
 TEXTE = {
     "de": {
+    "update_holt": "Neue Fassung %s wird geholt …",
+    "update_fertig": "Fertig. Die neue Fassung liegt in: %s",
+    "update_ordner": "Ordner zeigen",
+    "update_fehlgeschlagen": "Das Holen ist gescheitert: %s",
+    "update_kein_paket": "Für dieses System ist kein Paket dabei.",
+    "update_browser": "Seite im Browser",
     "k_spenden": "Spenden",
     "k_oeffnen": "Öffnen",
     "k_loeschen": "Löschen",
@@ -81,6 +87,12 @@ TEXTE = {
     "k_beenden": "Beenden"
 },
     "en": {
+    "update_holt": "Fetching version %s …",
+    "update_fertig": "Done. The new version is in: %s",
+    "update_ordner": "Show folder",
+    "update_fehlgeschlagen": "Fetching failed: %s",
+    "update_kein_paket": "No package for this system.",
+    "update_browser": "Open page in browser",
     "k_spenden": "Donate",
 
     "k_oeffnen": "Open",
@@ -143,6 +155,12 @@ TEXTE = {
 }
 
 TEXTE["fr"] = {
+    "update_holt": "Téléchargement de la version %s …",
+    "update_fertig": "Terminé. La nouvelle version est dans : %s",
+    "update_ordner": "Afficher le dossier",
+    "update_fehlgeschlagen": "Le téléchargement a échoué : %s",
+    "update_kein_paket": "Aucun paquet pour ce système.",
+    "update_browser": "Ouvrir la page",
     "k_spenden": "Faire un don",
     "k_oeffnen": "Ouvrir",
     "k_loeschen": "Supprimer",
@@ -203,6 +221,12 @@ TEXTE["fr"] = {
 }
 
 TEXTE["es"] = {
+    "update_holt": "Descargando la versión %s …",
+    "update_fertig": "Listo. La nueva versión está en: %s",
+    "update_ordner": "Mostrar carpeta",
+    "update_fehlgeschlagen": "La descarga ha fallado: %s",
+    "update_kein_paket": "No hay paquete para este sistema.",
+    "update_browser": "Abrir la página",
     "k_spenden": "Donar",
     "k_oeffnen": "Abrir",
     "k_loeschen": "Borrar",
@@ -263,6 +287,12 @@ TEXTE["es"] = {
 }
 
 TEXTE["zh"] = {
+    "update_holt": "正在获取新版本 %s …",
+    "update_fertig": "完成。新版本位于：%s",
+    "update_ordner": "显示文件夹",
+    "update_fehlgeschlagen": "获取失败：%s",
+    "update_kein_paket": "该系统没有对应的软件包。",
+    "update_browser": "在浏览器中打开页面",
     "k_spenden": "赞助",
     "k_oeffnen": "打开",
     "k_loeschen": "删除",
@@ -323,6 +353,12 @@ TEXTE["zh"] = {
 }
 
 TEXTE["it"] = {
+    "update_holt": "Scaricamento della versione %s …",
+    "update_fertig": "Fatto. La nuova versione è in: %s",
+    "update_ordner": "Mostra cartella",
+    "update_fehlgeschlagen": "Scaricamento non riuscito: %s",
+    "update_kein_paket": "Nessun pacchetto per questo sistema.",
+    "update_browser": "Apri la pagina",
     "k_spenden": "Dona",
     'k_oeffnen': 'Apri',
     'k_loeschen': 'Elimina',
@@ -383,6 +419,12 @@ TEXTE["it"] = {
 }
 
 TEXTE["pt"] = {
+    "update_holt": "Baixando a versão %s …",
+    "update_fertig": "Pronto. A nova versão está em: %s",
+    "update_ordner": "Mostrar pasta",
+    "update_fehlgeschlagen": "O download falhou: %s",
+    "update_kein_paket": "Não há pacote para este sistema.",
+    "update_browser": "Abrir a página",
     "k_spenden": "Doar",
     'k_oeffnen': 'Abrir',
     'k_loeschen': 'Excluir',
@@ -443,6 +485,12 @@ TEXTE["pt"] = {
 }
 
 TEXTE["ja"] = {
+    "update_holt": "新しいバージョン %s を取得しています …",
+    "update_fertig": "完了。新しいバージョンはこちら: %s",
+    "update_ordner": "フォルダーを表示",
+    "update_fehlgeschlagen": "取得に失敗しました: %s",
+    "update_kein_paket": "このシステム用のパッケージがありません。",
+    "update_browser": "ブラウザーでページを開く",
     "k_spenden": "寄付",
     'k_oeffnen': '開く',
     'k_loeschen': '削除',
@@ -551,6 +599,33 @@ def update_abfrage(adresse: str = "", zeitgrenze: float = 10.0) -> tuple[str, st
     if not isinstance(liste, list) or not liste:
         return "", "Die Liste der Veröffentlichungen ist leer."
     return str(liste[0].get("tag_name", "") or ""), ""
+
+
+def update_assets(adresse: str = "", zeitgrenze: float = 15.0) -> list[dict]:
+    """Die Dateien der neuesten Veröffentlichung (für das Herunterladen, „4b").
+
+    Gleiche Vorsichtsmaßnahmen wie in update_abfrage: Zertifikatsliste (certifi), klare
+    Fehlermeldung statt Absturz. Rückgabe: Liste mit name und browser_download_url.
+    """
+    import json
+    import ssl
+    import urllib.request
+
+    adresse = adresse or ("https://api.github.com/repos/Suilui1/text-schwaerzen/releases")
+    anfrage = urllib.request.Request(adresse, headers={
+        "User-Agent": "text-schwaerzen", "Accept": "application/vnd.github+json"})
+    try:
+        import certifi
+        kontext = ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        kontext = None
+    oeffner = (urllib.request.build_opener(urllib.request.HTTPSHandler(context=kontext))
+               if kontext is not None else urllib.request.build_opener())
+    with oeffner.open(anfrage, timeout=zeitgrenze) as antwort:
+        liste = json.loads(antwort.read().decode("utf-8", "replace"))
+    if not isinstance(liste, list) or not liste:
+        raise RuntimeError("Keine Veröffentlichung gefunden")
+    return list(liste[0].get("assets") or [])
 
 
 def neueste_fassung(adresse: str = "", zeitgrenze: float = 10.0) -> str:
@@ -828,12 +903,99 @@ class App:
         self.update_knopf.pack(fill="x")
 
     def update_anspringen(self) -> None:
-        """Öffnet die Veröffentlichungsseite und merkt sich, was gezeigt wurde."""
-        import webbrowser
-        try:
-            webbrowser.open("https://github.com/Suilui1/text-schwaerzen/releases")
-        except Exception:
-            pass
+        """Holt die neue Fassung und legt sie ab (Julius' Wahl „4b", 29.11.2026).
+
+        Bis dahin wurde nur die Veröffentlichungsseite im Browser geöffnet. Jetzt lädt die App
+        das passende Paket herunter, entpackt es in einen Ordner und zeigt ihn. Die laufende
+        App wird NICHT ersetzt — getauscht wird von Hand (auf Windows läuft die Datei, auf dem
+        Mac bricht ein Ersetzen die Signatur).
+        """
+        import threading
+
+        from . import aktualisierung as akt
+
+        fassung = getattr(self, "_update_gezeigt", "") or ""
+        if not fassung:
+            import webbrowser
+            try:
+                webbrowser.open(akt.SEITE)
+            except Exception:
+                pass
+            return
+
+        stand = {"assets": [], "fehler": ""}
+
+        def hole_liste():
+            try:
+                stand["assets"] = update_assets()
+            except Exception as fehler:  # noqa: BLE001
+                stand["fehler"] = "%s: %s" % (type(fehler).__name__, fehler)
+
+        threading.Thread(target=hole_liste, daemon=True).start()
+
+        # Kleines Fenster mit Fortschritt und klaren Meldungen.
+        from . import gestaltung as g
+        fenster, rahmen = self._dialog(self.t.get("update_titel", "Update-Prüfung"))
+        meldung = self._klein(rahmen, self.t.get("update_holt",
+                                                 "Neue Fassung %s wird geholt …") % fassung)
+        meldung.pack(anchor="w")
+        balken = ttk.Progressbar(rahmen, mode="determinate", maximum=100, length=380)
+        balken.pack(anchor="w", pady=(8, 8))
+        zustand = {"archiv": None, "ziel": None}
+
+        def fortschritt(anteil: float) -> None:
+            try:
+                fenster.after(0, lambda: balken.configure(value=int(anteil * 100)))
+            except Exception:
+                pass
+
+        def arbeite():
+            import time
+            fehlertext = ""
+            while not stand["assets"] and not stand["fehler"]:
+                time.sleep(0.1)
+            try:
+                if stand["fehler"]:
+                    raise RuntimeError(stand["fehler"])
+                archiv = akt.finde_archiv(stand["assets"])
+                if archiv is None:
+                    raise RuntimeError(self.t.get("update_kein_paket",
+                                                  "Für dieses System ist kein Paket dabei."))
+                ziel = akt.ziel_ordner(fassung)
+                datei = ziel.parent / archiv["name"]
+                akt.lade(archiv["browser_download_url"], datei, fortschritt)
+                akt.entpacke(datei, ziel)
+                try:
+                    datei.unlink()
+                except OSError:
+                    pass
+                zustand["ziel"] = ziel
+            except Exception as fehler:  # noqa: BLE001
+                fehlertext = str(fehler)
+
+            def fertig():
+                try:
+                    balken.configure(value=100)
+                except Exception:
+                    pass
+                if zustand["ziel"] is not None:
+                    meldung.config(text=self.t.get(
+                        "update_fertig", "Fertig. Die neue Fassung liegt in: %s") % zustand["ziel"])
+                    knopf = self._knopf(rahmen, self.t.get("update_ordner", "Ordner zeigen"),
+                                        lambda: akt.ordner_zeigen(zustand["ziel"]), haupt=True)
+                    knopf.pack(anchor="w", pady=(6, 0))
+                else:
+                    meldung.config(text=self.t.get("update_fehlgeschlagen",
+                                                    "Das Holen ist gescheitert: %s") % fehlertext)
+                    knopf = self._knopf(rahmen, self.t.get("update_browser", "Seite im Browser"),
+                                        lambda: __import__("webbrowser").open(akt.SEITE))
+                    knopf.pack(anchor="w", pady=(6, 0))
+            try:
+                fenster.after(0, fertig)
+            except Exception:
+                pass
+
+        threading.Thread(target=arbeite, daemon=True).start()
         try:
             daten = lade_einstellungen()
             if getattr(self, "_update_gezeigt", ""):
