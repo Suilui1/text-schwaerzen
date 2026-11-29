@@ -435,12 +435,17 @@ class MainActivity : AppCompatActivity() {
                 strom.close()
                 val woerter = erkennung.woerter(bild)
                 val ergebnis = schwaerzen(bild, erkennung, "gezielt")
+                // Seit 29.11.2026 auch eine MESSUNG der Schwärzung: vorher prüfte der
+                // Selbsttest nur, ob die App läuft. Julius fand den Fehler, daß die
+                // Schwärzung Lücken ließ — kein Test hatte je das Ergebnis gemessen.
+                val gemessen = Schwaeerzung.messen(bild, ergebnis.bild, woerter)
                 "Testbild " + bild.width + "x" + bild.height +
                     "\nZustand: " + erkennung.zustand +
                     "\nWoerter erkannt: " + woerter.size +
                     "\nTreffer: " + ergebnis.zaehler.entries.joinToString(", ") {
                         Regeln.bezeichnung(it.key) + " " + it.value
-                    }
+                    } +
+                    "\n\n" + gemessen
             } catch (fehler: Throwable) {
                 "Fehler im Selbsttest: " + fehler.javaClass.simpleName + ": " + fehler.message
             }

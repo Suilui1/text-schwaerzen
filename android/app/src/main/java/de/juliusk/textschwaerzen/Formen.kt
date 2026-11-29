@@ -242,9 +242,20 @@ object Formen {
                     val h = (unten - oben).toInt().coerceAtLeast(1)
                     if (links >= 0 && oben >= 0 && rechts <= bild.width && unten <= bild.height) {
                         val ausschnitt = Bitmap.createBitmap(bild, links.toInt(), oben.toInt(), breite, h)
-                        // Radius wie auf dem Mac: ein Achtel der kurzen Seite, mindestens 6 Punkte
-                        val radius = maxOf(6, minOf(breite, h) / 8)
-                        val weich = weichzeichnen(ausschnitt, radius)
+                        // Kräftiger als ein „schöner" Weichzeichner (29.11.2026): Julius meldete
+                        // „verwischen geht nicht" — der Text blieb lesbar, weil ein Achtel der
+                        // kurzen Seite zu wenig verwischt. Ein Weichzeichner allein ist keine
+                        // Schwärzung; er muß die Zeichen zerstören: ein Drittel der kurzen Seite,
+                        // mindestens 12 Punkte, und drei Durchgänge.
+                        val radius = maxOf(12, minOf(breite, h) / 3)
+                        var weich = weichzeichnen(ausschnitt, radius)
+                        repeat(2) {
+                            val weiter = weichzeichnen(weich, radius)
+                            if (weiter !== weich) {
+                                weich.recycle()
+                                weich = weiter
+                            }
+                        }
                         z.drawBitmap(weich, null, android.graphics.RectF(links, oben, rechts, unten), null)
                         weich.recycle()
                         ausschnitt.recycle()
