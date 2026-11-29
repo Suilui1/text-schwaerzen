@@ -1,7 +1,7 @@
 """PDF: jede Seite rastern, schwärzen, als neues PDF schreiben.
 
 Warum rastern (24.11.2026): Kästen über den Text zu malen sieht gut aus, aber der Text steht
-weiter darunter und läßt sich markieren und kopieren. Mit PyMuPDF wird jede Seite zu einem
+weiter darunter und lässt sich markieren und kopieren. Mit PyMuPDF wird jede Seite zu einem
 Bild — das Ergebnis ist nicht mehr durchsuchbar, dafür ist nichts mehr zu holen.
 """
 from __future__ import annotations

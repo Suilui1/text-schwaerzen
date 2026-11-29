@@ -40,7 +40,7 @@ class TesseractFehlt(RuntimeError):
 def tesseract_pfad() -> str:
     """Erst neben dem Programm suchen (mitgeliefert), dann im System.
 
-    Beim gepackten Programm liegt Tesseract im Ordner `tesseract` daneben — dann muß der
+    Beim gepackten Programm liegt Tesseract im Ordner `tesseract` daneben — dann muss der
     Nutzer nichts installieren. Auf Linux ist es meist schon im System (apt).
     """
     import os

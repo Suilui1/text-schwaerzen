@@ -1,7 +1,7 @@
 """Markieren von Hand: Kästen, Text, Markieren, Unter-/Durchstreichen, Pfeile, Ellipsen,
 Stempel und Verwischen — das, was ein Markier-Programm wie Whiteout kann.
 
-Warum getrennt von der Oberfläche: die Zeichenfunktion läßt sich ohne Fenster prüfen.
+Warum getrennt von der Oberfläche: die Zeichenfunktion lässt sich ohne Fenster prüfen.
 Ein Kasten, der im Fenster richtig aussieht, aber im gespeicherten Bild woanders liegt,
 wäre der schlimmste Fehler — also wird sie kopflos getestet.
 

@@ -218,7 +218,7 @@ class Editor:
         self.zeichne()
 
     def einpassen(self) -> None:
-        """Bild so groß machen, daß es ganz ins Fenster paßt.
+        """Bild so groß machen, dass es ganz ins Fenster paßt.
 
         Anlaß (27.11.2026): Julius — „geladenes jpeg nicht skalierbar". Ein Foto aus der
         Kamera ist größer als das Fenster; bei 100 % sah man nur einen Ausschnitt, und ohne
@@ -498,7 +498,7 @@ def selbsttest() -> int:
         if geprueft.getpixel((300, 150)) != (255, 255, 255):
             fehler.append("außerhalb des Kastens wurde mitgeschwärzt")
 
-        # PDF mit Suchtext: „Krause" muß gefunden werden
+        # PDF mit Suchtext: „Krause" muss gefunden werden
         pdf = Path(ordner) / "probe.pdf"
         try:
             import pymupdf as fitz
@@ -532,7 +532,7 @@ def selbsttest() -> int:
     if len({b.tobytes() for b in bilder.values()}) != 3:
         fehler.append("Verwisch-Stile sehen gleich aus")
 
-    # 5) Schriftgröße muß das Bild verändern
+    # 5) Schriftgröße muss das Bild verändern
     klein = zeichne_formen(grund, [Form("text", 10, 10, 0, 0, text="Probe", feld={"groesse": 12})])
     gross = zeichne_formen(grund, [Form("text", 10, 10, 0, 0, text="Probe", feld={"groesse": 40})])
     if klein.tobytes() == gross.tobytes():
