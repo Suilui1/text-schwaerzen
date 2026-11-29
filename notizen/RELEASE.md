@@ -1,4 +1,5 @@
-# Text schwärzen 2.10.4
+# Text schwärzen 2.10.7
+
 
 **Neu: ein DMG für den Mac** — bisher gab es nur ein ZIP. Julius fragte: „wo sind die mac
 installer dmg pkg".

@@ -387,6 +387,10 @@ jobs:
         run: xvfb-run -a python tests/pruefe_tk_ablauf.py
       - name: Dialoge (78 Prüfungen)
         run: xvfb-run -a python tests/pruefe_dialoge.py
+      - name: Fassungen stimmen überein (Rechner, Android, Ankündigung)
+        # Anlaß 30.11.2026: Im gebauten DMG stand 2.10.1, in build.gradle.kts 2.10.2 —
+        # keine Prüfung verglich die Stellen, das Erhöhen lief ins Leere.
+        run: python tests/pruefe_fassungen.py
       - name: Herunterladen und Ablegen (4b)
         run: python tests/pruefe_aktualisierung.py
       - name: Editor-Fenster auf einem kleinen Bildschirm (1366x768)
