@@ -42,6 +42,7 @@ TEXTE = {
     "update_unbekannt": "Die Abfrage bei GitHub ist gescheitert.",
     "update_grund": "Grund",
     "update_browser_frage": "Trotzdem die Veröffentlichungsseite im Browser öffnen?",
+    "update_knopf": 'Neu: %s — herunterladen',
     "update_aktuell": "Das ist die neueste Fassung (%s).",
     "update_neuer": "Neu veröffentlicht: %s\n\nDiese Fassung ist %s.\n\nZur Veröffentlichung?",
     "update_knoepfe": "In diesem Programm gibt es eine Schaltfläche dafür.",
@@ -92,6 +93,7 @@ TEXTE = {
     "update_unbekannt": "The query to GitHub failed.",
     "update_grund": "Reason",
     "update_browser_frage": "Open the release page in the browser anyway?",
+    "update_knopf": 'New: %s — download',
     "update_aktuell": "This is the latest version (%s).",
     "update_neuer": "Newly released: %s\n\nThis version is %s.\n\nOpen the release page?",
     "update_knoepfe": "The program has a button for this.",
@@ -144,6 +146,7 @@ TEXTE["fr"] = {
     "update_unbekannt": "La requête à GitHub a échoué.",
     "update_grund": "Raison",
     "update_browser_frage": "Ouvrir quand même la page de publication dans le navigateur ?",
+    "update_knopf": 'Nouveau : %s — télécharger',
     "update_aktuell": "C'est la version la plus récente (%s).",
     "update_neuer": "Nouvelle publication : %s\n\nCette version est la %s.\n\nOuvrir la page de publication ?",
     "update_knoepfe": "Ce programme propose un bouton pour cela.",
@@ -195,6 +198,7 @@ TEXTE["es"] = {
     "update_unbekannt": "La consulta a GitHub ha fallado.",
     "update_grund": "Motivo",
     "update_browser_frage": "¿Abrir igualmente la página de la publicación en el navegador?",
+    "update_knopf": 'Nuevo: %s — descargar',
     "update_aktuell": "Esta es la versión más reciente (%s).",
     "update_neuer": "Nueva publicación: %s\n\nEsta versión es la %s.\n\n¿Abrir la página de la publicación?",
     "update_knoepfe": "En este programa hay un botón para eso.",
@@ -246,6 +250,7 @@ TEXTE["zh"] = {
     "update_unbekannt": "向 GitHub 查询失败。",
     "update_grund": "原因",
     "update_browser_frage": "仍要在浏览器中打开发布页面吗？",
+    "update_knopf": '新版本：%s——下载',
     "update_aktuell": "这是最新版本（%s）。",
     "update_neuer": "有新发布：%s\n\n当前版本是 %s。\n\n要打开发布页面吗？",
     "update_knoepfe": "本程序中有对应的按钮。",
@@ -426,6 +431,18 @@ class App:
                    command=self.ergebnisse_zeigen).pack(fill="x", pady=4)
         ttk.Button(rahmen, text=self.t.get("k_info", "Info"),
                    command=self.info_zeigen).pack(fill="x", pady=4)
+        # Hinweis auf eine neue Fassung (29.11.2026): erscheint NUR, wenn es eine gibt —
+        # beim Start einmal am Tag geprüft. Ein Klick führt zur Veröffentlichungsseite; das
+        # Werkzeug ersetzt sich nicht selbst (.exe/.dmg/.deb/.apk lassen sich im Betrieb
+        # nicht austauschen). Geprüft wird mit `update_abfrage()` — derselbe Weg wie im
+        # Info-Fenster, samt Zertifikatsliste für das gepackte Windows-Programm.
+        # Erst anlegen, wenn es etwas zu melden gibt — sonst zählt die Prüfung des
+        # Startfensters einen leeren Knopf mit (29.11.2026 gesehen).
+        self.update_rahmen = None
+        self.update_knopf = None
+        self._update_eltern = rahmen
+        self._update_anker = None
+
         # Der Knopf beendet das Programm — also heißt er auch so (Julius, 27.11.2026:
         # „abbrechen ist doch beenden"). „Abbrechen" bleibt in den Dialogen, wo es stimmt.
         ttk.Button(rahmen, text=self.t.get("k_beenden", "Beenden"),
@@ -443,6 +460,7 @@ class App:
         # Zweite Messung kurz nach dem Anzeigen: unter Windows stehen Schriftmaße erst
         # nach dem ersten Zeichnen fest. Ohne das blieb „Abbrechen" verdeckt.
         self.wurzel.after(250, self.groesse_nachziehen)
+        self.wurzel.after(500, self.update_beim_start)
 
     def info_zeigen(self) -> None:
         """Zeigt Fassung, Fähigkeiten und Grenzen — in der gewählten Sprache."""
@@ -469,6 +487,81 @@ class App:
                    command=self.update_pruefen).pack(side="left")
         ttk.Button(knoepfe, text=self.t.get("k_fertig", "Fertig") if "k_fertig" in self.t
                    else "OK", command=fenster.destroy).pack(side="right")
+
+    # ---------------------------------------------------------------- Update-Hinweis
+    def _update_hinweis_bauen(self) -> None:
+        """Legt den Hinweis-Knopf beim ersten Bedarf an (über dem Beenden-Knopf)."""
+        if self.update_rahmen is not None:
+            return
+        self.update_rahmen = ttk.Frame(self._update_eltern)
+        self.update_knopf = ttk.Button(self.update_rahmen, text="",
+                                       command=self.update_anspringen)
+        self.update_knopf.pack(fill="x")
+
+    def update_anspringen(self) -> None:
+        """Öffnet die Veröffentlichungsseite und merkt sich, was gezeigt wurde."""
+        import webbrowser
+        try:
+            webbrowser.open("https://github.com/Suilui1/text-schwaerzen/releases")
+        except Exception:      # noqa: S110  (Browser fehlt: der Hinweis ist dann nutzlos)
+            pass
+        try:
+            daten = lade_einstellungen()
+            if getattr(self, "_update_gezeigt", ""):
+                daten["update_angesehen"] = self._update_gezeigt
+                speichere_einstellungen(daten)
+        except Exception:      # noqa: S110  (Merken ist Beiwerk)
+            pass
+        if self.update_rahmen is not None:
+            self.update_rahmen.pack_forget()
+
+    def update_beim_start(self) -> None:
+        """Einmal am Tag im Hintergrund nachsehen und ggf. den Hinweis zeigen.
+
+        Der Hinweis ist ein Knopf: „Neu: <Fassung> — herunterladen". Nichts wird ersetzt.
+        """
+        try:
+            import datetime
+            from . import __kennung__
+
+            daten = lade_einstellungen()
+            if daten.get("update_sehen") is False:
+                return
+            heute = datetime.date.today().isoformat()
+            if daten.get("update_geprueft") == heute:
+                return
+            daten["update_geprueft"] = heute
+            speichere_einstellungen(daten)
+
+            ergebnis = {"stand": None}
+
+            def lauf():
+                try:
+                    ergebnis["stand"] = update_abfrage()
+                except Exception:      # noqa: BLE001  (Netz: dann kein Hinweis)
+                    ergebnis["stand"] = ("", "")
+
+            threading.Thread(target=lauf, daemon=True).start()
+
+            def nachsehen(versuche=20):
+                if ergebnis["stand"] is None:
+                    if versuche > 0:
+                        self.wurzel.after(500, lambda: nachsehen(versuche - 1))
+                    return
+                neueste, _grund = ergebnis["stand"]
+                if not neueste or neueste == __kennung__:
+                    return
+                if daten.get("update_angesehen") == neueste:
+                    return
+                self._update_gezeigt = neueste
+                self._update_hinweis_bauen()
+                self.update_knopf.config(
+                    text=self.t.get("update_knopf", "Neu: %s — herunterladen") % neueste)
+                self.update_rahmen.pack(fill="x", pady=(8, 0))
+
+            self.wurzel.after(900, nachsehen)
+        except Exception:      # noqa: S110  (eine fehlgeschlagene Prüfung ist kein Fehler)
+            pass
 
     def update_pruefen(self) -> None:
         """Fragt bei GitHub nach der neuesten Fassung und bietet den Weg dorthin an."""
