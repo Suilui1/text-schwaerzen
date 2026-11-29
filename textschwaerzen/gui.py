@@ -22,6 +22,7 @@ from .pdf import schwaeze_pdf
 
 TEXTE = {
     "de": {
+    "k_spenden": "Spenden",
     "k_oeffnen": "Öffnen",
     "k_loeschen": "Löschen",
     "k_zeigen": "Im Dateimanager zeigen",
@@ -80,6 +81,8 @@ TEXTE = {
     "k_beenden": "Beenden"
 },
     "en": {
+    "k_spenden": "Donate",
+
     "k_oeffnen": "Open",
     "k_loeschen": "Delete",
     "k_zeigen": "Show in file manager",
@@ -140,6 +143,7 @@ TEXTE = {
 }
 
 TEXTE["fr"] = {
+    "k_spenden": "Faire un don",
     "k_oeffnen": "Ouvrir",
     "k_loeschen": "Supprimer",
     "k_zeigen": "Afficher dans le gestionnaire de fichiers",
@@ -199,6 +203,7 @@ TEXTE["fr"] = {
 }
 
 TEXTE["es"] = {
+    "k_spenden": "Donar",
     "k_oeffnen": "Abrir",
     "k_loeschen": "Borrar",
     "k_zeigen": "Mostrar en el gestor de archivos",
@@ -258,6 +263,7 @@ TEXTE["es"] = {
 }
 
 TEXTE["zh"] = {
+    "k_spenden": "赞助",
     "k_oeffnen": "打开",
     "k_loeschen": "删除",
     "k_zeigen": "在文件管理器中显示",
@@ -317,6 +323,7 @@ TEXTE["zh"] = {
 }
 
 TEXTE["it"] = {
+    "k_spenden": "Dona",
     'k_oeffnen': 'Apri',
     'k_loeschen': 'Elimina',
     'k_zeigen': 'Mostra nel gestore file',
@@ -376,6 +383,7 @@ TEXTE["it"] = {
 }
 
 TEXTE["pt"] = {
+    "k_spenden": "Doar",
     'k_oeffnen': 'Abrir',
     'k_loeschen': 'Excluir',
     'k_zeigen': 'Mostrar no gerenciador de arquivos',
@@ -435,6 +443,7 @@ TEXTE["pt"] = {
 }
 
 TEXTE["ja"] = {
+    "k_spenden": "寄付",
     'k_oeffnen': '開く',
     'k_loeschen': '削除',
     'k_zeigen': 'ファイルマネージャで表示',
@@ -763,6 +772,20 @@ class App:
                     else "OK", fenster.destroy, haupt=True).pack(side="right")
         self._knopf(knoepfe, self.t.get("k_update", "Auf Update prüfen"),
                     self.update_pruefen).pack(side="right", padx=(0, 8))
+        # Spendenknopf wie im JamMan-Werkzeug (Julius, 29.11.2026) — gleicher Link.
+        self._knopf(knoepfe, self.t.get("k_spenden", "Spenden"),
+                    self.spenden_oeffnen).pack(side="right", padx=(0, 8))
+
+    def spenden_oeffnen(self) -> None:
+        """Öffnet den Spendenlink im Browser — derselbe wie im JamMan-Werkzeug."""
+        ziel = ("https://www.paypal.com/donate/"
+                "?hosted_button_id=PEJEFMSKUPA8C&currency_code=EUR")
+        try:
+            import webbrowser
+            webbrowser.open(ziel)
+        except Exception:
+            from tkinter import messagebox
+            messagebox.showinfo(self.t.get("k_spenden", "Spenden"), ziel)
 
     # ---------------------------------------------------------------- Update-Hinweis
     def aussehen_wechseln(self, name: str) -> None:
