@@ -248,11 +248,25 @@ jobs:
             Text-schwaerzen-linux.deb
           retention-days: 1
 
+      - name: macOS-App ad-hoc signieren
+        if: matrix.system == 'macos'
+        # Ohne Signatur meckert Gatekeeper beim ersten Start („unbekannter Entwickler").
+        # Eine ad-hoc-Signatur (--) hilft gegen die härtesten Fälle; eine echte Signatur
+        # und Notarisierung brauchen das Apple-Entwicklerkonto von Julius.
+        run: |
+          codesign --force --deep --sign - "dist/Text-schwaerzen.app" || true
+          codesign --verify --deep --strict "dist/Text-schwaerzen.app" || true
+
       - name: Zusammenpacken (macOS)
         if: matrix.system == 'macos'
         run: |
           mkdir -p paket && cp -R "dist/Text-schwaerzen.app" paket/
           cp -r tessdata paket/ && cp README.md paket/
+          # DMG zusätzlich zum ZIP (29.11.2026, Julius: „wo sind die mac installer dmg pkg"):
+          # Auf dem Mac ist das DMG die gewohnte Form — App hineinziehen, fertig.
+          hdiutil create -volname "Text schwärzen" -srcfolder paket -ov -format UDZO \
+                         "Text-schwaerzen-macos.dmg" >/dev/null
+          ls -lh "Text-schwaerzen-macos.dmg"
           cd paket && zip -r "../${{ matrix.paket }}" . >/dev/null
 
       # Linux wird hier auch AUSGEFÜHRT, nicht nur gebaut (24.11.2026). Bisher galt die
@@ -299,6 +313,15 @@ jobs:
           ./dist/Text-schwaerzen --bild vorlage/test-international.png --modus gezielt \
             --aus /tmp/pruef-int.png --bericht /tmp/linux-int.txt || true
           cat /tmp/linux-int.txt || true
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.system == 'macos'
+        with:
+          # Das DMG muß als eigenes Artefakt bereitliegen, sonst kommt es nicht in die
+          # Veröffentlichung (der Auftrag „veroeffentlichen" sammelt alle Artefakte ein).
+          name: Text-schwaerzen-macos.dmg
+          path: Text-schwaerzen-macos.dmg
+          retention-days: 1
 
       - uses: actions/upload-artifact@v4
         with:
@@ -422,6 +445,7 @@ jobs:
         with:
           files: |
             pakete/Text-schwaerzen-*.zip
+            pakete/Text-schwaerzen-macos.dmg
             pakete/Text-schwaerzen-linux.tar.gz
             pakete/Text-schwaerzen-linux-installer.tar.gz
             pakete/Text-schwaerzen-linux.deb
