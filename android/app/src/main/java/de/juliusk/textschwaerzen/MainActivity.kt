@@ -158,7 +158,7 @@ class MainActivity : AppCompatActivity() {
         val namen = eintraege.map { teil ->
             teil.split("|").getOrElse(2) { "?" }
         }.toTypedArray()
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("letzte_dateien"))
             .setItems(namen) { _, welcher ->
                 val eintrag = eintraege[welcher]
@@ -171,7 +171,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     arrayOf(Texte.t("oeffnen"), Texte.t("im_ordner"), Texte.t("aus_liste"))
                 }
-                AlertDialog.Builder(this)
+                PalettenDialog(this)
                     .setTitle(name)
                     .setItems(auswahl) { _, was ->
                         when {
@@ -194,7 +194,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Leert den ganzen Verlauf - die Dateien selbst bleiben erhalten. */
     private fun listeLeeren() {
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("liste_leeren_frage"))
             .setMessage(Texte.t("liste_leeren_text") + "\n" +
                         Texte.t("dateien_bleiben"))
@@ -326,7 +326,7 @@ class MainActivity : AppCompatActivity() {
     private fun textGewaehlt(uri: android.net.Uri) {
         val name = nameDerDatei(uri)
         merken(uri, name, "text")
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("text_wie_stark"))
             .setItems(arrayOf(Texte.t("gezielt"), Texte.t("alles"), Texte.t("zeilen_auswaehlen"))) { _, welcher ->
                 if (welcher == 2) {
@@ -338,7 +338,7 @@ class MainActivity : AppCompatActivity() {
                     val ergebnis = TextVerarbeitung.verarbeite(this, uri, modusName, name)
                     runOnUiThread {
                         if (ergebnis.fehler.isNotEmpty()) {
-                            AlertDialog.Builder(this).setTitle(Texte.t("fehler"))
+                            PalettenDialog(this).setTitle(Texte.t("fehler"))
                                 .setMessage(ergebnis.fehler)
                                 .setPositiveButton("OK", null).show()
                             return@runOnUiThread
@@ -365,7 +365,7 @@ class MainActivity : AppCompatActivity() {
     private fun zeilenAuswaehlen(uri: android.net.Uri, name: String) {
         val alle = TextVerarbeitung.zeilen(this, uri)
         if (alle.isEmpty()) {
-            AlertDialog.Builder(this).setTitle(Texte.t("fehler"))
+            PalettenDialog(this).setTitle(Texte.t("fehler"))
                 .setMessage(Texte.t("datei_nicht_lesbar")).setPositiveButton("OK", null).show()
             return
         }
@@ -373,7 +373,7 @@ class MainActivity : AppCompatActivity() {
             (nummer + 1).toString() + ":  " + zeile.take(70)
         }.toTypedArray()
         val gewaehlt = mutableSetOf<Int>()
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("zeilen_ankreuzen"))
             .setMultiChoiceItems(angezeigt, null) { _, welche, istAn -> 
                 if (istAn) gewaehlt.add(welche) else gewaehlt.remove(welche)
@@ -383,7 +383,7 @@ class MainActivity : AppCompatActivity() {
                     val ergebnis = TextVerarbeitung.verarbeiteAuswahl(this, uri, gewaehlt, name)
                     runOnUiThread {
                         if (ergebnis.fehler.isNotEmpty()) {
-                            AlertDialog.Builder(this).setTitle(Texte.t("fehler"))
+                            PalettenDialog(this).setTitle(Texte.t("fehler"))
                                 .setMessage(ergebnis.fehler).setPositiveButton("OK", null).show()
                             return@runOnUiThread
                         }
@@ -410,7 +410,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         merken(uri, nameDerDatei(uri), "pdf")
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("wie_stark"))
             .setItems(arrayOf(Texte.t("gezielt"), Texte.t("alles"), Texte.t("bereich_ziehen"))) { _, welcher ->
                 if (welcher == 2) {
@@ -445,7 +445,7 @@ class MainActivity : AppCompatActivity() {
             }
             runOnUiThread {
                 bericht.text = meldung
-                AlertDialog.Builder(this)
+                PalettenDialog(this)
                     .setTitle(Texte.t("selbsttest"))
                     .setMessage(meldung)
                     .setPositiveButton("OK", null)
@@ -485,7 +485,7 @@ class MainActivity : AppCompatActivity() {
             } catch (fehler: Exception) {
                 runOnUiThread {
                     bildWaehlen.isEnabled = true
-                    AlertDialog.Builder(this).setTitle(Texte.t("fehler"))
+                    PalettenDialog(this).setTitle(Texte.t("fehler"))
                         .setMessage(fehler.message).setPositiveButton("OK", null).show()
                 }
             }
@@ -698,7 +698,7 @@ class MainActivity : AppCompatActivity() {
         }
         leiste.addView(fortschrittText)
         leiste.addView(fortschrittBalken)
-        fortschrittDialog = AlertDialog.Builder(this)
+        fortschrittDialog = PalettenDialog(this)
             .setTitle(Texte.t("schwaerzen_laeuft"))
             .setView(leiste)
             .setNegativeButton(Texte.t("abbrechen")) { _, _ -> abbrechenGewuenscht = true }
@@ -745,7 +745,7 @@ class MainActivity : AppCompatActivity() {
             if (ergebnis.fehler.isNotEmpty()) {
                 runOnUiThread {
                     bericht.text = "PDF fehlgeschlagen: ${ergebnis.fehler}"
-                    AlertDialog.Builder(this)
+                    PalettenDialog(this)
                         .setTitle(Texte.t("pdf_fehler"))
                         .setMessage(ergebnis.fehler)
                         .setPositiveButton("OK", null)
@@ -880,7 +880,7 @@ class MainActivity : AppCompatActivity() {
     private fun abschlussDialog(titel: String, text: String) {
         // „Öffnen" als eigener Knopf vorn — in der Liste war es nicht zu finden
         // (25.11.2026). Der Rest bleibt in der Liste.
-        val dialog = AlertDialog.Builder(this)
+        val dialog = PalettenDialog(this)
             .setTitle(titel)
             .setMessage(text)
             .setPositiveButton(Texte.t("oeffnen")) { _, _ -> oeffneLetzte() }
@@ -892,7 +892,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Weitere Möglichkeiten: speichern unter, teilen, löschen. */
     private fun mehrDialog() {
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("mehr"))
             .setItems(arrayOf(Texte.t("speichern_unter"), Texte.t("teilen"), Texte.t("loeschen"))) { _, was ->
                 when (was) {
@@ -925,7 +925,7 @@ class MainActivity : AppCompatActivity() {
             .filter { it.startsWith("bild-aus|") || it.startsWith("pdf-aus|")
                       || it.startsWith("text-aus|") }
         if (eintraege.isEmpty()) {
-            AlertDialog.Builder(this)
+            PalettenDialog(this)
                 .setTitle(Texte.t("ergebnisse"))
                 .setMessage(Texte.t("ergebnisse_leer"))
                 .setPositiveButton("OK", null)
@@ -936,13 +936,13 @@ class MainActivity : AppCompatActivity() {
             val stuecke = teil.split("|")
             (stuecke.getOrElse(2) { "Ergebnis" })
         }.toTypedArray()
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("ergebnisse"))
             .setItems(namen) { _, welcher ->
                 val stuecke = eintraege[welcher].split("|")
                 val uri = android.net.Uri.parse(stuecke[1])
                 val name = stuecke.getOrElse(2) { "Ergebnis" }
-                AlertDialog.Builder(this)
+                PalettenDialog(this)
                     .setTitle(name)
                     .setItems(arrayOf(Texte.t("oeffnen"), Texte.t("im_ordner"), Texte.t("aus_liste"), Texte.t("loeschen"))) { _, was ->
                         if (was == 0) {
@@ -969,7 +969,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Löscht ein geschwärtes Ergebnis nach Rückfrage. */
     private fun loescheErgebnis(uri: android.net.Uri, name: String) {
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("loeschen_frage"))
             .setMessage(name + "\n\nDie Datei wird endgültig entfernt.")
             .setPositiveButton(Texte.t("loeschen")) { _, _ ->
@@ -1186,7 +1186,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener {
                 // In diesem Block ist "this" der Knopf — für den Dialog braucht es die Activity.
                 val schriften = Erkennung.Schrift.values()
-                AlertDialog.Builder(this@MainActivity)
+                PalettenDialog(this@MainActivity)
                     .setTitle(Texte.t("schriftsystem"))
                     .setItems(schriften.map { it.anzeige }.toTypedArray()) { _, welcher ->
                         erkennung.setzeSchrift(schriften[welcher])
@@ -1303,7 +1303,7 @@ class MainActivity : AppCompatActivity() {
         val wann = java.text.SimpleDateFormat("dd.MM. HH:mm", java.util.Locale.GERMAN)
             .format(java.util.Date(datei.lastModified()))
         val kopf = "Absturz vom " + wann + " · Fassung " + fassung + "\n\n"
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("letzter_absturz"))
             .setMessage(kopf + text)
             .setPositiveButton(Texte.t("kopieren")) { _, _ ->
@@ -1325,7 +1325,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Alles Seltene an einem Ort statt auf acht Knoepfen. */
     private fun mehrZeigen() {
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("mehr"))
             .setItems(arrayOf(Texte.t("schrift_waehlen"), Texte.t("darstellung"),
                               Texte.t("selbsttest"), Texte.t("info"), Texte.t("update"),
@@ -1347,7 +1347,7 @@ class MainActivity : AppCompatActivity() {
     /** Spendenlink wie im JamMan-Werkzeug — im Browser, die App selbst geht nicht ins Netz. */
     private fun spendenOeffnen() {
         if (SPENDEN_LINK.isEmpty()) {
-            AlertDialog.Builder(this)
+            PalettenDialog(this)
                 .setTitle(Texte.t("spenden"))
                 .setMessage(Texte.t("spenden_kein_link"))
                 .setPositiveButton("OK", null)
@@ -1358,7 +1358,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
                 android.net.Uri.parse(SPENDEN_LINK)))
         } catch (fehler: Throwable) {
-            AlertDialog.Builder(this)
+            PalettenDialog(this)
                 .setTitle(Texte.t("spenden"))
                 .setMessage(SPENDEN_LINK)
                 .setPositiveButton("OK", null)
@@ -1368,7 +1368,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun schriftWaehlen() {
         val schriften = Erkennung.Schrift.values()
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("schriftsystem"))
             .setItems(schriften.map { it.anzeige }.toTypedArray()) { _, welcher ->
                 erkennung.setzeSchrift(schriften[welcher])
@@ -1394,7 +1394,7 @@ class MainActivity : AppCompatActivity() {
             if (it == "system") Texte.t("farbsatz_system") else Texte.spracheName(it)
         }.toTypedArray()
         val jetzt = codes.indexOf(Texte.gewaehlt).coerceAtLeast(0)
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("sprache"))
             .setSingleChoiceItems(namen, jetzt) { _, welcher ->
                 Texte.setzeSprache(this, codes[welcher])
@@ -1410,14 +1410,14 @@ class MainActivity : AppCompatActivity() {
         val reihenfolge = Darstellung.Farbsatz.values()
         val namen = reihenfolge.map { it.anzeige }.toTypedArray()
         val jetzt = reihenfolge.indexOf(Darstellung.farbsatz(this)).coerceAtLeast(0)
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("darstellung"))
             .setItems(arrayOf(
                 Texte.t("farbsatz") + ": " + namen[jetzt],
                 Texte.t("stil") + ": " + Darstellung.stil(this).anzeige,
                 Texte.t("sprache") + ": " + spracheAnzeige())) { _, was ->
                 if (was == 0) {
-                    AlertDialog.Builder(this)
+                    PalettenDialog(this)
                         .setTitle(Texte.t("farbsatz"))
                         .setSingleChoiceItems(namen, jetzt) { _, welcher ->
                             Darstellung.setzeFarbsatz(this, reihenfolge[welcher])
@@ -1429,7 +1429,7 @@ class MainActivity : AppCompatActivity() {
                     spracheWaehlen()
                 } else {
                     val stile = Darstellung.Stil.values()
-                    AlertDialog.Builder(this)
+                    PalettenDialog(this)
                         .setTitle(Texte.t("stil"))
                         .setItems(stile.map { it.anzeige }.toTypedArray()) { _, welcher ->
                             Darstellung.setzeStil(this, stile[welcher])
@@ -1455,7 +1455,7 @@ class MainActivity : AppCompatActivity() {
         } catch (fehler: Exception) {
             "?"
         }
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("update"))
             .setMessage(
                 "Diese App ist Fassung " + fassung + ".\n\n" +
@@ -1468,7 +1468,7 @@ class MainActivity : AppCompatActivity() {
                         android.net.Uri.parse("https://github.com/Suilui1/text-schwaerzen/releases")))
                 } catch (fehler: Exception) {
                     // Kein Browser vorhanden: Adresse wenigstens zeigen
-                    AlertDialog.Builder(this)
+                    PalettenDialog(this)
                         .setTitle(Texte.t("adresse"))
                         .setMessage("github.com/Suilui1/text-schwaerzen/releases")
                         .setPositiveButton("OK", null)
@@ -1513,7 +1513,7 @@ class MainActivity : AppCompatActivity() {
 
             Quelltext: github.com/Suilui1/text-schwaerzen
         """.trimIndent()
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("info"))
             .setMessage(text)
             .setPositiveButton("OK", null)
@@ -1523,7 +1523,7 @@ class MainActivity : AppCompatActivity() {
     /** Wie bei PDF und Text: nach dem Laden fragen, was geschwärzt werden soll. */
     private fun bildGewaehlt() {
         if (original == null) return
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("wie_stark"))
             .setItems(arrayOf(Texte.t("gezielt"), Texte.t("alles"), Texte.t("bereich_ziehen"),
                               Texte.t("woerter_ankreuzen"))) { _, welcher ->
@@ -1540,7 +1540,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun schwaezen() {
         val bild = original ?: return
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("wie_stark"))
             .setItems(arrayOf(Texte.t("gezielt"), Texte.t("alles"))) { _, welcher ->
                 modus = if (welcher == 0) "gezielt" else "alles"
@@ -1572,7 +1572,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 val angekreuzt = BooleanArray(gefunden.size)
                 bericht.text = "Wörter ankreuzen (" + gefunden.size + ")."
-                AlertDialog.Builder(this)
+                PalettenDialog(this)
                     .setTitle(Texte.t("welche_woerter"))
                     .setMultiChoiceItems(gefunden.toTypedArray(), angekreuzt) { _, i, an ->
                         angekreuzt[i] = an
@@ -1635,7 +1635,7 @@ class MainActivity : AppCompatActivity() {
     private fun speichereUndZeige(bild: Bitmap, meldung: String) {
         val formate = arrayOf(Texte.t("format_png"), Texte.t("format_jpeg"),
                               Texte.t("format_pdf"))
-        AlertDialog.Builder(this)
+        PalettenDialog(this)
             .setTitle(Texte.t("format_frage"))
             .setItems(formate) { _, welcher ->
                 val endung = when (welcher) { 0 -> "png"; 1 -> "jpg"; else -> "pdf" }
@@ -1712,7 +1712,7 @@ class MainActivity : AppCompatActivity() {
                 val text = if (ziel != null) String.format(Texte.t("gespeichert_bilder"), name)
                     else Texte.t("speichern_nein_ohne")
                 bericht.text = text
-                AlertDialog.Builder(this)
+                PalettenDialog(this)
                     .setTitle(if (ziel != null) "Gespeichert" else Texte.t("fehler"))
                     .setMessage(text)
                     .setPositiveButton(Texte.t("oeffnen")) { _, _ -> oeffneLetzte() }

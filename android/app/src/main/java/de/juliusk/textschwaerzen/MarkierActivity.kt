@@ -135,7 +135,7 @@ class MarkierActivity : Activity() {
                             val arten = arrayOf("hervorheben", "unterstreichen", "durchstreichen")
                             val namen = arrayOf("Hervorheben (gelb)", "Unterstreichen",
                                                 "Durchstreichen")
-                            AlertDialog.Builder(this@MarkierActivity)
+                            PalettenDialog(this@MarkierActivity)
                                 .setTitle("Markieren")
                                 .setItems(namen) { _, welcher ->
                                     werkzeug = arten[welcher]
@@ -295,7 +295,7 @@ class MarkierActivity : Activity() {
         stapel.addView(dickenWahl)
         farbReihe(stapel, "Farbe", pfeilFarbe) { pfeilFarbe = it }
 
-        AlertDialog.Builder(this@MarkierActivity)
+        PalettenDialog(this@MarkierActivity)
             .setTitle("Pfeil")
             .setView(stapel)
             .setPositiveButton("OK") { _, _ ->
@@ -350,7 +350,7 @@ class MarkierActivity : Activity() {
         stapel.addView(regler)
         farbReihe(stapel, "Farbe", textFarbe) { textFarbe = it }
 
-        AlertDialog.Builder(this@MarkierActivity)
+        PalettenDialog(this@MarkierActivity)
             .setTitle("Text")
             .setView(stapel)
             .setPositiveButton("OK") { _, _ ->
@@ -409,7 +409,7 @@ class MarkierActivity : Activity() {
         farbReihe(stapel, "Rahmenfarbe", stempelRahmen) { stempelRahmen = it }
         farbReihe(stapel, "Schriftfarbe", stempelFarbe) { stempelFarbe = it }
 
-        AlertDialog.Builder(this@MarkierActivity)
+        PalettenDialog(this@MarkierActivity)
             .setTitle("Stempel")
             .setView(stapel)
             .setPositiveButton("OK") { _, _ ->
@@ -873,7 +873,7 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
                     fun ny(y: Float) = ((y - z.top) / z.height()).coerceIn(0f, 1f)
                     if (werkzeug == "text") {
                         val feld = EditText(context)
-                        AlertDialog.Builder(context)
+                        PalettenDialog(context)
                             .setTitle("Text in den Rahmen")
                             .setView(feld)
                             .setPositiveButton("OK") { _, _ ->

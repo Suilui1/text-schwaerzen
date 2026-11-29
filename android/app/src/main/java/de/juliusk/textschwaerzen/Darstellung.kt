@@ -180,3 +180,38 @@ object Darstellung {
         text.setTextColor(farben(context).text)
     }
 }
+
+/**
+ * Dialog im geltenden Farbsatz (29.11.2026).
+ *
+ * Anlaß: Die Dialoge kamen von der Plattform und waren in „Abend", „Nacht" und „Kunstlicht"
+ * grau (nach dem Umbau auf den Nachtmodus) bzw. vorher weiß. Ein Android-Theme ist statisch
+ * und kann nicht zur Laufzeit die Palette wechseln — deshalb färbt diese Klasse jeden Dialog
+ * beim Anzeigen: Fläche in der Palettenfarbe, Titel und Text in der Schriftfarbe, Knöpfe in
+ * der Akzentfarbe.
+ */
+class PalettenDialog(context: Context) : android.app.AlertDialog.Builder(context) {
+
+    override fun show(): android.app.AlertDialog {
+        val dialog = super.show()
+        farbe(dialog, context)
+        return dialog
+    }
+
+    private fun farbe(dialog: android.app.AlertDialog, context: Context) {
+        val fs = geltenderFarbsatz(context)
+        dialog.window?.setBackgroundDrawable(
+            GradientDrawable().apply {
+                setColor(fs.karte)
+                cornerRadius = 28f
+            })
+        dialog.setOnShowListener {
+            dialog.findViewById<TextView>(android.R.id.title)?.setTextColor(fs.schrift)
+            dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(fs.schrift)
+            dialog.findViewById<android.widget.ListView>(android.R.id.list)?.setBackgroundColor(fs.karte)
+            for (i in 0..2) {
+                dialog.getButton(i)?.setTextColor(fs.auswahl)
+            }
+        }
+    }
+}
