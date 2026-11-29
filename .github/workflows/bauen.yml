@@ -72,7 +72,19 @@ jobs:
             Copy-Item -Recurse -Force "$quelle\*" tesseractpaket\
             Copy-Item "tessdata\deu.traineddata" tesseractpaket\tessdata\deu.traineddata -Force -ErrorAction SilentlyContinue
           } else {
-            Write-Host "WARNUNG: tesseract.exe nicht gefunden"
+            # Nicht nur warnen (29.11.2026): Der Schritt meldete Erfolg, im Paket fehlte
+            # danach tessdata — das Zusammenpacken brach mit einem unverständlichen
+            # Pfadfehler ab. Jetzt bricht der Schritt selbst ab, mit klarer Meldung.
+            Write-Error "tesseract.exe nicht gefunden - Tesseract fehlt im Paket"
+            exit 1
+          }
+          if (-not (Test-Path "tesseractpaket\tessdata\deu.traineddata")) {
+            New-Item -ItemType Directory -Force -Path "tesseractpaket\tessdata" | Out-Null
+            Copy-Item "tessdata\deu.traineddata" "tesseractpaket\tessdata\deu.traineddata" -Force
+          }
+          if (-not (Test-Path "tesseractpaket\tessdata\deu.traineddata")) {
+            Write-Error "deu.traineddata fehlt in tesseractpaket"
+            exit 1
           }
 
       - name: Tesseract und Sprachdatei (Linux)
@@ -150,6 +162,7 @@ jobs:
             New-Item -ItemType Directory -Force -Path paket\tesseract | Out-Null
             Copy-Item -Recurse -Force tesseractpaket\* paket\tesseract\
           }
+          New-Item -ItemType Directory -Force -Path paket\tesseract\tessdata | Out-Null
           Copy-Item tessdata\deu.traineddata paket\tesseract\tessdata\ -Force
           if (-not (Test-Path paket\tesseract\tesseract.exe)) {
             Write-Host "FEHLER: tesseract.exe fehlt im Paket"
