@@ -493,31 +493,58 @@ class App:
         self.wurzel.after(250, self.groesse_nachziehen)
         self.wurzel.after(500, self.update_beim_start)
 
+    # ---------------------------------------------------------------- Dialoge im Farbsatz
+    def _dialog(self, titel: str):
+        """Ein Dialogfenster im geltenden Farbsatz (Hintergrund, Schrift, Knöpfe).
+
+        Anlaß 29.11.2026: Stufe 2/3 — auch die Dialoge sollen aussehen wie das Hauptfenster,
+        nicht wie Systemfenster.
+        """
+        from . import gestaltung as g
+        fenster = tk.Toplevel(self.wurzel)
+        fenster.title(titel)
+        fenster.transient(self.wurzel)
+        fenster.configure(bg=g.FARBE_HINTERGRUND)
+        rahmen = tk.Frame(fenster, bg=g.FARBE_HINTERGRUND)
+        rahmen.pack(fill="both", expand=True, padx=16, pady=14)
+        return fenster, rahmen
+
+    def _klein(self, rahmen, text: str, gross: bool = False, leise: bool = False):
+        """Beschriftung im Farbsatz."""
+        from . import gestaltung as g
+        return tk.Label(rahmen, text=text, bg=g.FARBE_HINTERGRUND,
+                        fg=g.FARBE_LEISE if leise else g.FARBE_SCHRIFT,
+                        font=g.schrift(15, fest=True) if gross else g.schrift(11),
+                        justify="left", wraplength=460)
+
+    def _knopf(self, rahmen, text: str, befehl, haupt: bool = False):
+        from . import gestaltung as g
+        return g.RunderKnopf(rahmen, text=text, command=befehl, haupt=haupt)
+
     def info_zeigen(self) -> None:
         """Zeigt Fassung, Fähigkeiten und Grenzen — in der gewählten Sprache."""
-        fenster = tk.Toplevel(self.wurzel)
-        fenster.title(self.t.get("k_info", "Info"))
-        rahmen = ttk.Frame(fenster, padding=16)
-        rahmen.pack(fill="both", expand=True)
+        from . import gestaltung as g
+        fenster, rahmen = self._dialog(self.t.get("k_info", "Info"))
         try:
             from . import __version__ as fassung
         except Exception:
             fassung = "?"
-        ttk.Label(rahmen, text=self.t["titel"] + " · " + str(fassung),
-                  font=("Helvetica", 14, "bold")).pack(anchor="w")
-        text = tk.Text(rahmen, wrap="word", width=64, height=18, relief="flat")
+        self._klein(rahmen, self.t["titel"] + " · " + str(fassung), gross=True).pack(anchor="w")
+        text = tk.Text(rahmen, wrap="word", width=64, height=18, relief="flat", bd=0,
+                       bg=g.FARBE_LISTE, fg=g.FARBE_SCHRIFT, insertbackground=g.FARBE_SCHRIFT,
+                       highlightthickness=0, font=g.schrift(11))
         text.insert("1.0", self.t.get("info_text", ""))
         text.configure(state="disabled")
         text.pack(fill="both", expand=True, pady=(8, 8))
-        knoepfe = ttk.Frame(rahmen)
+        knoepfe = tk.Frame(rahmen, bg=g.FARBE_HINTERGRUND)
         knoepfe.pack(fill="x", pady=(4, 0))
         # Julius am 26.11.2026: „die win 10 version hat keine update funktion".
         # Jetzt dieselbe Frage wie in der Mac-App — nur über die LISTE der
         # Veröffentlichungen, weil /releases/latest bei Vorab-Fassungen 404 liefert.
-        ttk.Button(knoepfe, text=self.t.get("k_update", "Nach Updates sehen"),
-                   command=self.update_pruefen).pack(side="left")
-        ttk.Button(knoepfe, text=self.t.get("k_fertig", "Fertig") if "k_fertig" in self.t
-                   else "OK", command=fenster.destroy).pack(side="right")
+        self._knopf(knoepfe, self.t.get("k_fertig", "Fertig") if "k_fertig" in self.t
+                    else "OK", fenster.destroy, haupt=True).pack(side="right")
+        self._knopf(knoepfe, self.t.get("k_update", "Nach Updates sehen"),
+                    self.update_pruefen).pack(side="right", padx=(0, 8))
 
     # ---------------------------------------------------------------- Update-Hinweis
     def aussehen_wechseln(self, name: str) -> None:
@@ -709,11 +736,8 @@ class App:
             messagebox.showinfo(self.t.get("k_letzte", "Letzte Dateien"),
                                 self.t.get("keine_letzte", "Noch keine Datei geöffnet"))
             return
-        fenster = tk.Toplevel(self.wurzel)
-        fenster.title(self.t.get("k_letzte", "Letzte Dateien"))
-        fenster.transient(self.wurzel)
-        rahmen = ttk.Frame(fenster, padding=12)
-        rahmen.pack(fill="both", expand=True)
+        from . import gestaltung as g
+        fenster, rahmen = self._dialog(self.t.get("k_letzte", "Letzte Dateien"))
         for eintrag in reversed(liste):
             pfad = Path(eintrag)
 
@@ -721,12 +745,11 @@ class App:
                 fenster.destroy()
                 self.datei_oeffnen(p)
 
-            zeile = ttk.Frame(rahmen)
+            zeile = tk.Frame(rahmen, bg=g.FARBE_HINTERGRUND)
             zeile.pack(fill="x", pady=2)
-            ttk.Button(zeile, text=pfad.name, width=40,
-                       command=oeffne).pack(side="left")
-            ttk.Button(zeile, text=self.t.get("k_zeigen", "Im Dateimanager zeigen"),
-                       command=lambda d=pfad: self.zeige_im_ordner(d)).pack(side="left", padx=2)
+            self._knopf(zeile, pfad.name, oeffne, haupt=True).pack(side="left")
+            self._knopf(zeile, self.t.get("k_zeigen", "Im Dateimanager zeigen"),
+                        lambda d=pfad: self.zeige_im_ordner(d)).pack(side="left", padx=6)
             # Nur den Eintrag wegnehmen — die Datei bleibt (Julius, 25.11.2026).
             ttk.Button(zeile, text=self.t.get("k_entfernen", "Aus Liste entfernen"),
                        command=lambda d=pfad, z=zeile: self.aus_liste_entfernen(d, z)
@@ -811,25 +834,25 @@ class App:
                                 self.t.get("keine_ergebnisse",
                                            "Noch keine geschwärzte Datei in der Ablage."))
             return
-        fenster = tk.Toplevel(self.wurzel)
-        fenster.title(self.t.get("k_ergebnisse", "Ergebnisse"))
-        fenster.transient(self.wurzel)
-        rahmen = ttk.Frame(fenster, padding=12)
-        rahmen.pack(fill="both", expand=True)
+        from . import gestaltung as g
+        fenster, rahmen = self._dialog(self.t.get("k_ergebnisse", "Ergebnisse"))
         for datei in treffer:
-            zeile = ttk.Frame(rahmen)
+            zeile = tk.Frame(rahmen, bg=g.FARBE_HINTERGRUND)
             zeile.pack(fill="x", pady=2)
-            ttk.Label(zeile, text=datei.name, width=42).pack(side="left")
+            tk.Label(zeile, text=datei.name, width=42, anchor="w",
+                     bg=g.FARBE_HINTERGRUND, fg=g.FARBE_SCHRIFT,
+                     font=g.schrift(11)).pack(side="left")
             # „In der App öffnen" statt einer fremden Anwendung (Julius, 27.11.2026:
             # „öffnen öffnet nicht in der app"). Bei Bildern und PDFs ist das der Editor.
-            ttk.Button(zeile, text=self.t.get("k_app", "In der App öffnen"),
-                       command=lambda d=datei: self.in_app_oeffnen(d)).pack(side="left", padx=2)
-            ttk.Button(zeile, text=self.t.get("k_zeigen", "Im Dateimanager zeigen"),
-                       command=lambda d=datei: self.zeige_im_ordner(d)).pack(side="left", padx=2)
-            ttk.Button(zeile, text=self.t.get("k_loeschen", "Löschen"),
-                       command=lambda d=datei, z=zeile: self.loesche_datei(d, z)).pack(side="left")
-        ttk.Button(rahmen, text=self.t.get("k_fertig", "Fertig"),
-                   command=fenster.destroy).pack(pady=(10, 0))
+            self._knopf(zeile, self.t.get("k_app", "In der App öffnen"),
+                        lambda d=datei: self.in_app_oeffnen(d), haupt=True
+                        ).pack(side="left", padx=6)
+            self._knopf(zeile, self.t.get("k_zeigen", "Im Dateimanager zeigen"),
+                        lambda d=datei: self.zeige_im_ordner(d)).pack(side="left", padx=6)
+            self._knopf(zeile, self.t.get("k_loeschen", "Löschen"),
+                        lambda d=datei, z=zeile: self.loesche_datei(d, z)).pack(side="left")
+        self._knopf(rahmen, self.t.get("k_fertig", "Fertig"), fenster.destroy,
+                    haupt=True).pack(anchor="e", pady=(10, 0))
 
     def zeige_im_ordner(self, datei: Path) -> None:
         """Oeffnet den Ordner mit der Datei - je System mit eigenem Befehl.
@@ -933,28 +956,25 @@ class App:
         Eigene Knöpfe statt `messagebox`: bei vier Knöpfen ist die Antwort nicht mehr
         eindeutig (so steht es auch in der macOS-Fassung). Abbrechen gibt None.
         """
-        fenster = tk.Toplevel(self.wurzel)
-        fenster.title(titel)
-        fenster.transient(self.wurzel)
+        fenster, rahmen = self._dialog(titel)
         fenster.resizable(False, False)
         fenster.grab_set()
         wahl: list[str | None] = [None]
-        ttk.Label(fenster, text=titel, font=("Helvetica", 14, "bold")).pack(padx=20, pady=(14, 2))
+        self._klein(rahmen, titel, gross=True).pack(anchor="w", pady=(0, 2))
         if dateiname:
             # Der Name gehört dazu: sonst weiß niemand mehr, welche Datei gemeint ist,
             # wenn der Dateidialog geschlossen ist.
-            ttk.Label(fenster, text=dateiname, foreground="#555",
-                      wraplength=340).pack(padx=20, pady=(0, 8))
+            self._klein(rahmen, dateiname, leise=True).pack(anchor="w", pady=(0, 8))
 
         def setze(wert: str) -> None:
             wahl[0] = wert
             fenster.destroy()
 
         for wert, text in optionen:
-            ttk.Button(fenster, text=text, width=34,
-                       command=lambda w=wert: setze(w)).pack(padx=20, pady=3)
-        ttk.Button(fenster, text=self.t["k_abbrechen"], width=34,
-                   command=fenster.destroy).pack(padx=20, pady=(10, 16))
+            k = self._knopf(rahmen, text, lambda w=wert: setze(w))
+            k.pack(fill="x", pady=3)
+        self._knopf(rahmen, self.t["k_abbrechen"], fenster.destroy).pack(
+            fill="x", pady=(10, 0))
         self.wurzel.wait_window(fenster)
         return wahl[0]
 
@@ -987,14 +1007,14 @@ class App:
         if not zaehler:
             return set()
 
-        fenster = tk.Toplevel(self.wurzel)
-        fenster.title(self.t["wort_titel"])
-        fenster.transient(self.wurzel)
+        from . import gestaltung as g
+        fenster, rahmen_kopf = self._dialog(self.t["wort_titel"])
         fenster.grab_set()
-        ttk.Label(fenster, text=self.t["wort_text"], wraplength=420,
-                  foreground="#555").pack(padx=16, pady=(12, 8), anchor="w")
+        self._klein(rahmen_kopf, self.t["wort_text"], leise=True).pack(anchor="w", pady=(0, 8))
+        rahmen_kopf.pack_forget()      # nur die Beschriftung behalten, Liste darunter
 
-        leinwand = tk.Canvas(fenster, width=480, height=380)
+        leinwand = tk.Canvas(fenster, width=480, height=380, bg=g.FARBE_HINTERGRUND,
+                             highlightthickness=0, bd=0)
         leinwand.pack(side="left", fill="both", expand=True, padx=(16, 0))
         rollbalken = ttk.Scrollbar(fenster, orient="vertical", command=leinwand.yview)
         rollbalken.pack(side="right", fill="y", padx=(0, 16))
@@ -1017,19 +1037,18 @@ class App:
             for var, _ in kaestchen:
                 var.set(wert)
 
-        knoepfe = ttk.Frame(fenster)
+        knoepfe = tk.Frame(fenster, bg=g.FARBE_HINTERGRUND)
         knoepfe.pack(side="bottom", fill="x", padx=16, pady=12)
-        ttk.Button(knoepfe, text=self.t["k_alle"], command=lambda: alle(True)).pack(side="left")
-        ttk.Button(knoepfe, text=self.t["k_keine"], command=lambda: alle(False)).pack(side="left", padx=6)
+        self._knopf(knoepfe, self.t["k_alle"], lambda: alle(True)).pack(side="left")
+        self._knopf(knoepfe, self.t["k_keine"], lambda: alle(False)).pack(side="left", padx=6)
 
         def uebernehmen() -> None:
             gewaehlt = {text for var, text in kaestchen if var.get()}
             ergebnis[0] = gewaehlt or None
             fenster.destroy()
 
-        ttk.Button(knoepfe, text=self.t["k_schwaerzen"], command=uebernehmen).pack(side="right")
-        ttk.Button(knoepfe, text=self.t["k_abbrechen"],
-                   command=fenster.destroy).pack(side="right", padx=6)
+        self._knopf(knoepfe, self.t["k_schwaerzen"], uebernehmen, haupt=True).pack(side="right")
+        self._knopf(knoepfe, self.t["k_abbrechen"], fenster.destroy).pack(side="right", padx=6)
         self.wurzel.wait_window(fenster)
         return ergebnis[0]
 
