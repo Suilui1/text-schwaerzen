@@ -126,6 +126,11 @@ def waehle_skala(dpi, bildschirm_hoehe: int, rand: int = 90) -> float:
     for skala in (1.0, 0.92, 0.85, 0.78, 0.72, 0.66, 0.6, 0.55, 0.5, 0.45, 0.4):
         if hoehe_bei_skala(skala) * faktor <= bildschirm_hoehe - rand:
             return skala
+    # Reicht auch 0,4 nicht, wird die Skala gerechnet (29.11.2026 im JamMan-Werkzeug
+    # aufgefallen: 900 px Höhe bei 175 % ergab 942 px und ragte unten heraus).
+    if bildschirm_hoehe and faktor:
+        platz = (bildschirm_hoehe - rand) / faktor
+        return max(0.35, round((platz - SKALA_GRUND) / SKALA_STEIGUNG, 2))
     return 0.4
 
 
