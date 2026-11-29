@@ -274,6 +274,19 @@ jobs:
           df -h / || true
           ls -lh "Text-schwaerzen-macos.dmg"
           cd paket && zip -r "../${{ matrix.paket }}" . >/dev/null
+          # PKG zusätzlich (Julius: „pkg für mac hatten wir abgesprochen"): installiert die App
+          # nach /Applications und die Sprachdateien daneben, wo die App sie sucht.
+          cd "$GITHUB_WORKSPACE"
+          rm -rf pkgwurzel && mkdir -p pkgwurzel/Applications
+          cp -R "dist/Text-schwaerzen.app" pkgwurzel/Applications/
+          # Die Sprachdateien stecken IM App-Bündel (--add-data tessdata); ein zweiter
+          # Ordner in /Applications wäre für die App nicht auffindbar.
+          PKGFASSUNG=$(python3 -c "import re,pathlib; print(re.search(r'__fassung__ = \"([^\"]+)\"', pathlib.Path('textschwaerzen/__init__.py').read_text(encoding='utf-8')).group(1))")
+          echo "Fassung im PKG: $PKGFASSUNG"
+          pkgbuild --root pkgwurzel --identifier de.juliusk.textschwaerzen \
+                   --version "$PKGFASSUNG" --install-location / \
+                   "Text-schwaerzen-macos.pkg"
+          ls -lh "Text-schwaerzen-macos.pkg"
 
       # Linux wird hier auch AUSGEFÜHRT, nicht nur gebaut (24.11.2026). Bisher galt die
       # Fassung als „gebaut, aber nie gelaufen" — Julius fragte zu Recht nach Win und Linux.
@@ -325,8 +338,10 @@ jobs:
         with:
           # Das DMG muß als eigenes Artefakt bereitliegen, sonst kommt es nicht in die
           # Veröffentlichung (der Auftrag „veroeffentlichen" sammelt alle Artefakte ein).
-          name: Text-schwaerzen-macos.dmg
-          path: Text-schwaerzen-macos.dmg
+          name: Text-schwaerzen-macos-pakete
+          path: |
+            Text-schwaerzen-macos.dmg
+            Text-schwaerzen-macos.pkg
           retention-days: 1
 
       - uses: actions/upload-artifact@v4
@@ -454,6 +469,7 @@ jobs:
           files: |
             pakete/Text-schwaerzen-*.zip
             pakete/Text-schwaerzen-macos.dmg
+            pakete/Text-schwaerzen-macos.pkg
             pakete/Text-schwaerzen-linux.tar.gz
             pakete/Text-schwaerzen-linux-installer.tar.gz
             pakete/Text-schwaerzen-linux.deb

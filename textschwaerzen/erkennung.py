@@ -50,6 +50,15 @@ def tesseract_pfad() -> str:
         basis = Path(sys.executable).parent
     else:
         basis = Path(__file__).resolve().parent.parent
+    # Im gepackten Programm liegt tessdata IM Bündel (PyInstaller: sys._MEIPASS).
+    # Am 29.11.2026 ergab die Suche sonst nichts, obwohl die Dateien mitgeliefert werden —
+    # sie wurden schlicht nie benutzt. Jetzt wird TESSDATA_PREFIX auch dort gesetzt.
+    mitgeliefert = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        mitgeliefert.append(Path(meipass) / "tessdata")
+    mitgeliefert.append(basis / "tessdata")
+    mitgeliefert.append(basis.parent / "tessdata")
     kandidaten = [basis / "tesseract" / "tesseract.exe", basis / "tesseract" / "tesseract",
                   basis / "tesseract" / "bin" / "tesseract.exe"]
     for kandidat in kandidaten:
@@ -61,6 +70,9 @@ def tesseract_pfad() -> str:
                 os.environ.setdefault("TESSDATA_PREFIX", str(tessdata))
             return str(kandidat)
 
+    vorhandene = next((k for k in mitgeliefert if k.exists()), None)
+    if vorhandene is not None:
+        os.environ.setdefault("TESSDATA_PREFIX", str(vorhandene))
     pfad = shutil.which("tesseract")
     if not pfad:
         raise TesseractFehlt(
