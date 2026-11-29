@@ -29,10 +29,10 @@ class SchwaerzungTest {
                            wort("Mustermann", 160, 102, 400, 142))
         val rahmen = zeilenRahmen(zeile)!!
         val rand = randFuer(42)
-        assertTrue("links zu weit rechts: ${rahmen.left}", rahmen.left <= 40 - rand)
-        assertTrue("rechts zu weit links: ${rahmen.right}", rahmen.right >= 400 + rand)
+        assertTrue("links zu weit rechts: ${rahmen.links}", rahmen.links <= 40 - rand)
+        assertTrue("rechts zu weit links: ${rahmen.rechts}", rahmen.rechts >= 400 + rand)
         // Die Lücke zwischen den Wörtern liegt IM Kasten.
-        assertTrue("Lücke nicht abgedeckt", rahmen.left < 120 && rahmen.right > 160)
+        assertTrue("Lücke nicht abgedeckt", rahmen.links < 120 && rahmen.rechts > 160)
     }
 
     @Test
@@ -40,10 +40,10 @@ class SchwaerzungTest {
         val zeile = listOf(wort("Hauptstrasse", 30, 200, 380, 250))
         val rahmen = zeilenRahmen(zeile)!!
         val rand = randFuer(50)
-        assertEquals(30 - rand, rahmen.left)
-        assertEquals(200 - rand, rahmen.top)
-        assertEquals(380 + rand, rahmen.right)
-        assertEquals(250 + rand, rahmen.bottom)
+        assertEquals(30 - rand, rahmen.links)
+        assertEquals(200 - rand, rahmen.oben)
+        assertEquals(380 + rand, rahmen.rechts)
+        assertEquals(250 + rand, rahmen.unten)
     }
 
     @Test

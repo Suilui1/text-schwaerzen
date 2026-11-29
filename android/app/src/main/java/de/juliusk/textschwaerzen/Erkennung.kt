@@ -135,11 +135,13 @@ data class SchwaeerzErgebnis(val bild: Bitmap, val zaehler: Map<String, Int>, va
  * mit Rand nach allen Seiten. Herausgelöst am 29.11.2026, damit die Prüfung ihn messen kann —
  * vorher stand die Rechnung mitten in der Zeichenschleife und war nicht prüfbar.
  */
-fun zeilenRahmen(zeile: List<Erkennung.Wort>): android.graphics.Rect? {
+data class Kasten(val links: Int, val oben: Int, val rechts: Int, val unten: Int)
+
+fun zeilenRahmen(zeile: List<Erkennung.Wort>): Kasten? {
     if (zeile.isEmpty()) return null
     val hoehe = (zeile.maxOf { it.unten } - zeile.minOf { it.oben }).coerceAtLeast(1)
     val rand = randFuer(hoehe)
-    return android.graphics.Rect(
+    return Kasten(
         zeile.minOf { it.links } - rand,
         zeile.minOf { it.oben } - rand,
         zeile.maxOf { it.rechts } + rand,
@@ -202,7 +204,8 @@ fun schwaerzen(bild: Bitmap, erkennung: Erkennung, modus: String,
             // Texterkennung nicht zum Wort zählte (z. B. ein „s" am Wortrand), standen
             // weiter lesbar da.
             val rahmen = zeilenRahmen(zeile) ?: continue
-            zeichner.drawRect(rahmen, stift)
+            zeichner.drawRect(rahmen.links.toFloat(), rahmen.oben.toFloat(),
+                              rahmen.rechts.toFloat(), rahmen.unten.toFloat(), stift)
             for (art in arten) zaehler[art] = (zaehler[art] ?: 0) + 1
         }
     }
