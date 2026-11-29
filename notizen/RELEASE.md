@@ -1,26 +1,28 @@
-# Text schwärzen 2.10.0
+# Text schwärzen 2.10.1
 
-**Erste Fassung ohne Vorab-Kennzeichnung.** Rechner (Windows, Linux, macOS) und Android,
-acht Sprachen, dieselben fünf Farbsätze wie das JamMan-Werkzeug.
+**Behebt einen ernsten Fehler beim Schwärzen von Bildern.** Gefunden, nachdem Julius
+gemeldet hat: „Verwischen geht nicht."
 
-## Was neu ist
+## Was falsch war
 
-- **Acht Sprachen** auf allen Plattformen: Deutsch, Englisch, Französisch, Spanisch,
-  Chinesisch, Italienisch, Portugiesisch, Japanisch. Die Android-App hat eine eigene
-  Sprachwahl (im Dialog „Darstellung"), die unabhängig von der Systemsprache gilt.
-- **Fünf Farbsätze** auch auf Android: Tag, Abend, Nacht, Kunstlicht neutral,
-  Kunstlicht warm — samt Dialogen in der Palettenfarbe.
-- **Spendenknopf** wie im JamMan-Werkzeug, im Dialog „Mehr".
-- **Android:** keine festen deutschen Texte mehr — alle 111 Texte je Sprache aus einer
-  Tabelle; Sprache, die das Gerät nicht kennt, fällt auf Englisch zurück.
-- **Sicherheit:** `allowBackup=false` (hier liegen ungeschwärzte Bilder), Dateien werden
-  ausdrücklich geschlossen, XML nur ohne DTD und bis 2 MB.
-- **Geprüft:** Die Prüfskripte laufen jetzt bei jeder Änderung in der CI
-  (Oberfläche, 78 Dialoge, Gestaltung) — vorher nur auf dem Rechner des Entwicklers.
+Die Kästen wurden **Wort für Wort** gezeichnet. Dadurch blieben die Zwischenräume weiß,
+und Buchstaben, die die Texterkennung nicht zum Wort zählte (am Wortrand), standen weiter
+lesbar da — im Bild war nach dem Schwärzen noch ein „s" zu sehen.
 
-## Grenzen
+## Was jetzt gilt
 
-- Die Android-App läuft ab Android 7 (minSdk 24); getestet im Emulator (Android 14).
-- Auf echter Hardware ist die Android-Fassung noch nicht erprobt.
-- Übersetzungen sind maschinell geprüft (Vollständigkeit, Platzhalter, Einheitlichkeit,
-  Anrede) — nicht von Muttersprachlern gegengelesen.
+Je erkannter Zeile wird **ein durchgehender Kasten** vom ersten bis zum letzten Wort
+gezeichnet, mit Rand nach allen Seiten. Damit ist die Zeile vollständig unkenntlich.
+
+Dasselbe gilt für „Wörter ankreuzen" (etwas größerer Rand).
+
+## Außerdem
+
+- Beim Schwärzen von **Textdateien** sagt die App jetzt, wo das Ergebnis liegt
+  (`…-geschwaerzt.txt`). Vorher stand der Ort nirgends.
+
+## Grenze, ehrlich
+
+Die Prüfungen dieses Projekts hatten **nie das Ergebnisbild angesehen** — sie prüften, ob
+die App läuft, nicht ob die Schwärzung greift. Das ist die Lücke, durch die dieser Fehler
+bis in eine Veröffentlichung kam.

@@ -351,7 +351,8 @@ class MainActivity : AppCompatActivity() {
                             Regeln.bezeichnung(it.key) + " " + it.value
                         }
                         val text = ergebnis.zeilen.toString() + " Zeilen, " +
-                            ergebnis.geschwaerzt + " geschwaerzt\n" + teile
+                            ergebnis.geschwaerzt + " geschwaerzt\n" + teile +
+                            (ergebnis.datei?.let { "\n\n" + Texte.t("gespeichert") + ": " + it } ?: "")
                         bericht.text = text
                         abschlussDialog("Text geschwaerzt", text)
                     }
