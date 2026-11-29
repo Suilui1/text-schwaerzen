@@ -13,6 +13,8 @@ import java.util.Locale
 object Texte {
 
     private val de = mapOf(
+        "pdf_fertig" to "%1\$d Seite(n): %2\$s\n%3\$s",
+        "nicht_gespeichert" to "nicht gespeichert",
         "spenden" to "Spenden",
         "spenden_kein_link" to "Für dieses Werkzeug ist noch kein Spendenlink eingetragen.",
         "selbsttest_laeuft" to "Selbsttest läuft …",
@@ -123,6 +125,8 @@ object Texte {
     )
 
     private val en = mapOf(
+        "pdf_fertig" to "%1\$d page(s): %2\$s\n%3\$s",
+        "nicht_gespeichert" to "not saved",
         "spenden" to "Donate",
         "spenden_kein_link" to "No donation link has been entered for this tool yet.",
         "selbsttest_laeuft" to "Self-test running …",
@@ -233,6 +237,8 @@ object Texte {
     )
 
     private val fr = mapOf(
+        "pdf_fertig" to "%1\$d page(s) : %2\$s\n%3\$s",
+        "nicht_gespeichert" to "non enregistré",
         "spenden" to "Faire un don",
         "spenden_kein_link" to "Aucun lien de don n'est encore renseigné pour cet outil.",
         "selbsttest_laeuft" to "Auto-test en cours …",
@@ -343,6 +349,8 @@ object Texte {
     )
 
     private val es = mapOf(
+        "pdf_fertig" to "%1\$d página(s): %2\$s\n%3\$s",
+        "nicht_gespeichert" to "no guardado",
         "spenden" to "Donar",
         "spenden_kein_link" to "Todavía no hay un enlace de donación para esta herramienta.",
         "selbsttest_laeuft" to "Autoprueba en curso …",
@@ -453,6 +461,8 @@ object Texte {
     )
 
     private val zh = mapOf(
+        "pdf_fertig" to "%1\$d 页：%2\$s\n%3\$s",
+        "nicht_gespeichert" to "未保存",
         "spenden" to "赞助",
         "spenden_kein_link" to "该工具尚未填写赞助链接。",
         "selbsttest_laeuft" to "自检运行中 …",
@@ -563,6 +573,8 @@ object Texte {
     )
 
     private val ja = mapOf(
+        "pdf_fertig" to "%1\$d ページ: %2\$s\n%3\$s",
+        "nicht_gespeichert" to "保存されていません",
         "spenden" to "寄付",
         "spenden_kein_link" to "このツールにはまだ寄付リンクが登録されていません。",
         "selbsttest_laeuft" to "セルフテスト実行中 …",
@@ -673,6 +685,8 @@ object Texte {
     )
 
     private val pt = mapOf(
+        "pdf_fertig" to "%1\$d página(s): %2\$s\n%3\$s",
+        "nicht_gespeichert" to "não salvo",
         "spenden" to "Doar",
         "spenden_kein_link" to "Ainda não há um link de doação para esta ferramenta.",
         "selbsttest_laeuft" to "Autoteste em curso …",
@@ -783,6 +797,8 @@ object Texte {
     )
 
     private val it = mapOf(
+        "pdf_fertig" to "%1\$d pagina/e: %2\$s\n%3\$s",
+        "nicht_gespeichert" to "non salvato",
         "spenden" to "Dona",
         "spenden_kein_link" to "Per questo strumento non è ancora stato inserito un link per le donazioni.",
         "selbsttest_laeuft" to "Autotest in corso …",

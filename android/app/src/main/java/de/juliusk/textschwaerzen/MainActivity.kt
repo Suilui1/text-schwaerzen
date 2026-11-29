@@ -689,7 +689,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(48, 32, 48, 16)
         }
         fortschrittText = android.widget.TextView(this).apply {
-            text = "PDF wird verarbeitet …"
+            text = Texte.t("pdf_verarbeitet")
         }
         fortschrittBalken = android.widget.ProgressBar(this, null,
             android.R.attr.progressBarStyleHorizontal).apply {
@@ -760,7 +760,8 @@ class MainActivity : AppCompatActivity() {
                 else ergebnis.zaehler.entries.joinToString(", ") {
                     "${Regeln.bezeichnung(it.key)} ${it.value}"
                 }
-                bericht.text = "${ergebnis.seiten} Seite(n): $teile\n${ergebnis.datei ?: "nicht gespeichert"}"
+                bericht.text = String.format(Texte.t("pdf_fertig"), ergebnis.seiten, teile,
+                    ergebnis.datei ?: Texte.t("nicht_gespeichert"))
                 letzteDatei = ergebnis.datei
                 letzterTyp = "application/pdf"
                 if (ergebnis.datei != null) {
@@ -1571,7 +1572,7 @@ class MainActivity : AppCompatActivity() {
                     return@runOnUiThread
                 }
                 val angekreuzt = BooleanArray(gefunden.size)
-                bericht.text = "Wörter ankreuzen (" + gefunden.size + ")."
+                bericht.text = Texte.t("woerter_ankreuzen_titel") + " (" + gefunden.size + ")."
                 PalettenDialog(this)
                     .setTitle(Texte.t("welche_woerter"))
                     .setMultiChoiceItems(gefunden.toTypedArray(), angekreuzt) { _, i, an ->
