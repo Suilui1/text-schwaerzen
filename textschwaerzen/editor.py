@@ -112,6 +112,25 @@ class Editor:
         stil.configure("Palette.TCombobox", fieldbackground=g.FARBE_LISTE,
                        background=g.FARBE_KNOPF, foreground=g.FARBE_SCHRIFT,
                        arrowcolor=g.FARBE_SCHRIFT)
+        # Die Felder stehen auf »readonly« (auswählen, nicht tippen). clam zeichnet dafür
+        # von sich aus einen HELLEN Systemhintergrund (#dcdad5) — zusammen mit unserer hellen
+        # Schrift waren sie praktisch unsichtbar und wirkten abgeschaltet. Genau das meldete
+        # Julius am 30.11.2026: „optionen für pfeil nicht aktiv". Deshalb die Zustände
+        # ausdrücklich setzen (30.11.2026 gemessen: readonly fieldbackground war #dcdad5).
+        stil.map("Palette.TCombobox",
+                 fieldbackground=[("readonly", g.FARBE_LISTE),
+                                  ("disabled", g.FARBE_HINTERGRUND)],
+                 foreground=[("readonly", g.FARBE_SCHRIFT),
+                             ("disabled", g.FARBE_LEISE)],
+                 selectbackground=[("readonly", g.FARBE_AUSWAHL)],
+                 selectforeground=[("readonly", g.FARBE_HINTERGRUND)],
+                 arrowcolor=[("readonly", g.FARBE_SCHRIFT),
+                             ("disabled", g.FARBE_LEISE)])
+        stil.map("Palette.TEntry",
+                 fieldbackground=[("readonly", g.FARBE_LISTE),
+                                  ("disabled", g.FARBE_HINTERGRUND)],
+                 foreground=[("readonly", g.FARBE_SCHRIFT),
+                             ("disabled", g.FARBE_LEISE)])
         stil.configure("Palette.TEntry", fieldbackground=g.FARBE_LISTE,
                        foreground=g.FARBE_SCHRIFT, insertcolor=g.FARBE_SCHRIFT)
         # Eine Scrollbar braucht das System-Layout; der Name muss es enthalten.

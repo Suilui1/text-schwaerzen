@@ -90,6 +90,28 @@ def main() -> int:
             if runde:
                 knopf = getattr(runde[0], "knopf_objekt", None)
                 pruefe(knopf is not None, "runder Knopf trägt seinen Befehl")
+
+            # Auswahlfelder stehen auf »readonly« (auswählen, nicht tippen). clam zeichnet
+            # dafür von sich aus hellen Systemhintergrund — bei heller Schrift wirkten die
+            # Felder abgeschaltet („optionen für pfeil nicht aktiv", 30.11.2026). Deshalb
+            # wird hier GEMESSEN, welche Farben im Zustand readonly gelten.
+            stil = tk.ttk.Style(fenster)
+            for zustand in ([], ["readonly"]):
+                flaeche = stil.lookup("Palette.TCombobox", "fieldbackground", zustand)
+                schrift = stil.lookup("Palette.TCombobox", "foreground", zustand)
+                erwartet = g.FARBE_LISTE.lower()
+                pruefe(str(flaeche).lower() == erwartet,
+                       "Feldfläche ist die Farbsatzfarbe (Zustand %s: %s)"
+                       % (zustand or "normal", flaeche))
+                pruefe(str(schrift).lower() == g.FARBE_SCHRIFT.lower(),
+                       "Feldschrift ist die Farbsatzfarbe (Zustand %s)" % (zustand or "normal"))
+            # Und das Pfeilfeld muß beim Werkzeug »pfeil« bedienbar werden.
+            probeneditor.setze_werkzeug("pfeil")
+            fenster.update()
+            pruefe(str(probeneditor.feld_pfeil.cget("state")) == "readonly",
+                   "Pfeil-Auswahl ist beim Werkzeug Pfeil bedienbar")
+            pruefe(len(probeneditor.feld_pfeil.cget("values")) >= 4,
+                   "Pfeil-Auswahl bietet vier Stile")
             fenster.destroy()
         finally:
             tk.Toplevel.wait_window = echtes_warten

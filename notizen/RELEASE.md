@@ -1,4 +1,4 @@
-# Text schwärzen 2.10.7
+# Text schwärzen 2.10.8
 
 
 **Neu: ein DMG für den Mac** — bisher gab es nur ein ZIP. Julius fragte: „wo sind die mac
@@ -20,3 +20,11 @@ hilft Rechtsklick → „Öffnen" oder Systemeinstellungen → Datenschutz & Sic
 öffnen". Ein **PKG-Installierer** ist bewußt nicht dabei: Das Programm sucht `tessdata`
 neben der App; ein PKG müßte die Sprachdatei zuerst in das App-Bündel verschieben. Das ist
 ein eigener Schritt, kein Nebenprodukt.
+
+## Was 2.10.8 ändert
+
+- **Auswahlfelder im Editor waren unsichtbar.** Im Zustand »readonly« zeichnete das
+  System-Thema einen HELLEN Hintergrund (#dcdad5), während die Schrift hell blieb —
+  Pfeil-Stil, Farbe, Dicke und Anzeige wirkten abgeschaltet. Gemeldet von Julius:
+  „optionen für pfeil nicht aktiv". Jetzt tragen die Felder in jedem Zustand die
+  Farben des Farbsatzes. Die Prüfung mißt es (Feldfläche und Feldschrift je Zustand).
