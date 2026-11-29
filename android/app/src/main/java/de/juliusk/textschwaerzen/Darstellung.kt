@@ -199,7 +199,7 @@ class PalettenDialog(context: Context) : android.app.AlertDialog.Builder(context
     }
 
     private fun farbe(dialog: android.app.AlertDialog, context: Context) {
-        val fs = geltenderFarbsatz(context)
+        val fs = Darstellung.geltenderFarbsatz(context)
         dialog.window?.setBackgroundDrawable(
             GradientDrawable().apply {
                 setColor(fs.karte)
