@@ -1296,17 +1296,23 @@ class MainActivity : AppCompatActivity() {
         // Julius' Frage (25.11.2026): „wie soll ich den text schicken" — deshalb
         // Kopieren, Teilen und eine Datei in Downloads, die sich anhängen läßt.
         val berichtDatei = schreibeAbsturzNachDownloads(text)
+        // Bis 29.11.2026 wurde die Datei geschrieben, aber der Pfad nie genannt — eine halbe
+        // Funktion. Jetzt steht er im Fenster.
+        val berichtZeile = berichtDatei?.lastPathSegment?.let {
+            "\n\n" + String.format(Texte.t("bericht_pfad"), it)
+        } ?: ""
         val fassung = try {
             packageManager.getPackageInfo(packageName, 0).versionName
         } catch (fehler: Throwable) {
             "?"
         }
-        val wann = java.text.SimpleDateFormat("dd.MM. HH:mm", java.util.Locale.GERMAN)
+        val wann = java.text.SimpleDateFormat("dd.MM. HH:mm",
+            java.util.Locale.getDefault())
             .format(java.util.Date(datei.lastModified()))
         val kopf = "Absturz vom " + wann + " · Fassung " + fassung + "\n\n"
         PalettenDialog(this)
             .setTitle(Texte.t("letzter_absturz"))
-            .setMessage(kopf + text)
+            .setMessage(kopf + text + berichtZeile)
             .setPositiveButton(Texte.t("kopieren")) { _, _ ->
                 val ablage = getSystemService(android.content.ClipboardManager::class.java)
                 ablage.setPrimaryClip(android.content.ClipData.newPlainText("Absturz", text))
@@ -1315,10 +1321,10 @@ class MainActivity : AppCompatActivity() {
             .setNeutralButton(Texte.t("teilen")) { _, _ ->
                 val absicht = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Absturz Text schwärzen")
+                    putExtra(Intent.EXTRA_SUBJECT, Texte.t("letzter_absturz"))
                     putExtra(Intent.EXTRA_TEXT, text)
                 }
-                startActivity(Intent.createChooser(absicht, "Absturz schicken"))
+                startActivity(Intent.createChooser(absicht, Texte.t("absturz_schicken")))
             }
             .setNegativeButton(Texte.t("loeschen")) { _, _ -> datei.delete() }
             .show()

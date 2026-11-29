@@ -13,6 +13,8 @@ import java.util.Locale
 object Texte {
 
     private val de = mapOf(
+        "bericht_pfad" to "Bericht liegt in Downloads: %s",
+        "absturz_schicken" to "Absturz schicken",
         "pdf_fertig" to "%1\$d Seite(n): %2\$s\n%3\$s",
         "nicht_gespeichert" to "nicht gespeichert",
         "spenden" to "Spenden",
@@ -125,6 +127,8 @@ object Texte {
     )
 
     private val en = mapOf(
+        "bericht_pfad" to "Report saved in Downloads: %s",
+        "absturz_schicken" to "Send crash report",
         "pdf_fertig" to "%1\$d page(s): %2\$s\n%3\$s",
         "nicht_gespeichert" to "not saved",
         "spenden" to "Donate",
@@ -237,6 +241,8 @@ object Texte {
     )
 
     private val fr = mapOf(
+        "bericht_pfad" to "Rapport enregistré dans Téléchargements : %s",
+        "absturz_schicken" to "Envoyer le rapport",
         "pdf_fertig" to "%1\$d page(s) : %2\$s\n%3\$s",
         "nicht_gespeichert" to "non enregistré",
         "spenden" to "Faire un don",
@@ -349,6 +355,8 @@ object Texte {
     )
 
     private val es = mapOf(
+        "bericht_pfad" to "Informe guardado en Descargas: %s",
+        "absturz_schicken" to "Enviar el informe",
         "pdf_fertig" to "%1\$d página(s): %2\$s\n%3\$s",
         "nicht_gespeichert" to "no guardado",
         "spenden" to "Donar",
@@ -461,6 +469,8 @@ object Texte {
     )
 
     private val zh = mapOf(
+        "bericht_pfad" to "报告已保存到“下载”：%s",
+        "absturz_schicken" to "发送崩溃报告",
         "pdf_fertig" to "%1\$d 页：%2\$s\n%3\$s",
         "nicht_gespeichert" to "未保存",
         "spenden" to "赞助",
@@ -573,6 +583,8 @@ object Texte {
     )
 
     private val ja = mapOf(
+        "bericht_pfad" to "レポートはダウンロードに保存されました: %s",
+        "absturz_schicken" to "クラッシュレポートを送る",
         "pdf_fertig" to "%1\$d ページ: %2\$s\n%3\$s",
         "nicht_gespeichert" to "保存されていません",
         "spenden" to "寄付",
@@ -685,6 +697,8 @@ object Texte {
     )
 
     private val pt = mapOf(
+        "bericht_pfad" to "Relatório salvo em Downloads: %s",
+        "absturz_schicken" to "Enviar o relatório",
         "pdf_fertig" to "%1\$d página(s): %2\$s\n%3\$s",
         "nicht_gespeichert" to "não salvo",
         "spenden" to "Doar",
@@ -797,6 +811,8 @@ object Texte {
     )
 
     private val it = mapOf(
+        "bericht_pfad" to "Rapporto salvato in Download: %s",
+        "absturz_schicken" to "Invia il rapporto",
         "pdf_fertig" to "%1\$d pagina/e: %2\$s\n%3\$s",
         "nicht_gespeichert" to "non salvato",
         "spenden" to "Dona",
