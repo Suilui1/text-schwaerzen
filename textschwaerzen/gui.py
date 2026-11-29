@@ -564,8 +564,8 @@ class App:
                     speichere_einstellungen(daten)
                 except Exception:      # noqa: S110  (Merken ist Beiwerk)
                     pass
-                self.wurzel.configure(bg=g.FARBE_HINTERGRUND)
-                self.ablage_label.configure(bg=g.FARBE_HINTERGRUND, fg=g.FARBE_LEISE)
+                # Alle Flächen nachziehen — auch die inneren Felder und Knöpfe.
+                g.farbsatz_anwenden(self.wurzel)
                 break
 
     def _update_hinweis_bauen(self) -> None:

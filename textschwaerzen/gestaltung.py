@@ -141,9 +141,19 @@ def _abstand(px, py, breite, hoehe, r, i):
     return aussen + innen - r
 
 
-def flaeche_bild(breite, hoehe, fuellung, rand, staerke, aussen):
+def flaeche_bild(breite, hoehe, fuellung, rand, staerke, aussen, master=None):
     """Das ganze Feld als EIN geglättetes Bild — Fläche in einem Zug, nur der Rand gerechnet."""
-    schluessel = (breite, hoehe, fuellung, rand, staerke, aussen)
+    # Der Zwischenspeicher gehört zu EINEM Tk-Interpreter. Wird ein Fenster zerstört und ein
+    # neues gebaut, sind die alten Bilder ungültig („image … does not exist"). Deshalb die
+    # Kennung des Interpreters in den Schlüssel (29.11.2026 im Test aufgefallen).
+    # Kennung des Interpreters, zu dem das Bild gehört: das ist NICHT immer das erste
+    # Hauptfenster (bei einem zweiten Fenster wäre das falsch — dann kämen Bilder aus einem
+    # zerstörten Interpreter zurück).
+    try:
+        wurzel_kennung = id(master.tk) if master is not None else id(tk._default_root)
+    except Exception:              # bewusst: ohne Fenster keine Kennung
+        wurzel_kennung = 0
+    schluessel = (wurzel_kennung, breite, hoehe, fuellung, rand, staerke, aussen)
     if schluessel in _FLAECHEN_CACHE:
         return _FLAECHEN_CACHE[schluessel]
 
@@ -153,7 +163,9 @@ def flaeche_bild(breite, hoehe, fuellung, rand, staerke, aussen):
     innen_rgb, rand_rgb, aussen_rgb = zerlege(fuellung), zerlege(rand), zerlege(aussen)
     r = min(RADIUS, hoehe // 2, breite // 2)
     band = staerke / 2 + 1.4
-    bild = tk.PhotoImage(width=breite, height=hoehe)
+    # `master` bindet das Bild an SEIN Fenster: sonst hängt es am ersten (vielleicht schon
+    # zerstörten) Tk-Hauptfenster — dann kommt „image … does not exist".
+    bild = tk.PhotoImage(master=master, width=breite, height=hoehe)
     bild.put(fuellung, to=(0, 0, breite, hoehe))
 
     def farbe_fuer(x, y):
@@ -297,7 +309,8 @@ class RunderKnopf:
         rand = self.rand
         if self._state == "disabled":
             rand = FARBE_RAHMEN
-        bild = flaeche_bild(breite, hoehe, flaeche, rand, staerke, FARBE_HINTERGRUND)
+        bild = flaeche_bild(breite, hoehe, flaeche, rand, staerke, FARBE_HINTERGRUND,
+                            master=c)
         c.create_image(0, 0, image=bild, anchor="nw")
         c._bild = bild                       # Referenz halten, sonst verschwindet es
         c.create_text(breite / 2, hoehe / 2, text=self._text, fill=self.schrift,
@@ -319,6 +332,13 @@ class RunderKnopf:
         c.bind("<ButtonRelease-1>", lambda e: self._druck(False))
         c.bind("<Return>", lambda e: (self.invoke(), "break")[1])
         c.bind("<space>", lambda e: (self.invoke(), "break")[1])
+
+    def farben_erneuern(self):
+        """Nach einem Farbsatzwechsel: Fläche, Rand und Schrift neu setzen und zeichnen."""
+        self.flaeche = FARBE_KNOPF
+        self.rand = FARBE_SCHRIFT if self._haupt else FARBE_RAHMEN
+        self.schrift = FARBE_LEISE if self._state == "disabled" else FARBE_SCHRIFT
+        self._zeichne()
 
     def _hover(self, an):
         self._ueber = an
@@ -377,10 +397,22 @@ class RundesFeld:
         c.delete("flaeche")
         breite = c.winfo_width() or self._breite
         hoehe = c.winfo_height() or (HOEHE_MINDEST + 4)
-        bild = flaeche_bild(breite, hoehe, FARBE_LISTE, FARBE_RAHMEN, 1, FARBE_HINTERGRUND)
+        bild = flaeche_bild(breite, hoehe, FARBE_LISTE, FARBE_RAHMEN, 1, FARBE_HINTERGRUND,
+                            master=c)
         c.create_image(0, 0, image=bild, anchor="nw", tags="flaeche")
         c._bild = bild
         c.tag_lower("flaeche")
+
+    def farben_erneuern(self):
+        """Nach einem Farbsatzwechsel: Rahmen neu zeichnen UND das innere Feld umfärben."""
+        try:
+            self.eingabe.configure(bg=FARBE_LISTE, fg=FARBE_SCHRIFT,
+                                   insertbackground=FARBE_SCHRIFT,
+                                   disabledbackground=FARBE_LISTE,
+                                   readonlybackground=FARBE_LISTE)
+        except Exception:          # bewusst: manche Felder sind keine Entry
+            pass
+        self._zeichne()
 
     def pack(self, *a, **k):
         self.leinwand.pack(*a, **k)
@@ -460,6 +492,9 @@ class RundeAuswahl:
 
     config = configure
 
+    def farben_erneuern(self):
+        self._zeichne()
+
     def pack(self, *a, **k):
         self.leinwand.pack(*a, **k)
 
@@ -476,7 +511,8 @@ class RundeAuswahl:
         c.delete("all")
         breite = c.winfo_width() or self._breite
         hoehe = c.winfo_height() or HOEHE_MINDEST
-        bild = flaeche_bild(breite, hoehe, FARBE_KNOPF, FARBE_RAHMEN, 1, FARBE_HINTERGRUND)
+        bild = flaeche_bild(breite, hoehe, FARBE_KNOPF, FARBE_RAHMEN, 1, FARBE_HINTERGRUND,
+                            master=c)
         c.create_image(0, 0, image=bild, anchor="nw")
         c._bild = bild
         c.create_text(12, hoehe / 2, text=self.variable.get(), fill=FARBE_SCHRIFT,
@@ -484,3 +520,40 @@ class RundeAuswahl:
         c.create_polygon(breite - 16, hoehe / 2 - 2, breite - 8, hoehe / 2 - 2,
                          breite - 12, hoehe / 2 + 3, fill=FARBE_LEISE,
                          outline=FARBE_LEISE)
+
+
+def farbsatz_anwenden(fenster):
+    """Setzt den geltenden Farbsatz auf ein BESTEHENDES Fenster (kein Neuaufbau).
+
+    Färbt Rahmen und Flächen nach und zieht die inneren Eingabefelder mit — ohne das blieben
+    sie in den Farben des alten Satzes stehen (29.11.2026: „win10 suchfelder im tag modus
+    aufdringlich schwarz").
+    """
+    def lauf(w):
+        for kind in w.winfo_children():
+            objekt = None
+            for merkmal in ("knopf_objekt", "auswahl_objekt", "feld_objekt"):
+                objekt = objekt or getattr(kind, merkmal, None)
+            if objekt is not None and hasattr(objekt, "farben_erneuern"):
+                objekt.farben_erneuern()
+                continue
+            try:
+                klasse = kind.winfo_class()
+                if klasse in ("Frame", "Toplevel", "Canvas"):
+                    kind.configure(bg=FARBE_HINTERGRUND)
+                elif klasse == "Label":
+                    farbe = str(kind.cget("fg")).lower()
+                    kind.configure(bg=FARBE_HINTERGRUND,
+                                   fg=FARBE_LEISE if farbe in (FARBE_LEISE.lower(),)
+                                   else FARBE_SCHRIFT)
+                elif klasse == "Text":
+                    kind.configure(bg=FARBE_LISTE, fg=FARBE_SCHRIFT,
+                                   insertbackground=FARBE_SCHRIFT)
+            except Exception:          # bewusst: nicht jedes Widget kennt diese Optionen
+                pass
+            lauf(kind)
+    lauf(fenster)
+    try:
+        fenster.configure(bg=FARBE_HINTERGRUND)
+    except Exception:                  # bewusst: Toplevel ohne bg
+        pass
