@@ -8,19 +8,17 @@ from __future__ import annotations
 import json
 import queue
 import threading
-from pathlib import Path
-
 import tkinter as tk
+from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import namen
-from . import regeln
+from . import namen, regeln
+from .__main__ import lade_einstellungen, speichere_einstellungen, ziel_pfad
 from .erkennung import erkenne_worte
 from .masken import schwaeze_datei
 from .pdf import schwaeze_pdf
-from .__main__ import lade_einstellungen, speichere_einstellungen, ziel_pfad, bericht
 
 TEXTE = {
     "de": {
@@ -328,11 +326,11 @@ def update_abfrage(adresse: str = "", zeitgrenze: float = 10.0) -> tuple[str, st
     try:
         with oeffner.open(anfrage, timeout=zeitgrenze) as antwort:
             roh = antwort.read()
-    except Exception as fehler:  # noqa: BLE001 — der Grund gehört in die Meldung
+    except Exception as fehler:
         return "", "%s: %s" % (type(fehler).__name__, fehler)
     try:
         liste = json.loads(roh.decode("utf-8", "replace"))
-    except Exception as fehler:  # noqa: BLE001
+    except Exception as fehler:
         return "", "Antwort nicht lesbar (%s): %s" % (type(fehler).__name__, fehler)
     if isinstance(liste, dict) and liste.get("message"):
         # Zum Beispiel: „API rate limit exceeded"
@@ -562,7 +560,7 @@ class App:
                     daten = lade_einstellungen()
                     daten["darstellung"] = schluessel
                     speichere_einstellungen(daten)
-                except Exception:      # noqa: S110  (Merken ist Beiwerk)
+                except Exception:
                     pass
                 # Alle Flächen nachziehen — auch die inneren Felder und Knöpfe.
                 g.farbsatz_anwenden(self.wurzel)
@@ -582,14 +580,14 @@ class App:
         import webbrowser
         try:
             webbrowser.open("https://github.com/Suilui1/text-schwaerzen/releases")
-        except Exception:      # noqa: S110  (Browser fehlt: der Hinweis ist dann nutzlos)
+        except Exception:
             pass
         try:
             daten = lade_einstellungen()
             if getattr(self, "_update_gezeigt", ""):
                 daten["update_angesehen"] = self._update_gezeigt
                 speichere_einstellungen(daten)
-        except Exception:      # noqa: S110  (Merken ist Beiwerk)
+        except Exception:
             pass
         if self.update_rahmen is not None:
             self.update_rahmen.pack_forget()
@@ -601,6 +599,7 @@ class App:
         """
         try:
             import datetime
+
             from . import __kennung__
 
             daten = lade_einstellungen()
@@ -617,7 +616,7 @@ class App:
             def lauf():
                 try:
                     ergebnis["stand"] = update_abfrage()
-                except Exception:      # noqa: BLE001  (Netz: dann kein Hinweis)
+                except Exception:
                     ergebnis["stand"] = ("", "")
 
             threading.Thread(target=lauf, daemon=True).start()
@@ -627,7 +626,7 @@ class App:
                 try:
                     if not self.wurzel.winfo_exists():
                         return
-                except Exception:      # noqa: BLE001  (Fenster weg, nichts zu tun)
+                except Exception:
                     return
                 if ergebnis["stand"] is None:
                     if versuche > 0:
@@ -645,12 +644,13 @@ class App:
                 self.update_rahmen.pack(fill="x", pady=(8, 0))
 
             self.wurzel.after(900, nachsehen)
-        except Exception:      # noqa: S110  (eine fehlgeschlagene Prüfung ist kein Fehler)
+        except Exception:
             pass
 
     def update_pruefen(self) -> None:
         """Fragt bei GitHub nach der neuesten Fassung und bietet den Weg dorthin an."""
         import webbrowser
+
         from . import __kennung__
 
         neueste, grund = update_abfrage()
@@ -800,7 +800,7 @@ class App:
             return
         try:
             datei.unlink()
-        except Exception as fehler:  # noqa: BLE001
+        except Exception as fehler:
             messagebox.showerror(self.t.get("k_loeschen", "Löschen"), str(fehler))
             return
         self.aus_liste_entfernen(datei, zeile)
@@ -881,7 +881,7 @@ class App:
                 subprocess.Popen(["explorer", "/select,", str(datei)])
             else:
                 subprocess.Popen(["xdg-open", str(datei.parent)])
-        except Exception as fehler:  # noqa: BLE001
+        except Exception as fehler:
             messagebox.showerror(self.t.get("k_zeigen", "Im Dateimanager zeigen"), str(fehler))
 
     def in_app_oeffnen(self, datei: Path) -> None:
@@ -900,7 +900,7 @@ class App:
         from .editor import oeffne
         try:
             oeffne(datei, self.sprache)
-        except Exception as fehler:  # noqa: BLE001
+        except Exception as fehler:
             messagebox.showerror(self.t.get("k_oeffnen", "Öffnen"), str(fehler))
 
     def oeffne_extern(self, datei: Path) -> None:
@@ -926,7 +926,7 @@ class App:
         try:
             datei.unlink()
             zeile.destroy()
-        except Exception as fehler:  # noqa: BLE001
+        except Exception as fehler:
             messagebox.showerror(self.t.get("k_loeschen", "Löschen"), str(fehler))
 
     def datei_oeffnen(self, datei: Path) -> None:
@@ -945,7 +945,7 @@ class App:
         from .textdatei import schwærze_datei
         try:
             ziel, zaehler, getroffen = schwærze_datei(Path(datei), modus)
-        except Exception as fehler:  # noqa: BLE001 — Meldung statt Absturz
+        except Exception as fehler:
             messagebox.showerror(self.t.get("k_text", "Textdatei schwärzen"), str(fehler))
             return
         self.merke_datei(ziel)          # Ergebnis gehört in die Liste (27.11.2026)
@@ -1129,7 +1129,7 @@ class App:
             messagebox.showerror(self.t["k_selbst"],
                                  "PyMuPDF fehlt — PDFs lassen sich nicht öffnen.\n"
                                  "pip install pymupdf\n\n%s" % fehler)
-        except Exception as fehler:  # noqa: BLE001 — Meldung statt Absturz
+        except Exception as fehler:
             messagebox.showerror(self.t["k_selbst"],
                                  "%s\n\n%s" % (quelle.name, fehler))
 
@@ -1227,7 +1227,7 @@ class App:
                 fenster.after(120, nachsehen)
             else:
                 fenster.destroy()
-                seiten, zahlen = ergebnis.get("wert", (0, {}))
+                _seiten, zahlen = ergebnis.get("wert", (0, {}))
                 if ziel.exists():
                     self.merke_datei(ziel)   # Ergebnis gehört in die Liste (27.11.2026)
                 messagebox.showinfo(self.t["fertig"], self.berichts_text(ziel, zahlen))

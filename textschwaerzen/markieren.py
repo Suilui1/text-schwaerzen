@@ -89,7 +89,7 @@ def _pfeilspitze(zeichner: ImageDraw.ImageDraw, form: Form) -> None:
         for versatz in (0.45, -0.45):
             x = x0 - laenge * math.cos(richtung - versatz)
             y = y0 - laenge * math.sin(richtung - versatz)
-            zeichner.line((x0, y0, x, y), fill=form.farbe + (255,),
+            zeichner.line((x0, y0, x, y), fill=(*form.farbe, 255),
                           width=max(1, form.dicke))
 
 
@@ -136,12 +136,12 @@ def zeichne_formen(bild: Image.Image, formen: list[Form]) -> Image.Image:
         zeichner = ImageDraw.Draw(ebene)
         links, rechts = sorted((form.x1, form.x2))
         oben, unten = sorted((form.y1, form.y2))
-        farbe = form.farbe + (255,)
+        farbe = (*form.farbe, 255)
 
         if form.art == "kasten":
             zeichner.rectangle((links, oben, rechts, unten), fill=farbe)
         elif form.art == "markieren":
-            zeichner.rectangle((links, oben, rechts, unten), fill=form.farbe + (110,))
+            zeichner.rectangle((links, oben, rechts, unten), fill=(*form.farbe, 110))
         elif form.art == "linie":
             zeichner.line((form.x1, form.y1, form.x2, form.y2), fill=farbe, width=max(1, form.dicke))
         elif form.art == "unterstreichen":
@@ -158,7 +158,7 @@ def zeichne_formen(bild: Image.Image, formen: list[Form]) -> Image.Image:
             hoehe = max(10, int(form.feld.get("groesse", form.dicke * 6)))
             schrift = _schrift(hoehe)
             if form.art == "stempel":
-                zeichner.rectangle((links, oben, rechts, unten), fill=form.farbe + (235,))
+                zeichner.rectangle((links, oben, rechts, unten), fill=(*form.farbe, 235))
                 zeichner.text((links + 8, oben + 6), form.text, fill=(255, 255, 255, 255), font=schrift)
             else:
                 zeichner.text((links, oben), form.text, fill=farbe, font=schrift)

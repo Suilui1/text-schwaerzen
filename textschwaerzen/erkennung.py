@@ -122,7 +122,7 @@ def erkenne_zeilen(bildpfad: Path | str, sprache: str = "deu") -> list[Wort]:
         if len(felder) < 12:
             continue
         try:
-            ebene = int(felder[0])
+            int(felder[0])
             text = felder[11].strip()
             if not text:
                 continue

@@ -9,8 +9,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from .erkennung import Wort, erkenne_worte, erkenne_zeilen
 from . import regeln
+from .erkennung import Wort, erkenne_worte, erkenne_zeilen
 
 
 def polstern(wort: Wort) -> tuple[int, int, int, int]:

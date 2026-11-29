@@ -1,0 +1,46 @@
+# Prüfregeln für das Textwerkzeug (angelegt am 29.11.2026)
+#
+# Aufruf:  python3 -m ruff check textschwaerzen/
+#
+# Dieselbe Ordnung wie im JamMan-Werkzeug: Ziel ist nicht ein leerer Bericht, sondern ein
+# Bericht, den man lesen kann. Was hier steht, ist entweder behoben oder absichtlich so.
+
+target-version = "py38"
+line-length = 100
+
+[lint]
+select = ["F", "E9", "B", "SIM", "C4", "RUF", "EXE001", "I", "UP", "BLE", "S"]
+
+ignore = [
+  # Absichtlich: ein Klick darf nie ein Fenster mit einem Traceback beenden. Der Preis ist,
+  # daß Fehler still verschwinden — deshalb prüft `pruefe_dialoge.py` jeden Dialog und die
+  # Ablaufprüfung die Wege.
+  "BLE001",
+  "S110",
+  "S112",
+  # Kurzformen wie "%s" statt f-Strings: inhaltlich gleich, Umstellung ohne Nutzen.
+  "UP031",
+  # raise ohne "from": die Kette soll bleiben; Meldungen stehen im Fenster, nicht im Traceback.
+  "B904",
+  # Verschachtelte if/with-Blöcke sind bei den langen Datei-Operationen lesbarer.
+  "SIM102",
+  "SIM108",
+  "SIM117",
+  # subprocess ohne check=True: der Rückgabewert wird ausgewertet oder ein Fehlschlag
+  # bewußt hingenommen.
+  "PLW1510",
+  # Deutsche Texte enthalten bewusst „ … " · • — ; ruff hält sie für verwechselbare Zeichen.
+  "RUF001",
+  "RUF002",
+  "RUF003",
+  # try/except/pass in contextlib.suppress umzubauen bringt nichts außer mehr Risiko.
+  "SIM105",
+  # Systemprogramme starten (Dateimanager, Browser, Tesseract): die Befehle stehen fest im
+  # Code, es fließt kein fremder Text in den Aufruf — geprüft wird der Weg in
+  # `pruefe_tk_ablauf.py` und `pruefe_dialoge.py`.
+  "S603",
+  "S607",
+  "S606",
+  # Adresse für die Update-Abfrage und den Browser: fest eingetragen (GitHub).
+  "S310",
+]

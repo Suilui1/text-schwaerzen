@@ -9,16 +9,14 @@ Originaltext und wäre mit Markieren und Kopieren wieder zu holen.
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 import tkinter as tk
+from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageTk
 
 from . import namen
-from .markieren import (ARTEN, PFEIL_STILE, STILE, STEMPEL, Form, baue_pdf, speichere,
-                        zeichne_formen)
+from .markieren import ARTEN, PFEIL_STILE, STEMPEL, STILE, Form, baue_pdf, speichere, zeichne_formen
 
 WAHL_FARBEN = {"Schwarz": (0, 0, 0), "Rot": (200, 30, 30), "Gelb": (255, 235, 0),
               "Blau": (30, 90, 200), "Grün": (20, 140, 60), "Weiß": (255, 255, 255)}
@@ -126,7 +124,7 @@ class Editor:
         ttk.Label(extras, text="Farbe:").pack(side="left", padx=(16, 4))
         self.farbe_wahl = tk.StringVar(value="wie Werkzeug")
         self.feld_farbe = ttk.Combobox(extras, textvariable=self.farbe_wahl,
-                                       values=["wie Werkzeug"] + list(WAHL_FARBEN.keys()),
+                                       values=["wie Werkzeug", *list(WAHL_FARBEN.keys())],
                                        width=14, state="readonly")
         self.feld_farbe.pack(side="left", padx=(0, 12))
         ttk.Label(extras, text="Dicke:").pack(side="left", padx=(0, 4))

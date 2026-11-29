@@ -6,8 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import namen
-from . import regeln
+from . import namen, regeln
 from .masken import schwaeze_datei
 from .pdf import schwaeze_pdf
 
@@ -140,7 +139,7 @@ def befehlszeile(argumente: list[str]) -> int:
             quelle.stem + namen.zusatz(oberflaechen_sprache()) + quelle.suffix)
         try:
             ziel, zahlen, getroffen = schwærze_datei(quelle, a.modus, ziel)
-        except Exception as fehler:  # noqa: BLE001
+        except Exception as fehler:
             print("  Textdatei nicht lesbar: %s" % fehler, file=sys.stderr)
             return 1
         schreibe_bericht("Textdatei: %d Zeile(n) geschwärzt" % getroffen)

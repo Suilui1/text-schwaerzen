@@ -228,7 +228,7 @@ class RunderKnopf:
             _f = tkfont.nametofont("TkDefaultFont")
             masse = max(_f.measure(z) for z in zeilen)
             zeilen_hoehe = _f.metrics("linespace") * len(zeilen) + 12
-        except Exception:      # noqa: BLE001  (ohne Schriftmaße: grobe Schätzung)
+        except Exception:
             masse, zeilen_hoehe = max(len(z) for z in zeilen) * 8, 15 * len(zeilen) + 12
         self._breite = breite or max(84, masse + 34)
         self._hoehe = hoehe or max(HOEHE_MINDEST, zeilen_hoehe)
@@ -296,7 +296,7 @@ class RunderKnopf:
         try:
             if not self.leinwand.winfo_exists():
                 return
-        except Exception:      # noqa: BLE001  (Fenster schon zu)
+        except Exception:
             return
         c = self.leinwand
         c.delete("all")
@@ -319,7 +319,7 @@ class RunderKnopf:
             if c.focus_get() is c:
                 c.create_line(3, 3, breite - 4, 3, breite - 4, hoehe - 4, 3, hoehe - 4,
                               width=1, fill=FARBE_SCHRIFT)
-        except Exception:      # noqa: S110  (Fokusring ist Schmuck)
+        except Exception:
             pass
 
     def _binden(self):
