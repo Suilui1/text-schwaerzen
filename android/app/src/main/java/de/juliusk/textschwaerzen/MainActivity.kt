@@ -1253,8 +1253,12 @@ class MainActivity : AppCompatActivity() {
         zeigeLetztenAbsturz()
     }
 
-    /** Schreibt den Absturz zusätzlich nach Downloads, damit er sich anhängen läßt. */
-    private fun schreibeAbsturzNachDownloads(text: String): android.net.Uri? {
+    /** Schreibt den Absturz zusätzlich nach Downloads und gibt den DATEINAMEN zurück.
+     *
+     * Anlaß 29.11.2026: Vorher kam die URI zurück, und `lastPathSegment` davon ist eine
+     * Nummer („1000000019") — im Fenster stand damit ein unbrauchbarer „Pfad".
+     */
+    private fun schreibeAbsturzNachDownloads(text: String): String? {
         return try {
             val name = "absturz-" + System.currentTimeMillis() + ".txt"
             val werte = android.content.ContentValues().apply {
@@ -1278,7 +1282,7 @@ class MainActivity : AppCompatActivity() {
                     strom.write(text.toByteArray(Charsets.UTF_8))
                 }
             }
-            ziel
+            if (ziel == null) null else name
         } catch (fehler: Throwable) {
             null
         }
@@ -1298,7 +1302,7 @@ class MainActivity : AppCompatActivity() {
         val berichtDatei = schreibeAbsturzNachDownloads(text)
         // Bis 29.11.2026 wurde die Datei geschrieben, aber der Pfad nie genannt — eine halbe
         // Funktion. Jetzt steht er im Fenster.
-        val berichtZeile = berichtDatei?.lastPathSegment?.let {
+        val berichtZeile = berichtDatei?.let {
             "\n\n" + String.format(Texte.t("bericht_pfad"), it)
         } ?: ""
         val fassung = try {
