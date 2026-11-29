@@ -36,7 +36,7 @@ TEXTE = {
     "k_text": "Textdatei schwärzen",
     "k_info": "Info",
     "k_entfernen": "Aus Liste entfernen",
-    "k_update": "Nach Updates sehen",
+    "k_update": "Auf Update prüfen",
     "update_titel": "Update-Prüfung",
     "update_keine_verbindung": "Die Update-Prüfung braucht eine Internetverbindung. Das Programm selbst arbeitet ohne Netz.",
     "update_unbekannt": "Die Abfrage bei GitHub ist gescheitert.",
@@ -88,7 +88,7 @@ TEXTE = {
     "k_text": "Redact a text file",
     "k_info": "Info",
     "k_entfernen": "Remove from list",
-    "k_update": "Check for updates",
+    "k_update": "Check for update",
     "update_titel": "Update check",
     "update_keine_verbindung": "The update check needs an internet connection. The program itself works offline.",
     "update_unbekannt": "The query to GitHub failed.",
@@ -142,7 +142,7 @@ TEXTE["fr"] = {
     "k_text": "Masquer un fichier texte",
     "k_info": "Infos",
     "k_entfernen": "Retirer de la liste",
-    "k_update": "Rechercher des mises à jour",
+    "k_update": "Vérifier la mise à jour",
     "update_titel": "Recherche de mise à jour",
     "update_keine_verbindung": "La recherche de mise à jour a besoin d'une connexion Internet. Le programme lui-même fonctionne hors ligne.",
     "update_unbekannt": "La requête à GitHub a échoué.",
@@ -195,7 +195,7 @@ TEXTE["es"] = {
     "k_text": "Ocultar un archivo de texto",
     "k_info": "Información",
     "k_entfernen": "Quitar de la lista",
-    "k_update": "Buscar actualizaciones",
+    "k_update": "Buscar actualización",
     "update_titel": "Comprobación de actualizaciones",
     "update_keine_verbindung": "La comprobación necesita conexión a Internet. El programa funciona sin red.",
     "update_unbekannt": "La consulta a GitHub ha fallado.",
@@ -543,7 +543,7 @@ class App:
         # Veröffentlichungen, weil /releases/latest bei Vorab-Fassungen 404 liefert.
         self._knopf(knoepfe, self.t.get("k_fertig", "Fertig") if "k_fertig" in self.t
                     else "OK", fenster.destroy, haupt=True).pack(side="right")
-        self._knopf(knoepfe, self.t.get("k_update", "Nach Updates sehen"),
+        self._knopf(knoepfe, self.t.get("k_update", "Auf Update prüfen"),
                     self.update_pruefen).pack(side="right", padx=(0, 8))
 
     # ---------------------------------------------------------------- Update-Hinweis
