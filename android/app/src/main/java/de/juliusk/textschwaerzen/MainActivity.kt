@@ -445,7 +445,7 @@ class MainActivity : AppCompatActivity() {
                     "\nTreffer: " + ergebnis.zaehler.entries.joinToString(", ") {
                         Regeln.bezeichnung(it.key) + " " + it.value
                     } +
-                    "\n\n" + gemessen
+                    "\n\n" + gemessen + "\n" + Schwaeerzung.verwischenMessen()
             } catch (fehler: Throwable) {
                 "Fehler im Selbsttest: " + fehler.javaClass.simpleName + ": " + fehler.message
             }
