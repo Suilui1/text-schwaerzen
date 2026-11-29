@@ -85,7 +85,7 @@ class MainActivity : AppCompatActivity() {
         val liste = verlaufLesen()
         liste.removeAll { it == eintrag }
         verlaufSchreiben(liste)
-        Toast.makeText(this, "Aus der Liste entfernt", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, Texte.t("aus_liste_entfernt"), Toast.LENGTH_SHORT).show()
     }
 
     /** Merkt sich die zuletzt geöffneten Dateien (höchstens acht). */
@@ -183,20 +183,20 @@ class MainActivity : AppCompatActivity() {
                     .setNegativeButton(Texte.t("abbrechen"), null)
                     .show()
             }
-            .setNeutralButton("Liste leeren") { _, _ -> listeLeeren() }
-            .setNegativeButton("Schliessen", null)
+            .setNeutralButton(Texte.t("liste_leeren")) { _, _ -> listeLeeren() }
+            .setNegativeButton(Texte.t("schliessen"), null)
             .show()
     }
 
     /** Leert den ganzen Verlauf - die Dateien selbst bleiben erhalten. */
     private fun listeLeeren() {
         AlertDialog.Builder(this)
-            .setTitle("Liste leeren?")
-            .setMessage("Alle Eintraege werden aus der Liste entfernt.\n" +
+            .setTitle(Texte.t("liste_leeren_frage"))
+            .setMessage(Texte.t("liste_leeren_text") + "\n" +
                         Texte.t("dateien_bleiben"))
-            .setPositiveButton("Leeren") { _, _ ->
+            .setPositiveButton(Texte.t("leeren")) { _, _ ->
                 verlaufSchreiben(emptyList())
-                Toast.makeText(this, "Liste geleert", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Texte.t("liste_geleert"), Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(Texte.t("abbrechen"), null)
             .show()
@@ -523,7 +523,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         bildWaehlen.isEnabled = true
                         bericht.text = "Abgebrochen."
-                        Toast.makeText(this, "Abgebrochen — nichts gespeichert",
+                        Toast.makeText(this, Texte.t("abgebrochen"),
                                        Toast.LENGTH_LONG).show()
                     }
                     return@execute
@@ -570,7 +570,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     bildWaehlen.isEnabled = true
                     bericht.text = "Abgebrochen."
-                    Toast.makeText(this, "Abgebrochen — nichts gespeichert", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, Texte.t("abgebrochen"), Toast.LENGTH_LONG).show()
                 }
                 return@execute
             }
@@ -620,7 +620,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         bildWaehlen.isEnabled = true
                         bericht.text = "Abgebrochen."
-                        Toast.makeText(this, "Abgebrochen — nichts gespeichert",
+                        Toast.makeText(this, Texte.t("abgebrochen"),
                                        Toast.LENGTH_LONG).show()
                     }
                     return@execute
@@ -695,7 +695,7 @@ class MainActivity : AppCompatActivity() {
         leiste.addView(fortschrittText)
         leiste.addView(fortschrittBalken)
         fortschrittDialog = AlertDialog.Builder(this)
-            .setTitle("Schwärzen läuft")
+            .setTitle(Texte.t("schwaerzen_laeuft"))
             .setView(leiste)
             .setNegativeButton(Texte.t("abbrechen")) { _, _ -> abbrechenGewuenscht = true }
             .setCancelable(false)
@@ -734,7 +734,7 @@ class MainActivity : AppCompatActivity() {
                     bildWaehlen.isEnabled = true
                     bildWaehlen.isEnabled = true
                     bericht.text = "Abgebrochen."
-                    Toast.makeText(this, "Abgebrochen — nichts gespeichert", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, Texte.t("abgebrochen"), Toast.LENGTH_LONG).show()
                 }
                 return@execute
             }
@@ -742,7 +742,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     bericht.text = "PDF fehlgeschlagen: ${ergebnis.fehler}"
                     AlertDialog.Builder(this)
-                        .setTitle("PDF fehlgeschlagen")
+                        .setTitle(Texte.t("pdf_fehler"))
                         .setMessage(ergebnis.fehler)
                         .setPositiveButton("OK", null)
                         .show()
@@ -794,7 +794,7 @@ class MainActivity : AppCompatActivity() {
                 bildGewaehlt()
             }
         } catch (fehler: Exception) {
-            Toast.makeText(this, "Bild nicht lesbar: " + fehler.message, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, Texte.t("bild_nicht_lesbar") + ": " + fehler.message, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -833,7 +833,7 @@ class MainActivity : AppCompatActivity() {
             contentResolver.openInputStream(quelle)?.use { ein ->
                 contentResolver.openOutputStream(ziel)?.use { aus -> ein.copyTo(aus) }
             }
-            Toast.makeText(this, "Gespeichert: " + ziel, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, Texte.t("gespeichert") + ": " + ziel, Toast.LENGTH_LONG).show()
         } catch (fehler: Exception) {
             Toast.makeText(this, Texte.t("speichern_nein") + fehler.message,
                            Toast.LENGTH_LONG).show()
@@ -880,7 +880,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(titel)
             .setMessage(text)
             .setPositiveButton(Texte.t("oeffnen")) { _, _ -> oeffneLetzte() }
-            .setNeutralButton("Mehr…") { _, _ -> mehrDialog() }
+            .setNeutralButton(Texte.t("mehr") + "…") { _, _ -> mehrDialog() }
             .setNegativeButton(Texte.t("schliessen"), null)
             .create()
         anzeigen(dialog)
@@ -889,7 +889,7 @@ class MainActivity : AppCompatActivity() {
     /** Weitere Möglichkeiten: speichern unter, teilen, löschen. */
     private fun mehrDialog() {
         AlertDialog.Builder(this)
-            .setTitle("Mehr")
+            .setTitle(Texte.t("mehr"))
             .setItems(arrayOf(Texte.t("speichern_unter"), Texte.t("teilen"), Texte.t("loeschen"))) { _, was ->
                 when (was) {
                     0 -> {
@@ -912,7 +912,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setNegativeButton("Zurück", null)
+            .setNegativeButton(Texte.t("zurueck"), null)
             .show()
     }
 
@@ -922,9 +922,8 @@ class MainActivity : AppCompatActivity() {
                       || it.startsWith("text-aus|") }
         if (eintraege.isEmpty()) {
             AlertDialog.Builder(this)
-                .setTitle("Ergebnisse")
-                .setMessage("Noch keine geschwärzte Datei gespeichert.\n\nNach dem Schwärzen " +
-                            "liegt sie unter Bilder bzw. Downloads und erscheint hier.")
+                .setTitle(Texte.t("ergebnisse"))
+                .setMessage(Texte.t("ergebnisse_leer"))
                 .setPositiveButton("OK", null)
                 .show()
             return
@@ -934,7 +933,7 @@ class MainActivity : AppCompatActivity() {
             (stuecke.getOrElse(2) { "Ergebnis" })
         }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Ergebnisse")
+            .setTitle(Texte.t("ergebnisse"))
             .setItems(namen) { _, welcher ->
                 val stuecke = eintraege[welcher].split("|")
                 val uri = android.net.Uri.parse(stuecke[1])
@@ -959,7 +958,7 @@ class MainActivity : AppCompatActivity() {
                     .setNegativeButton(Texte.t("abbrechen"), null)
                     .show()
             }
-            .setNeutralButton("Liste leeren") { _, _ -> listeLeeren() }
+            .setNeutralButton(Texte.t("liste_leeren")) { _, _ -> listeLeeren() }
             .setNegativeButton(Texte.t("schliessen"), null)
             .show()
     }
@@ -967,7 +966,7 @@ class MainActivity : AppCompatActivity() {
     /** Löscht ein geschwärtes Ergebnis nach Rückfrage. */
     private fun loescheErgebnis(uri: android.net.Uri, name: String) {
         AlertDialog.Builder(this)
-            .setTitle("Löschen?")
+            .setTitle(Texte.t("loeschen_frage"))
             .setMessage(name + "\n\nDie Datei wird endgültig entfernt.")
             .setPositiveButton(Texte.t("loeschen")) { _, _ ->
                 try {
@@ -1107,7 +1106,7 @@ class MainActivity : AppCompatActivity() {
             }
             startActivity(absicht)
         } catch (fehler: Exception) {
-            Toast.makeText(this, "Keine App zum Oeffnen: " + uri, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, Texte.t("keine_app") + ": " + uri, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1125,6 +1124,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Texte.ladeSprache(this)      // eigene Sprachwahl hat Vorrang vor der Systemsprache
         abstuerzeMitschreiben()
         super.onCreate(savedInstanceState)
         Darstellung.anwenden(this)
@@ -1300,12 +1300,12 @@ class MainActivity : AppCompatActivity() {
             .format(java.util.Date(datei.lastModified()))
         val kopf = "Absturz vom " + wann + " · Fassung " + fassung + "\n\n"
         AlertDialog.Builder(this)
-            .setTitle("Letzter Absturz")
+            .setTitle(Texte.t("letzter_absturz"))
             .setMessage(kopf + text)
-            .setPositiveButton("Kopieren") { _, _ ->
+            .setPositiveButton(Texte.t("kopieren")) { _, _ ->
                 val ablage = getSystemService(android.content.ClipboardManager::class.java)
                 ablage.setPrimaryClip(android.content.ClipData.newPlainText("Absturz", text))
-                Toast.makeText(this, "In die Zwischenablage kopiert", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Texte.t("kopiert"), Toast.LENGTH_SHORT).show()
             }
             .setNeutralButton(Texte.t("teilen")) { _, _ ->
                 val absicht = Intent(Intent.ACTION_SEND).apply {
@@ -1322,7 +1322,7 @@ class MainActivity : AppCompatActivity() {
     /** Alles Seltene an einem Ort statt auf acht Knoepfen. */
     private fun mehrZeigen() {
         AlertDialog.Builder(this)
-            .setTitle("Mehr")
+            .setTitle(Texte.t("mehr"))
             .setItems(arrayOf(Texte.t("schrift_waehlen"), Texte.t("darstellung"), Texte.t("selbsttest"), Texte.t("info"),
                               Texte.t("update"), Texte.t("beenden"))) { _, was ->
                 when (was) {
@@ -1351,6 +1351,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Hell, Dunkel oder wie das Gerät. */
+    /** Wie heißt die gerade geltende Sprache? „System" wird aufgelöst angezeigt. */
+    private fun spracheAnzeige(): String =
+        if (Texte.gewaehlt == "system") {
+            Texte.spracheName(Texte.sprache) + " (" + Texte.t("farbsatz_system").lowercase() + ")"
+        } else {
+            Texte.spracheName(Texte.gewaehlt)
+        }
+
+    /** Sprachwahl: die acht Sprachen der Oberfläche plus „wie das Gerät". */
+    private fun spracheWaehlen() {
+        val codes = listOf("system") + Texte.SPRACHEN
+        val namen = codes.map {
+            if (it == "system") Texte.t("farbsatz_system") else Texte.spracheName(it)
+        }.toTypedArray()
+        val jetzt = codes.indexOf(Texte.gewaehlt).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(Texte.t("sprache"))
+            .setSingleChoiceItems(namen, jetzt) { _, welcher ->
+                Texte.setzeSprache(this, codes[welcher])
+                recreate()
+            }
+            .setNegativeButton(Texte.t("abbrechen"), null)
+            .show()
+    }
+
     private fun darstellungWaehlen() {
         // Seit 29.11.2026 dieselben fünf Paletten wie am Rechner (Tag, Abend, Nacht,
         // Kunstlicht neutral, Kunstlicht warm) plus „Wie das Gerät".
@@ -1359,21 +1384,25 @@ class MainActivity : AppCompatActivity() {
         val jetzt = reihenfolge.indexOf(Darstellung.farbsatz(this)).coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle(Texte.t("darstellung"))
-            .setItems(arrayOf("Farbsatz: " + namen[jetzt],
-                              "Stil: " + Darstellung.stil(this).anzeige)) { _, was ->
+            .setItems(arrayOf(
+                Texte.t("farbsatz") + ": " + namen[jetzt],
+                Texte.t("stil") + ": " + Darstellung.stil(this).anzeige,
+                Texte.t("sprache") + ": " + spracheAnzeige())) { _, was ->
                 if (was == 0) {
                     AlertDialog.Builder(this)
-                        .setTitle("Farbsatz")
+                        .setTitle(Texte.t("farbsatz"))
                         .setSingleChoiceItems(namen, jetzt) { _, welcher ->
                             Darstellung.setzeFarbsatz(this, reihenfolge[welcher])
                             recreate()
                         }
                         .setNegativeButton(Texte.t("abbrechen"), null)
                         .show()
+                } else if (was == 2) {
+                    spracheWaehlen()
                 } else {
                     val stile = Darstellung.Stil.values()
                     AlertDialog.Builder(this)
-                        .setTitle("Stil")
+                        .setTitle(Texte.t("stil"))
                         .setItems(stile.map { it.anzeige }.toTypedArray()) { _, welcher ->
                             Darstellung.setzeStil(this, stile[welcher])
                             recreate()
@@ -1412,7 +1441,7 @@ class MainActivity : AppCompatActivity() {
                 } catch (fehler: Exception) {
                     // Kein Browser vorhanden: Adresse wenigstens zeigen
                     AlertDialog.Builder(this)
-                        .setTitle("Adresse")
+                        .setTitle(Texte.t("adresse"))
                         .setMessage("github.com/Suilui1/text-schwaerzen/releases")
                         .setPositiveButton("OK", null)
                         .show()
@@ -1530,7 +1559,7 @@ class MainActivity : AppCompatActivity() {
                         modus = "worte"
                         arbeite(bild)
                     }
-                    .setNeutralButton("Alle") { _, _ ->
+                    .setNeutralButton(Texte.t("alles")) { _, _ ->
                         gewaehlteWoerter = gefunden.toSet()
                         modus = "worte"
                         arbeite(bild)
@@ -1658,7 +1687,7 @@ class MainActivity : AppCompatActivity() {
                 AlertDialog.Builder(this)
                     .setTitle(if (ziel != null) "Gespeichert" else Texte.t("fehler"))
                     .setMessage(text)
-                    .setPositiveButton("Oeffnen") { _, _ -> oeffneLetzte() }
+                    .setPositiveButton(Texte.t("oeffnen")) { _, _ -> oeffneLetzte() }
                     .setNegativeButton("OK", null)
                     .show()
             }
