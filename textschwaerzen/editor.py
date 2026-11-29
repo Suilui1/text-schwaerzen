@@ -114,7 +114,7 @@ class Editor:
                        arrowcolor=g.FARBE_SCHRIFT)
         stil.configure("Palette.TEntry", fieldbackground=g.FARBE_LISTE,
                        foreground=g.FARBE_SCHRIFT, insertcolor=g.FARBE_SCHRIFT)
-        # Eine Scrollbar braucht das System-Layout; der Name muß es enthalten.
+        # Eine Scrollbar braucht das System-Layout; der Name muss es enthalten.
         try:
             stil.layout("Palette.Vertical.TScrollbar", stil.layout("Vertical.TScrollbar"))
         except Exception:

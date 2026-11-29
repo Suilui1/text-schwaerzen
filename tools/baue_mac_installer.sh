@@ -1,0 +1,106 @@
+#!/bin/bash
+# Baut aus der fertigen App ein DMG (zum Ziehen) und ein PKG (zum Doppelklicken).
+#
+# Herkunft: `werkzeuge/baue_mac_installer.sh` aus dem Arbeitsbereich (26.11.2026). Dieses
+# Skript war schon einmal da und wurde beim Neubau am 29.11.2026 übersehen — die drei
+# Bequemlichkeiten fehlten danach: „Programme"-Verknüpfung im DMG, „So installieren.txt"
+# und die Umlaut-Lösung im PKG.
+#
+# Aufruf: tools/baue_mac_installer.sh <App-Pfad> <Zielordner> [Fassung]
+# Ergebnis: <Ziel>/Text-schwaerzen-macos.dmg und <Ziel>/Text-schwaerzen-macos.pkg
+set -euo pipefail
+
+APP="${1:?App-Pfad fehlt}"
+ZIEL="${2:?Zielordner fehlt}"
+FASSUNG="${3:-0.0.0}"
+NAME="Text-schwaerzen-macos"
+
+[ -d "$APP" ] || { echo "FEHLER: $APP ist kein Bündel"; exit 1; }
+mkdir -p "$ZIEL"
+APPNAME="$(basename "$APP" .app)"       # z. B. Text-schwaerzen
+
+# ---------------------------------------------------------------- 1. DMG
+echo "== 1. DMG =="
+DMGORDNER="$(mktemp -d)"
+trap 'rm -rf "$DMGORDNER"' EXIT
+cp -R "$APP" "$DMGORDNER/"
+ln -s /Applications "$DMGORDNER/Programme"
+cat > "$DMGORDNER/So installieren.txt" <<TEXT
+Text schwärzen — Fassung $FASSUNG
+
+1. Das Symbol „$APPNAME" auf den Ordner „Programme" ziehen.
+2. Das Fenster schließen (das DMG wird ausgeworfen).
+3. Beim ERSTEN Start: im Finder mit der rechten Maustaste (oder Ctrl-Klick)
+   auf „$APPNAME" → „Öffnen" → im Dialog noch einmal „Öffnen".
+   Das ist nötig, weil das Programm nicht bei Apple angemeldet ist.
+   Danach startet es dauerhaft per Doppelklick.
+
+Das Programm rechnet auf dem Gerät; nur die Update-Prüfung geht auf Klick ins Netz.
+TEXT
+xattr -cr "$DMGORDNER" 2>/dev/null || true
+
+rm -f "$ZIEL/$NAME.dmg"
+# Erst das übliche Verfahren; auf dem CI-Läufer scheiterte es am Einhängen
+# („No space left on device", obwohl Platz frei war) — dann das Verfahren ohne Einhängen.
+if ! hdiutil create -quiet -volname "Text schwärzen" -srcfolder "$DMGORDNER" \
+        -fs HFS+ -format UDZO -ov "$ZIEL/$NAME.dmg" 2>/dev/null; then
+  echo "   hdiutil create scheiterte — makehybrid (ohne Einhängen)"
+  rm -f "$ZIEL/$NAME.dmg"
+  hdiutil makehybrid -hfs -hfs-volume-name "Text schwärzen" \
+                     -o "$ZIEL/$NAME.dmg" "$DMGORDNER" >/dev/null
+fi
+echo "   $(ls -lh "$ZIEL/$NAME.dmg" | awk '{print $5}')  $NAME.dmg"
+
+# ---------------------------------------------------------------- 2. PKG
+echo "== 2. PKG =="
+PKGORDNER="$(mktemp -d)"
+SKRIPTE="$(mktemp -d)"
+# pkgbuild kann KEINE Umlaute im Paketinhalt schreiben (26.11.2026 nachgewiesen:
+# „Täst.app" bricht ab). Deshalb als „Text schwaerzen.app" einpacken und im
+# postinstall umbenennen.
+mkdir -p "$PKGORDNER/Applications"
+cp -R "$APP" "$PKGORDNER/Applications/Text schwaerzen.app"
+chmod -R u+rwX,go+rX "$PKGORDNER"
+
+cat > "$SKRIPTE/postinstall" <<'SKRIPT'
+#!/bin/bash
+ZIEL="/Applications/Text schwärzen.app"
+QUELLE="/Applications/Text schwaerzen.app"
+if [ -d "$QUELLE" ]; then
+  /bin/rm -rf "$ZIEL"
+  /bin/mv "$QUELLE" "$ZIEL"
+fi
+/usr/bin/xattr -dr com.apple.quarantine "$ZIEL" 2>/dev/null || true
+exit 0
+SKRIPT
+chmod 755 "$SKRIPTE/postinstall"
+
+rm -f "$ZIEL/$NAME.pkg"
+pkgbuild --quiet --root "$PKGORDNER" --identifier "de.julius-k.text-schwaerzen" \
+         --version "$FASSUNG" --install-location "/" --scripts "$SKRIPTE" \
+         "$ZIEL/$NAME.pkg"
+rm -rf "$PKGORDNER" "$SKRIPTE"
+echo "   $(ls -lh "$ZIEL/$NAME.pkg" | awk '{print $5}')  $NAME.pkg"
+
+# ---------------------------------------------------------------- 3. Kontrolle
+echo "== 3. Kontrolle =="
+PRUEF="$(mktemp -d)"
+# Einhängepunkt aus der Antwort von hdiutil lesen (nicht raten): die letzte Spalte ist der Pfad.
+VOL="$(hdiutil attach -nobrowse -readonly "$ZIEL/$NAME.dmg" 2>/dev/null \
+       | sed -n 's|^.*\(/Volumes/.*\)$|\1|p' | head -1)"
+if [ -n "$VOL" ] && [ -d "$VOL" ]; then
+  if true; then
+    ANZAHL="$(ls -1 "$VOL" | wc -l | tr -d ' ')"
+    LINK="$(ls -l "$VOL" | grep -c 'Programme -> /Applications' || true)"
+    echo "   DMG: $ANZAHL Einträge, Programme-Verknüpfung: $LINK"
+    if [ "$ANZAHL" -lt 3 ] || [ "$LINK" -lt 1 ]; then
+      echo "   FEHLER: DMG unvollständig"; hdiutil detach "$VOL" >/dev/null 2>&1; exit 1
+    fi
+    hdiutil detach "$VOL" >/dev/null 2>&1
+  fi
+fi
+pkgutil --payload-files "$ZIEL/$NAME.pkg" | grep -q "Applications/Text schwaerzen.app" \
+  && echo "   PKG: App liegt unter Applications/" \
+  || { echo "   FEHLER: PKG ohne App"; exit 1; }
+rm -rf "$PRUEF"
+echo "   fertig"

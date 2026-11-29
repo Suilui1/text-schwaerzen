@@ -272,27 +272,15 @@ jobs:
           # Auf dem Mac ist das DMG die gewohnte Form — App hineinziehen, fertig.
           # Beim ersten Versuch brach hdiutil mit „No space left on device" ab; die
           # Zwischendatei liegt standardmäßig in einem kleinen temporären Bereich.
-          rm -rf ~/Library/Caches/pip ~/.cache/pip 2>/dev/null || true
-          # „hdiutil create" scheiterte auf dem Läufer zweimal mit „No space left on device",
-          # obwohl 95 GB frei waren — es hängt die Zwischenstufe ein. `makehybrid` baut das
-          # Abbild OHNE Einhängen und ist dafür gedacht (29.11.2026 im Bau gesehen).
-          hdiutil makehybrid -hfs -hfs-volume-name "Text schwärzen" \
-                             -o "Text-schwaerzen-macos.dmg" paket
-          ls -lh "Text-schwaerzen-macos.dmg"
           cd paket && zip -r "../${{ matrix.paket }}" . >/dev/null
-          # PKG zusätzlich (Julius: „pkg für mac hatten wir abgesprochen"): installiert die App
-          # nach /Applications und die Sprachdateien daneben, wo die App sie sucht.
           cd "$GITHUB_WORKSPACE"
-          rm -rf pkgwurzel && mkdir -p pkgwurzel/Applications
-          cp -R "dist/Text-schwaerzen.app" pkgwurzel/Applications/
-          # Die Sprachdateien stecken IM App-Bündel (--add-data tessdata); ein zweiter
-          # Ordner in /Applications wäre für die App nicht auffindbar.
-          PKGFASSUNG=$(python3 -c "import re,pathlib; print(re.search(r'__fassung__ = \"([^\"]+)\"', pathlib.Path('textschwaerzen/__init__.py').read_text(encoding='utf-8')).group(1))")
-          echo "Fassung im PKG: $PKGFASSUNG"
-          pkgbuild --root pkgwurzel --identifier de.juliusk.textschwaerzen \
-                   --version "$PKGFASSUNG" --install-location / \
-                   "Text-schwaerzen-macos.pkg"
-          ls -lh "Text-schwaerzen-macos.pkg"
+          # DMG und PKG aus dem BEWÄHRTEN Skript (29.11.2026): Es gab schon eines
+          # (werkzeuge/baue_mac_installer.sh, 26.11.2026) mit „Programme"-Verknüpfung,
+          # „So installieren.txt" und der Umlaut-Lösung im PKG. Ich hatte es beim Neubau
+          # übersehen — Julius fragte zu Recht nach. Jetzt ist es hier die einzige Quelle.
+          FASSUNG=$(python3 -c "import re,pathlib; print(re.search(r'__fassung__ = \"([^\"]+)\"', pathlib.Path('textschwaerzen/__init__.py').read_text(encoding='utf-8')).group(1))")
+          echo "Fassung: $FASSUNG"
+          bash tools/baue_mac_installer.sh "dist/Text-schwaerzen.app" "$GITHUB_WORKSPACE" "$FASSUNG"
 
       # Linux wird hier auch AUSGEFÜHRT, nicht nur gebaut (24.11.2026). Bisher galt die
       # Fassung als „gebaut, aber nie gelaufen" — Julius fragte zu Recht nach Win und Linux.
