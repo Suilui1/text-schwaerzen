@@ -496,7 +496,6 @@ class MainActivity : AppCompatActivity() {
         fertig = kopie
         bildAnzeige.setImageBitmap(kopie)
         bildWaehlen.isEnabled = true
-        val arten = formen.map { it.typ }.distinct().size
         bericht.text = formen.size.toString() + " Form(en) gezeichnet.\n\n" +
                        Texte.t("vorschau_hinweis")
         speichereUndZeige(kopie, formen.size.toString() + " Form(en) gezeichnet")
@@ -1178,7 +1177,7 @@ class MainActivity : AppCompatActivity() {
             text = "Ergebnisse"
             setOnClickListener { ergebnisseZeigen() }
         }
-        val schriftKnopf = Button(this).apply {
+        Button(this).apply {
             text = "Schrift: Lateinisch"
             setOnClickListener {
                 // In diesem Block ist "this" der Knopf — für den Dialog braucht es die Activity.
@@ -1194,19 +1193,19 @@ class MainActivity : AppCompatActivity() {
                     .show()
             }
         }
-        val selbsttest = Button(this).apply {
+        Button(this).apply {
             text = Texte.t("selbsttest")
             setOnClickListener { selbsttestLaufen() }
         }
-        val darstellungKnopf = Button(this).apply {
+        Button(this).apply {
             text = Texte.t("darstellung")
             setOnClickListener { darstellungWaehlen() }
         }
-        val infoKnopf = Button(this).apply {
+        Button(this).apply {
             text = Texte.t("info")
             setOnClickListener { infoZeigen() }
         }
-        val beenden = Button(this).apply {
+        Button(this).apply {
             text = Texte.t("beenden")
             setOnClickListener {
                 threads.shutdown()
