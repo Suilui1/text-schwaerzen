@@ -777,7 +777,7 @@ class App:
             daten = lade_einstellungen()
             daten["darstellung"] = schluessel
             speichere_einstellungen(daten)
-        except Exception:      # noqa: S110  (Merken ist Beiwerk)
+        except Exception:
             pass
         # Alle Flächen nachziehen — auch die inneren Felder und Knöpfe.
         g.farbsatz_anwenden(self.wurzel)
