@@ -264,8 +264,13 @@ jobs:
           cp -r tessdata paket/ && cp README.md paket/
           # DMG zusätzlich zum ZIP (29.11.2026, Julius: „wo sind die mac installer dmg pkg"):
           # Auf dem Mac ist das DMG die gewohnte Form — App hineinziehen, fertig.
+          # Beim ersten Versuch brach hdiutil mit „No space left on device" ab; die
+          # Zwischendatei liegt standardmäßig in einem kleinen temporären Bereich.
+          df -h / || true
+          rm -rf ~/Library/Caches/pip ~/.cache/pip 2>/dev/null || true
           hdiutil create -volname "Text schwärzen" -srcfolder paket -ov -format UDZO \
-                         "Text-schwaerzen-macos.dmg" >/dev/null
+                         -tmpdir "$PWD" "Text-schwaerzen-macos.dmg"
+          df -h / || true
           ls -lh "Text-schwaerzen-macos.dmg"
           cd paket && zip -r "../${{ matrix.paket }}" . >/dev/null
 
