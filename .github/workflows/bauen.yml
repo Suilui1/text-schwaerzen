@@ -331,6 +331,10 @@ jobs:
         run: xvfb-run -a python tests/pruefe_tk_ablauf.py
       - name: Dialoge (78 Prüfungen)
         run: xvfb-run -a python tests/pruefe_dialoge.py
+      - name: Editor-Fenster auf einem kleinen Bildschirm (1366x768)
+        # Anlaß 29.11.2026: Das Editor-Fenster war auf einem 1366x768-Rechner oben und unten
+        # abgeschnitten und trug Systemfarben. Die alte Prüfung zählte nur bedienbare Felder.
+        run: xvfb-run -s "-screen 0 1366x768x24" python tests/pruefe_editor_fenster.py
 
   android:
     name: android

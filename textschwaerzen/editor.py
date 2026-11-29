@@ -79,85 +79,126 @@ class Editor:
 
         self.fenster = tk.Toplevel()
         self.fenster.title("Markieren — " + pfad.name)
-        self.fenster.geometry("1100x760")
+        # Maße aus dem BILDSCHIRM, nicht fest (29.11.2026): „1100x760" paßte auf einem
+        # 1366x768-Rechner nicht — die oberen Knopfreihen und die untere Zeile waren
+        # abgeschnitten, und keine Prüfung hatte die Fenstermaße je angesehen.
+        from . import gestaltung as g
+        schirm_breite = self.fenster.winfo_screenwidth()
+        schirm_hoehe = self.fenster.winfo_screenheight()
+        breite = min(1100, int(schirm_breite * 0.92))
+        hoehe = min(760, int(schirm_hoehe * 0.78))     # Platz für Titelleiste und Taskleiste
+        x = max(0, (schirm_breite - breite) // 2)
+        y = max(0, int(schirm_hoehe * 0.06))
+        self.fenster.geometry("%dx%d+%d+%d" % (breite, hoehe, x, y))
+        self.fenster.minsize(760, 520)
+        self.fenster.configure(bg=g.FARBE_HINTERGRUND)
+        # Der Editor war ein graues Systemfenster (Julius, 29.11.2026: „nicht im design").
+        # ttk folgt dem System-Thema; „clam" nimmt die Farben an, die wir setzen.
+        stil = ttk.Style(self.fenster)
+        try:
+            stil.theme_use("clam")
+        except Exception:
+            pass
+        stil.configure("Palette.TFrame", background=g.FARBE_HINTERGRUND)
+        stil.configure("Palette.TLabel", background=g.FARBE_HINTERGRUND,
+                       foreground=g.FARBE_SCHRIFT)
+        stil.configure("Palette.TButton", background=g.FARBE_KNOPF,
+                       foreground=g.FARBE_SCHRIFT, bordercolor=g.FARBE_RAHMEN,
+                       focuscolor=g.FARBE_AUSWAHL)
+        stil.map("Palette.TButton",
+                 background=[("active", g.FARBE_AUSWAHL), ("pressed", g.FARBE_AUSWAHL)],
+                 foreground=[("active", g.FARBE_HINTERGRUND),
+                             ("pressed", g.FARBE_HINTERGRUND)])
+        stil.configure("Palette.TCombobox", fieldbackground=g.FARBE_LISTE,
+                       background=g.FARBE_KNOPF, foreground=g.FARBE_SCHRIFT,
+                       arrowcolor=g.FARBE_SCHRIFT)
+        stil.configure("Palette.TEntry", fieldbackground=g.FARBE_LISTE,
+                       foreground=g.FARBE_SCHRIFT, insertcolor=g.FARBE_SCHRIFT)
+        # Eine Scrollbar braucht das System-Layout; der Name muß es enthalten.
+        try:
+            stil.layout("Palette.Vertical.TScrollbar", stil.layout("Vertical.TScrollbar"))
+        except Exception:
+            pass
+        stil.configure("Palette.Vertical.TScrollbar", background=g.FARBE_KNOPF,
+                       troughcolor=g.FARBE_HINTERGRUND, arrowcolor=g.FARBE_SCHRIFT)
 
         # Werkzeugleiste, zwei Reihen
-        leiste = ttk.Frame(self.fenster, padding=6)
+        leiste = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
         leiste.pack(fill="x")
         for i, (wert, text) in enumerate(ARTEN.items()):
-            ttk.Button(leiste, text=text, width=16,
+            ttk.Button(leiste, style="Palette.TButton", text=text, width=16,
                        # mypy kann den Typ dieser Lambda nicht ableiten (Vorgabewert im Kopf).
                        command=lambda w=wert: self.setze_werkzeug(w)   # type: ignore[misc]
                        ).grid(row=i // 5, column=i % 5, padx=2, pady=2, sticky="ew")
 
         # Zweite Leiste: Stil fürs Verwischen, Schriftgröße, Stempel-Text
-        extras = ttk.Frame(self.fenster, padding=6)
+        extras = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
         extras.pack(fill="x")
         # Die drei Felder werden je Werkzeug aus- oder eingeschaltet. Vorher standen sie
         # immer bedienbar da, auch wenn sie nichts bewirkten (Julius, 25.11.2026; in der
         # macOS-App zuerst gefunden, hier nachgezogen).
-        ttk.Label(extras, text="Verwisch-Stil:").pack(side="left", padx=(0, 4))
+        ttk.Label(extras, style="Palette.TLabel", text="Verwisch-Stil:").pack(side="left", padx=(0, 4))
         self.stil = tk.StringVar(value="weich")
-        self.feld_stil = ttk.Combobox(extras, textvariable=self.stil, values=list(STILE.values()),
+        self.feld_stil = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.stil, values=list(STILE.values()),
                                       width=14, state="readonly")
         self.feld_stil.pack(side="left", padx=(0, 12))
-        ttk.Label(extras, text="Schriftgröße:").pack(side="left", padx=(0, 4))
+        ttk.Label(extras, style="Palette.TLabel", text="Schriftgröße:").pack(side="left", padx=(0, 4))
         self.groesse = tk.StringVar(value="18")
-        self.feld_groesse = ttk.Combobox(extras, textvariable=self.groesse,
+        self.feld_groesse = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.groesse,
                                          values=["12", "16", "18", "24", "32", "48"],
                                          width=5, state="readonly")
         self.feld_groesse.pack(side="left", padx=(0, 12))
-        ttk.Label(extras, text="Stempel:").pack(side="left", padx=(0, 4))
+        ttk.Label(extras, style="Palette.TLabel", text="Stempel:").pack(side="left", padx=(0, 4))
         self.stempel_wahl = tk.StringVar(value=STEMPEL[0])
-        self.feld_stempel = ttk.Combobox(extras, textvariable=self.stempel_wahl, values=STEMPEL,
+        self.feld_stempel = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.stempel_wahl, values=STEMPEL,
                                          width=14, state="readonly")
         self.feld_stempel.pack(side="left")
 
         # Farbe und Dicke (Julius, 27.11.2026: „keine optionen bei pfeil ect."). Vorher war
         # die Farbe je Werkzeug fest verdrahtet, eine Dicke gab es gar nicht.
         # Pfeil-Stil (Julius, 27.11.2026: „pfeilstile fehlen") — nur beim Pfeil bedienbar.
-        ttk.Label(extras, text="Pfeil:").pack(side="left", padx=(16, 4))
+        ttk.Label(extras, style="Palette.TLabel", text="Pfeil:").pack(side="left", padx=(16, 4))
         self.pfeil_stil = tk.StringVar(value=PFEIL_STILE["rechts"])
-        self.feld_pfeil = ttk.Combobox(extras, textvariable=self.pfeil_stil,
+        self.feld_pfeil = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.pfeil_stil,
                                        values=list(PFEIL_STILE.values()), width=13, state="readonly")
         self.feld_pfeil.pack(side="left", padx=(0, 12))
 
-        ttk.Label(extras, text="Farbe:").pack(side="left", padx=(16, 4))
+        ttk.Label(extras, style="Palette.TLabel", text="Farbe:").pack(side="left", padx=(16, 4))
         self.farbe_wahl = tk.StringVar(value="wie Werkzeug")
-        self.feld_farbe = ttk.Combobox(extras, textvariable=self.farbe_wahl,
+        self.feld_farbe = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.farbe_wahl,
                                        values=["wie Werkzeug", *list(WAHL_FARBEN.keys())],
                                        width=14, state="readonly")
         self.feld_farbe.pack(side="left", padx=(0, 12))
-        ttk.Label(extras, text="Dicke:").pack(side="left", padx=(0, 4))
+        ttk.Label(extras, style="Palette.TLabel", text="Dicke:").pack(side="left", padx=(0, 4))
         self.dicke_wahl = tk.StringVar(value="4")
-        self.feld_dicke = ttk.Combobox(extras, textvariable=self.dicke_wahl,
+        self.feld_dicke = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.dicke_wahl,
                                        values=["2", "4", "8", "12", "20"],
                                        width=5, state="readonly")
         self.feld_dicke.pack(side="left", padx=(0, 12))
-        ttk.Label(extras, text="Anzeige:").pack(side="left", padx=(0, 4))
+        ttk.Label(extras, style="Palette.TLabel", text="Anzeige:").pack(side="left", padx=(0, 4))
         self.zoom_text = tk.StringVar(value="100 %")
-        ttk.Label(extras, textvariable=self.zoom_text, width=7).pack(side="left")
-        ttk.Button(extras, text="Einpassen", command=self.einpassen).pack(side="left", padx=4)
+        ttk.Label(extras, style="Palette.TLabel", textvariable=self.zoom_text, width=7).pack(side="left")
+        ttk.Button(extras, style="Palette.TButton", text="Einpassen", command=self.einpassen).pack(side="left", padx=4)
 
-        unten = ttk.Frame(self.fenster, padding=6)
+        unten = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
         unten.pack(fill="x")
-        ttk.Button(unten, text="Rückgängig", command=self.rueckgaengig).pack(side="left", padx=2)
-        ttk.Button(unten, text="Alles löschen", command=self.leeren).pack(side="left", padx=2)
-        ttk.Button(unten, text="−", width=3, command=lambda: self.zoome(1 / 1.25)).pack(side="left", padx=(16, 2))
-        ttk.Button(unten, text="+", width=3, command=lambda: self.zoome(1.25)).pack(side="left", padx=2)
-        ttk.Button(unten, text="Speichern", command=self.speichern).pack(side="right", padx=2)
+        ttk.Button(unten, style="Palette.TButton", text="Rückgängig", command=self.rueckgaengig).pack(side="left", padx=2)
+        ttk.Button(unten, style="Palette.TButton", text="Alles löschen", command=self.leeren).pack(side="left", padx=2)
+        ttk.Button(unten, style="Palette.TButton", text="−", width=3, command=lambda: self.zoome(1 / 1.25)).pack(side="left", padx=(16, 2))
+        ttk.Button(unten, style="Palette.TButton", text="+", width=3, command=lambda: self.zoome(1.25)).pack(side="left", padx=2)
+        ttk.Button(unten, style="Palette.TButton", text="Speichern", command=self.speichern).pack(side="right", padx=2)
 
         if self.dokument.ist_pdf:
-            self.seiten_label = ttk.Label(unten, text="")
+            self.seiten_label = ttk.Label(unten, style="Palette.TLabel", text="")
             self.seiten_label.pack(side="left", padx=12)
-            ttk.Button(unten, text="◀", width=3, command=lambda: self.blaettern(-1)).pack(side="left", padx=2)
-            ttk.Button(unten, text="▶", width=3, command=lambda: self.blaettern(1)).pack(side="left", padx=2)
-            ttk.Label(unten, text="Suchen:").pack(side="left", padx=(16, 2))
-            self.suchfeld = ttk.Entry(unten, width=22)
+            ttk.Button(unten, style="Palette.TButton", text="◀", width=3, command=lambda: self.blaettern(-1)).pack(side="left", padx=2)
+            ttk.Button(unten, style="Palette.TButton", text="▶", width=3, command=lambda: self.blaettern(1)).pack(side="left", padx=2)
+            ttk.Label(unten, style="Palette.TLabel", text="Suchen:").pack(side="left", padx=(16, 2))
+            self.suchfeld = ttk.Entry(unten, width=22, style="Palette.TEntry")
             self.suchfeld.pack(side="left")
-            ttk.Button(unten, text="Finden", command=self.suchen).pack(side="left", padx=2)
+            ttk.Button(unten, style="Palette.TButton", text="Finden", command=self.suchen).pack(side="left", padx=2)
 
-        rahmen = ttk.Frame(self.fenster)
+        rahmen = ttk.Frame(self.fenster, style="Palette.TFrame")
         rahmen.pack(fill="both", expand=True)
         self.leinwand = tk.Canvas(rahmen, background="#222222", highlightthickness=0)
         self.leinwand.pack(side="left", fill="both", expand=True)
@@ -166,7 +207,7 @@ class Editor:
         self.leinwand.bind("<MouseWheel>", self.rad_zoomen)
         self.leinwand.bind("<Button-4>", lambda e: self.zoome(1.25))   # type: ignore[misc]
         self.leinwand.bind("<Button-5>", lambda e: self.zoome(1 / 1.25))
-        balken = ttk.Scrollbar(rahmen, orient="vertical", command=self.leinwand.yview)
+        balken = ttk.Scrollbar(rahmen, orient="vertical", style="Palette.Vertical.TScrollbar", command=self.leinwand.yview)
         balken.pack(side="right", fill="y")
         self.leinwand.configure(yscrollcommand=balken.set)
 

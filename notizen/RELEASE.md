@@ -1,28 +1,33 @@
-# Text schwärzen 2.10.1
+# Text schwärzen 2.10.3
 
-**Behebt einen ernsten Fehler beim Schwärzen von Bildern.** Gefunden, nachdem Julius
-gemeldet hat: „Verwischen geht nicht."
+**Behebt zwei Fehler, die Julius auf Windows 10 gesehen hat — und schließt die Lücke in den
+Prüfungen, durch die sie unbemerkt blieben.**
 
-## Was falsch war
+## Das Editor-Fenster „Markieren"
 
-Die Kästen wurden **Wort für Wort** gezeichnet. Dadurch blieben die Zwischenräume weiß,
-und Buchstaben, die die Texterkennung nicht zum Wort zählte (am Wortrand), standen weiter
-lesbar da — im Bild war nach dem Schwärzen noch ein „s" zu sehen.
+**Abgeschnitten.** Die Fenstergröße stand fest auf `1100x760`. Auf einem 1366×768-Rechner
+ist das mit Titelleiste und Taskleiste höher als der Bildschirm — die oberen Knopfreihen und
+die untere Zeile waren weg. Jetzt richtet sich das Fenster nach dem Bildschirm
+(92 % der Breite, 78 % der Höhe, mittig, mit Mindestgröße).
 
-## Was jetzt gilt
+**Nicht im Design.** Der Editor benutzte reine System-Widgets ohne Farbsatz. Jetzt trägt er
+dieselben fünf Farbsätze wie das Hauptfenster (Fläche, Schrift, Knöpfe, Felder, Rollbalken).
 
-Je erkannter Zeile wird **ein durchgehender Kasten** vom ersten bis zum letzten Wort
-gezeichnet, mit Rand nach allen Seiten. Damit ist die Zeile vollständig unkenntlich.
+## Die Lücke in den Prüfungen
 
-Dasselbe gilt für „Wörter ankreuzen" (etwas größerer Rand).
+Die bisherige Editor-Prüfung zählte nur, wie viele Felder je Werkzeug bedienbar sind —
+**Maße und Farben hatte sie nie angesehen**. Neu: `tests/pruefe_editor_fenster.py` prüft
+- Fenster nicht breiter/höher als der Bildschirm,
+- alle Kanten auf dem Bildschirm,
+- Kopf- und Fußleiste innerhalb des Fensters,
+- Fensterfläche und Knöpfe in der Farbsatzfarbe.
+
+Sie läuft in der CI **auf einem 1366×768-Bildschirm** (xvfb) — genau der Größe, auf der der
+Fehler auftrat.
 
 ## Außerdem
 
-- Beim Schwärzen von **Textdateien** sagt die App jetzt, wo das Ergebnis liegt
-  (`…-geschwaerzt.txt`). Vorher stand der Ort nirgends.
-
-## Grenze, ehrlich
-
-Die Prüfungen dieses Projekts hatten **nie das Ergebnisbild angesehen** — sie prüften, ob
-die App läuft, nicht ob die Schwärzung greift. Das ist die Lücke, durch die dieser Fehler
-bis in eine Veröffentlichung kam.
+- **Verwischen** im Editor zerstört die Zeichen jetzt wirklich: Radius ein Drittel der kurzen
+  Seite (mindestens 12), drei Durchgänge. Vorher war es ein Achtel — der Text blieb lesbar.
+- Der eingebaute **Selbsttest mißt** die Schwärzung (helle Pixel je erkanntem Wort) und den
+  Kontrast beim Verwischen, statt nur „läuft" zu melden.

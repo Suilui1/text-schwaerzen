@@ -1,0 +1,102 @@
+"""Prüft das Editor-Fenster „Markieren": paßt es auf den Bildschirm, und ist es im Farbsatz?
+
+Anlaß (29.11.2026): Julius schickte Fotos vom Windows-Rechner. Das Editor-Fenster war oben
+und unten ABGESCHNITTEN, und es sah aus wie ein graues Systemfenster statt wie die App.
+Die vorhandene Prüfung (`pruefe_rechner_fassung.py`) zählte nur, wie viele Felder je Werkzeug
+bedienbar sind — Maße und Farben hatte sie nie angesehen.
+
+Geprüft wird:
+  1. Das Fenster ist nicht größer als der Bildschirm (Breite und Höhe mit Rand).
+  2. Es steht vollständig auf dem Bildschirm (linke obere Ecke ≥ 0, untere Kante < Höhe).
+  3. Fläche und Knöpfe tragen die Farben des Farbsatzes (nicht die Systemfarben).
+
+Aufruf:  python3 tests/pruefe_editor_fenster.py
+Für einen kleinen Bildschirm (wie einen 1366x768-Laptop) in der CI:
+         xvfb-run -s "-screen 0 1366x768x24" python tests/pruefe_editor_fenster.py
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+WURZEL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(WURZEL))
+
+befunde: list[str] = []
+
+
+def pruefe(ok: bool, was: str) -> bool:
+    print("  %-5s %s" % ("ok" if ok else "FEHLT", was))
+    if not ok:
+        befunde.append(was)
+    return ok
+
+
+def main() -> int:
+    import tempfile
+    import tkinter as tk
+
+    from PIL import Image
+
+    from textschwaerzen import editor as ed
+    from textschwaerzen import gestaltung as g
+
+    g.farbsatz_setzen("abend")
+    with tempfile.TemporaryDirectory() as ordner:
+        bild = Path(ordner) / "probe.png"
+        Image.new("RGB", (600, 400), "white").save(bild)
+
+        echtes_warten = tk.Toplevel.wait_window
+        tk.Toplevel.wait_window = lambda self, *a, **k: None
+        try:
+            probeneditor = ed.Editor(bild, "de")
+            fenster = probeneditor.fenster
+            fenster.update()
+
+            schirm_b = fenster.winfo_screenwidth()
+            schirm_h = fenster.winfo_screenheight()
+            breite = fenster.winfo_width()
+            hoehe = fenster.winfo_height()
+            x = fenster.winfo_rootx()
+            y = fenster.winfo_rooty()
+            print("Bildschirm %dx%d · Fenster %dx%d an (%d,%d)"
+                  % (schirm_b, schirm_h, breite, hoehe, x, y))
+
+            pruefe(breite <= schirm_b, "Fenster nicht breiter als der Bildschirm")
+            pruefe(hoehe <= schirm_h, "Fenster nicht höher als der Bildschirm")
+            pruefe(x >= 0 and y >= 0, "Fenster beginnt auf dem Bildschirm")
+            pruefe(x + breite <= schirm_b, "rechte Kante liegt auf dem Bildschirm")
+            pruefe(y + hoehe <= schirm_h, "untere Kante liegt auf dem Bildschirm")
+            # Kopf- und Fußleiste müssen sichtbar sein: beide Rahmen liegen im Fenster.
+            rahmen = [w for w in fenster.winfo_children() if w.winfo_class() == "TFrame"]
+            pruefe(len(rahmen) >= 3, "Leisten vorhanden (Werkzeug, Extras, unten): %d" % len(rahmen))
+            for nr, leiste in enumerate(rahmen[:3]):
+                unten_kante = leiste.winfo_rooty() + leiste.winfo_height()
+                pruefe(unten_kante <= y + hoehe, "Leiste %d endet im Fenster" % (nr + 1))
+
+            farbe = fenster.cget("background")
+            pruefe(str(farbe).lower() == g.FARBE_HINTERGRUND.lower(),
+                   "Fensterfläche hat die Farbsatzfarbe (%s statt %s)" % (farbe, g.FARBE_HINTERGRUND))
+            knopf = next((w for w in rahmen[0].winfo_children()
+                          if w.winfo_class() == "TButton"), None)
+            if pruefe(knopf is not None, "Werkzeugknopf gefunden"):
+                stil = tk.ttk.Style(fenster)
+                hintergrund = stil.lookup("Palette.TButton", "background")
+                pruefe(str(hintergrund).lower() == g.FARBE_KNOPF.lower(),
+                       "Knopf hat die Farbsatzfarbe (%s statt %s)" % (hintergrund, g.FARBE_KNOPF))
+            fenster.destroy()
+        finally:
+            tk.Toplevel.wait_window = echtes_warten
+
+    print()
+    if befunde:
+        print("%d Befund(e):" % len(befunde))
+        for zeile in befunde:
+            print("  · " + zeile)
+        return 1
+    print("Editor-Fenster paßt auf den Bildschirm und ist im Farbsatz")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
