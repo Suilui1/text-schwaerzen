@@ -77,13 +77,19 @@ def main() -> int:
             farbe = fenster.cget("background")
             pruefe(str(farbe).lower() == g.FARBE_HINTERGRUND.lower(),
                    "Fensterfläche hat die Farbsatzfarbe (%s statt %s)" % (farbe, g.FARBE_HINTERGRUND))
-            knopf = next((w for w in rahmen[0].winfo_children()
-                          if w.winfo_class() == "TButton"), None)
-            if pruefe(knopf is not None, "Werkzeugknopf gefunden"):
-                stil = tk.ttk.Style(fenster)
-                hintergrund = stil.lookup("Palette.TButton", "background")
-                pruefe(str(hintergrund).lower() == g.FARBE_KNOPF.lower(),
-                       "Knopf hat die Farbsatzfarbe (%s statt %s)" % (hintergrund, g.FARBE_KNOPF))
+            # Die Werkzeugknöpfe sind RUNDE Knöpfe (gestaltung.RunderKnopf) — ein Canvas mit
+            # der Kennzeichnung `ist_knopf`. Eckige ttk-Knöpfe wären ein Rückschritt
+            # (Julius, 29.11.2026: „wo sind die runden knöpfe").
+            runde = [w for w in rahmen[0].winfo_children()
+                     if getattr(w, "ist_knopf", False)]
+            pruefe(len(runde) >= 10, "runde Werkzeugknöpfe vorhanden (%d)" % len(runde))
+            eckige = [w for w in rahmen[0].winfo_children()
+                      if w.winfo_class() == "TButton"]
+            pruefe(not eckige, "keine eckigen System-Knöpfe in der Werkzeugreihe (%d)"
+                   % len(eckige))
+            if runde:
+                knopf = getattr(runde[0], "knopf_objekt", None)
+                pruefe(knopf is not None, "runder Knopf trägt seinen Befehl")
             fenster.destroy()
         finally:
             tk.Toplevel.wait_window = echtes_warten

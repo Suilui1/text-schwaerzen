@@ -648,8 +648,8 @@ class App:
         leiste = tk.Frame(self.wurzel, bg=g.FARBE_HINTERGRUND)
         leiste.pack(fill="x", padx=14, pady=(12, 6))
 
-        def knopf(eltern, text, befehl, haupt=False):
-            k = g.RunderKnopf(eltern, text=text, command=befehl, haupt=haupt)
+        def knopf(eltern, text, befehl, haupt=False, breite=None):
+            k = g.RunderKnopf(eltern, text=text, command=befehl, haupt=haupt, breite=breite)
             k.pack(side="right", padx=(8, 0))
             return k
 
@@ -675,10 +675,22 @@ class App:
         trenner.pack(side="right", padx=(14, 14))
 
         # Funktion (Hauptaktion zuerst)
-        for text, befehl in ((self.t.get("k_ergebnisse", "Ergebnisse"), self.ergebnisse_zeigen),
-                             (self.t.get("k_letzte", "Letzte Dateien"), self.letzte_zeigen),
-                             (self.t["k_ablage"], self.ablage_waehlen)):
-            knopf(leiste, text, befehl)
+        # Gleiche Breite für die drei Funktionsknöpfe (29.11.2026): „Zuletzt bearbeitet"
+        # war schmaler als die anderen und die Schrift stieß an den Rand — Julius sah das
+        # im Windows-Bild („zuletzt bearbeitet knopf unsauber").
+        beschriftungen = [self.t.get("k_ergebnisse", "Ergebnisse"),
+                          self.t.get("k_letzte", "Letzte Dateien"),
+                          self.t["k_ablage"]]
+        try:
+            import tkinter.font as tkfont
+            messer = tkfont.Font(font=g.schrift(11))
+            breite = max(messer.measure(w) for w in beschriftungen) + 44
+        except Exception:
+            breite = None
+        for text, befehl in zip(beschriftungen,
+                                (self.ergebnisse_zeigen, self.letzte_zeigen,
+                                 self.ablage_waehlen)):
+            knopf(leiste, text, befehl, breite=breite)
         knopf(leiste, self.t.get("k_datei", "Datei wählen"), self.datei_waehlen, haupt=True)
 
         # ---- Inhalt
@@ -744,9 +756,9 @@ class App:
                         font=g.schrift(15, fest=True) if gross else g.schrift(11),
                         justify="left", wraplength=460)
 
-    def _knopf(self, rahmen, text: str, befehl, haupt: bool = False):
+    def _knopf(self, rahmen, text: str, befehl, haupt: bool = False, breite=None):
         from . import gestaltung as g
-        return g.RunderKnopf(rahmen, text=text, command=befehl, haupt=haupt)
+        return g.RunderKnopf(rahmen, text=text, command=befehl, haupt=haupt, breite=breite)
 
     def info_zeigen(self) -> None:
         """Zeigt Fassung, Fähigkeiten und Grenzen — in der gewählten Sprache."""

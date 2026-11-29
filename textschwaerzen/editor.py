@@ -126,10 +126,12 @@ class Editor:
         leiste = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
         leiste.pack(fill="x")
         for i, (wert, text) in enumerate(ARTEN.items()):
-            ttk.Button(leiste, style="Palette.TButton", text=text, width=16,
-                       # mypy kann den Typ dieser Lambda nicht ableiten (Vorgabewert im Kopf).
-                       command=lambda w=wert: self.setze_werkzeug(w)   # type: ignore[misc]
-                       ).grid(row=i // 5, column=i % 5, padx=2, pady=2, sticky="ew")
+            # Runde Knöpfe wie im Hauptfenster (Julius, 29.11.2026: „wo sind die runden
+            # knöpfe"). Vorher waren es eckige System-Knöpfe — der Editor sah dadurch
+            # anders aus als die App.
+            g.RunderKnopf(leiste, text=text, breite=150,
+                          command=lambda w=wert: self.setze_werkzeug(w)   # type: ignore[misc]
+                          ).grid(row=i // 5, column=i % 5, padx=2, pady=2, sticky="ew")
 
         # Zweite Leiste: Stil fürs Verwischen, Schriftgröße, Stempel-Text
         extras = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
@@ -178,25 +180,25 @@ class Editor:
         ttk.Label(extras, style="Palette.TLabel", text="Anzeige:").pack(side="left", padx=(0, 4))
         self.zoom_text = tk.StringVar(value="100 %")
         ttk.Label(extras, style="Palette.TLabel", textvariable=self.zoom_text, width=7).pack(side="left")
-        ttk.Button(extras, style="Palette.TButton", text="Einpassen", command=self.einpassen).pack(side="left", padx=4)
+        g.RunderKnopf(extras, text="Einpassen", command=self.einpassen).pack(side="left", padx=4)
 
         unten = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
         unten.pack(fill="x")
-        ttk.Button(unten, style="Palette.TButton", text="Rückgängig", command=self.rueckgaengig).pack(side="left", padx=2)
-        ttk.Button(unten, style="Palette.TButton", text="Alles löschen", command=self.leeren).pack(side="left", padx=2)
-        ttk.Button(unten, style="Palette.TButton", text="−", width=3, command=lambda: self.zoome(1 / 1.25)).pack(side="left", padx=(16, 2))
-        ttk.Button(unten, style="Palette.TButton", text="+", width=3, command=lambda: self.zoome(1.25)).pack(side="left", padx=2)
-        ttk.Button(unten, style="Palette.TButton", text="Speichern", command=self.speichern).pack(side="right", padx=2)
+        g.RunderKnopf(unten, text="Rückgängig", command=self.rueckgaengig).pack(side="left", padx=2)
+        g.RunderKnopf(unten, text="Alles löschen", command=self.leeren).pack(side="left", padx=2)
+        g.RunderKnopf(unten, text="−", command=lambda: self.zoome(1 / 1.25)).pack(side="left", padx=(16, 2))
+        g.RunderKnopf(unten, text="+", command=lambda: self.zoome(1.25)).pack(side="left", padx=2)
+        g.RunderKnopf(unten, text="Speichern", command=self.speichern).pack(side="right", padx=2)
 
         if self.dokument.ist_pdf:
             self.seiten_label = ttk.Label(unten, style="Palette.TLabel", text="")
             self.seiten_label.pack(side="left", padx=12)
-            ttk.Button(unten, style="Palette.TButton", text="◀", width=3, command=lambda: self.blaettern(-1)).pack(side="left", padx=2)
-            ttk.Button(unten, style="Palette.TButton", text="▶", width=3, command=lambda: self.blaettern(1)).pack(side="left", padx=2)
+            g.RunderKnopf(unten, text="◀", command=lambda: self.blaettern(-1)).pack(side="left", padx=2)
+            g.RunderKnopf(unten, text="▶", command=lambda: self.blaettern(1)).pack(side="left", padx=2)
             ttk.Label(unten, style="Palette.TLabel", text="Suchen:").pack(side="left", padx=(16, 2))
             self.suchfeld = ttk.Entry(unten, width=22, style="Palette.TEntry")
             self.suchfeld.pack(side="left")
-            ttk.Button(unten, style="Palette.TButton", text="Finden", command=self.suchen).pack(side="left", padx=2)
+            g.RunderKnopf(unten, text="Finden", command=self.suchen).pack(side="left", padx=2)
 
         rahmen = ttk.Frame(self.fenster, style="Palette.TFrame")
         rahmen.pack(fill="both", expand=True)
