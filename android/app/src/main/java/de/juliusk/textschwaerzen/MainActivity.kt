@@ -174,7 +174,9 @@ class MainActivity : AppCompatActivity() {
                             was == 0 -> oeffneOderVerarbeite(stuecke[0], uri)
                             was == 1 -> ordnerZeigen(uri)
                             was == 2 -> ausListeEntfernen(eintrag)
-                            was == 1 -> ausListeEntfernen(eintrag)
+                            // was == 3 ist „Löschen" — hier stand versehentlich noch einmal
+                            // was == 1, der Zweig war tot und Löschen lief nur über else
+                            // (gefunden von CodeQL am 29.11.2026).
                             else -> loescheErgebnis(uri, name)
                         }
                     }
