@@ -254,6 +254,9 @@ jobs:
         # Eine ad-hoc-Signatur (--) hilft gegen die härtesten Fälle; eine echte Signatur
         # und Notarisierung brauchen das Apple-Entwicklerkonto von Julius.
         run: |
+          # Finder-Metadaten entfernen, sonst meckert codesign:
+          # „resource fork, Finder information, or similar detritus not allowed".
+          xattr -cr "dist/Text-schwaerzen.app" || true
           codesign --force --deep --sign - "dist/Text-schwaerzen.app" || true
           codesign --verify --deep --strict "dist/Text-schwaerzen.app" || true
 
@@ -261,7 +264,10 @@ jobs:
         if: matrix.system == 'macos'
         run: |
           mkdir -p paket && cp -R "dist/Text-schwaerzen.app" paket/
-          cp -r tessdata paket/ && cp README.md paket/
+          # Die Sprachdateien stecken im Programm (--add-data). Ein zweiter Ordner daneben
+          # wäre doppelt und würde nur verwirren (29.11.2026 im DMG gesehen).
+          cp README.md paket/
+          xattr -cr paket || true
           # DMG zusätzlich zum ZIP (29.11.2026, Julius: „wo sind die mac installer dmg pkg"):
           # Auf dem Mac ist das DMG die gewohnte Form — App hineinziehen, fertig.
           # Beim ersten Versuch brach hdiutil mit „No space left on device" ab; die
