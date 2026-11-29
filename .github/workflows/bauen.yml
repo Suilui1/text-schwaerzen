@@ -266,12 +266,12 @@ jobs:
           # Auf dem Mac ist das DMG die gewohnte Form — App hineinziehen, fertig.
           # Beim ersten Versuch brach hdiutil mit „No space left on device" ab; die
           # Zwischendatei liegt standardmäßig in einem kleinen temporären Bereich.
-          df -h / || true
           rm -rf ~/Library/Caches/pip ~/.cache/pip 2>/dev/null || true
-          # hdiutil kennt kein -tmpdir; die Zwischendatei folgt TMPDIR.
-          TMPDIR="$PWD" hdiutil create -volname "Text schwärzen" -srcfolder paket \
-                         -ov -format UDZO "Text-schwaerzen-macos.dmg"
-          df -h / || true
+          # „hdiutil create" scheiterte auf dem Läufer zweimal mit „No space left on device",
+          # obwohl 95 GB frei waren — es hängt die Zwischenstufe ein. `makehybrid` baut das
+          # Abbild OHNE Einhängen und ist dafür gedacht (29.11.2026 im Bau gesehen).
+          hdiutil makehybrid -hfs -hfs-volume-name "Text schwärzen" \
+                             -o "Text-schwaerzen-macos.dmg" paket
           ls -lh "Text-schwaerzen-macos.dmg"
           cd paket && zip -r "../${{ matrix.paket }}" . >/dev/null
           # PKG zusätzlich (Julius: „pkg für mac hatten wir abgesprochen"): installiert die App
