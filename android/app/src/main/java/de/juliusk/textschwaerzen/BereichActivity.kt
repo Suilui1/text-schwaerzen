@@ -70,7 +70,7 @@ class BereichActivity : Activity() {
         rahmen.addView(ansicht, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         val unten = TextView(this).apply {
-            text = "Rahmen um den Bereich ziehen, der geschwärzt werden soll."
+            text = Texte.t("bereich_hinweis")
             setTextColor(Color.WHITE)
             setBackgroundColor(Color.argb(160, 0, 0, 0))
             setPadding(24, 16, 24, 16)

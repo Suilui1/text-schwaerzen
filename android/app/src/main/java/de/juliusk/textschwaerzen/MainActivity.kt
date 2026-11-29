@@ -422,7 +422,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Prüft die Erkennung am mitgelieferten Testbild und meldet die Zahlen. */
     private fun selbsttestLaufen() {
-        bericht.text = "Selbsttest laeuft …"
+        bericht.text = Texte.t("selbsttest_laeuft")
         threads.execute {
             val meldung = try {
                 val strom = assets.open("vorlage/test.png")
@@ -457,7 +457,7 @@ class MainActivity : AppCompatActivity() {
         // Das Schreiben der PNG-Datei dauerte bei grossen Bildern mehrere Sekunden und
         // blockierte die Oberflaeche ("reagiert nicht", 24.11.2026) — deshalb im Hintergrund.
         bildWaehlen.isEnabled = false
-        bericht.text = "Bereich-Editor wird vorbereitet …"
+        bericht.text = Texte.t("bereich_vorbereiten")
         threads.execute {
             try {
                 // Verkleinern und direkt übergeben: kein Dekodieren in der Activity,
@@ -503,7 +503,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Wendet die Formen des Editors auf jede PDF-Seite an. */
     private fun pdfMitFormen(pdf: android.net.Uri, formen: List<Form>) {
-            bericht.text = "PDF wird verarbeitet …"
+            bericht.text = Texte.t("pdf_verarbeitet")
             bildWaehlen.isEnabled = false
             threads.execute {
                 runOnUiThread { fortschrittZeigen(0) }
@@ -513,7 +513,7 @@ class MainActivity : AppCompatActivity() {
                         runOnUiThread {
                             fortschrittBalken?.max = gesamt
                             fortschrittBalken?.progress = seite
-                            fortschrittText?.text = "Seite $seite von $gesamt"
+                            fortschrittText?.text = String.format(Texte.t("seite_von"), seite, gesamt)
                         }
                     },
                     abgebrochen = { abbrechenGewuenscht }
@@ -522,7 +522,7 @@ class MainActivity : AppCompatActivity() {
                 if (abbrechenGewuenscht) {
                     runOnUiThread {
                         bildWaehlen.isEnabled = true
-                        bericht.text = "Abgebrochen."
+                        bericht.text = Texte.t("abgebrochen_punkt")
                         Toast.makeText(this, Texte.t("abgebrochen"),
                                        Toast.LENGTH_LONG).show()
                     }
@@ -550,7 +550,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Formen je Seite auf ein PDF anwenden — jede Seite bekommt IHRE Marken. */
     private fun pdfMitFormenJeSeite(pdf: android.net.Uri, jeSeite: Map<Int, List<Form>>) {
-        bericht.text = "PDF wird verarbeitet …"
+        bericht.text = Texte.t("pdf_verarbeitet")
         bildWaehlen.isEnabled = false
         threads.execute {
             runOnUiThread { fortschrittZeigen(0) }
@@ -560,7 +560,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         fortschrittBalken?.max = gesamt
                         fortschrittBalken?.progress = seite
-                        fortschrittText?.text = "Seite $seite von $gesamt"
+                        fortschrittText?.text = String.format(Texte.t("seite_von"), seite, gesamt)
                     }
                 },
                 abgebrochen = { abbrechenGewuenscht }
@@ -569,7 +569,7 @@ class MainActivity : AppCompatActivity() {
             if (abbrechenGewuenscht) {
                 runOnUiThread {
                     bildWaehlen.isEnabled = true
-                    bericht.text = "Abgebrochen."
+                    bericht.text = Texte.t("abgebrochen_punkt")
                     Toast.makeText(this, Texte.t("abgebrochen"), Toast.LENGTH_LONG).show()
                 }
                 return@execute
@@ -600,7 +600,7 @@ class MainActivity : AppCompatActivity() {
         if (pdf != null) {
             pdfMitRahmen = null
             val rahmen = android.graphics.RectF(x0, y0, x1, y1)
-            bericht.text = "PDF wird verarbeitet …"
+            bericht.text = Texte.t("pdf_verarbeitet")
             bildWaehlen.isEnabled = false
             threads.execute {
                 runOnUiThread { fortschrittZeigen(0) }
@@ -610,7 +610,7 @@ class MainActivity : AppCompatActivity() {
                         runOnUiThread {
                             fortschrittBalken?.max = gesamt
                             fortschrittBalken?.progress = seite
-                            fortschrittText?.text = "Seite $seite von $gesamt"
+                            fortschrittText?.text = String.format(Texte.t("seite_von"), seite, gesamt)
                         }
                     },
                     abgebrochen = { abbrechenGewuenscht }
@@ -619,7 +619,7 @@ class MainActivity : AppCompatActivity() {
                 if (abbrechenGewuenscht) {
                     runOnUiThread {
                         bildWaehlen.isEnabled = true
-                        bericht.text = "Abgebrochen."
+                        bericht.text = Texte.t("abgebrochen_punkt")
                         Toast.makeText(this, Texte.t("abgebrochen"),
                                        Toast.LENGTH_LONG).show()
                     }
@@ -711,7 +711,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun startePdf(uri: android.net.Uri) {
         val modusName = modus
-        bericht.text = "PDF wird verarbeitet …"
+        bericht.text = Texte.t("pdf_verarbeitet")
         bildWaehlen.isEnabled = false
         bildWaehlen.isEnabled = false
         threads.execute {
@@ -723,7 +723,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         fortschrittBalken?.max = gesamt
                         fortschrittBalken?.progress = seite
-                        fortschrittText?.text = "Seite $seite von $gesamt"
+                        fortschrittText?.text = String.format(Texte.t("seite_von"), seite, gesamt)
                     }
                 },
                 abgebrochen = { abbrechenGewuenscht }
@@ -733,7 +733,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     bildWaehlen.isEnabled = true
                     bildWaehlen.isEnabled = true
-                    bericht.text = "Abgebrochen."
+                    bericht.text = Texte.t("abgebrochen_punkt")
                     Toast.makeText(this, Texte.t("abgebrochen"), Toast.LENGTH_LONG).show()
                 }
                 return@execute
@@ -789,7 +789,7 @@ class MainActivity : AppCompatActivity() {
                 merken(uri, quelName, "bild")
                 fertig = null
                 bildAnzeige.setImageBitmap(bild)
-                bericht.text = "Bild geladen."
+                bericht.text = Texte.t("bild_geladen")
                 speichern.isEnabled = false
                 bildGewaehlt()
             }
@@ -1174,7 +1174,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { letzteZeigen() }
         }
         val ergebnisKnopf = Button(this).apply {
-            text = "Ergebnisse"
+            text = Texte.t("ergebnisse")
             setOnClickListener { ergebnisseZeigen() }
         }
         Button(this).apply {
@@ -1225,7 +1225,7 @@ class MainActivity : AppCompatActivity() {
         // Keine Ueberfrachtung (25.11.2026): eine Hauptaktion, zwei Listen,
         // alles Seltene hinter einem Knopf.
         val mehrKnopf = Button(this).apply {
-            text = "Mehr..."
+            text = Texte.t("mehr") + "…"
             setOnClickListener { mehrZeigen() }
         }
         rahmen.addView(titel)
@@ -1571,7 +1571,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun arbeite(bild: Bitmap) {
-        bericht.text = "Erkennung läuft …"
+        bericht.text = Texte.t("erkennung_laeuft")
         bildWaehlen.isEnabled = false
         threads.execute {
             val ergebnisBild = schwaerzen(bild, erkennung, modus, gewaehlteWoerter)

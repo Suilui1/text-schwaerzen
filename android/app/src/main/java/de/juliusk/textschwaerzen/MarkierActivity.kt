@@ -158,7 +158,7 @@ class MarkierActivity : Activity() {
                 FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP))
 
         bericht = TextView(this).apply {
-            text = "Werkzeug oben wählen, dann im Bild ziehen."
+            text = Texte.t("werkzeug_hinweis")
             setTextColor(Color.WHITE)
             setBackgroundColor(Color.argb(170, 0, 0, 0))
             setPadding(20, 10, 20, 10)
@@ -337,12 +337,12 @@ class MarkierActivity : Activity() {
             })
         }
         stapel.addView(stilWahl)
-        val beschriftung = TextView(this).apply { text = "Größe: 3"; setPadding(0, 16, 0, 0) }
+        val beschriftung = TextView(this).apply { text = String.format(Texte.t("groesse"), 3); setPadding(0, 16, 0, 0) }
         stapel.addView(beschriftung)
         val regler = SeekBar(this).apply { max = 14; progress = 2 }
         regler.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, wert: Int, vonNutzer: Boolean) {
-                beschriftung.text = "Größe: " + (wert + 1)
+                beschriftung.text = String.format(Texte.t("groesse"), wert + 1)
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
@@ -360,7 +360,7 @@ class MarkierActivity : Activity() {
                 // bis 15 % der Bildhöhe - vorher war bei 8 % Schluß (25.11.2026)
                 val groesse = (regler.progress + 1) * 0.01f
                 ansicht.setzeText(stil, groesse, textFarbe)
-                bericht.text = "Text: $stil, Größe ${regler.progress + 1} — jetzt ziehen"
+                bericht.text = String.format(Texte.t("text_stil_groesse"), stil, regler.progress + 1)
             }
             .setNegativeButton(Texte.t("abbrechen"), null)
             .show()
@@ -384,12 +384,12 @@ class MarkierActivity : Activity() {
             })
         }
         stapel.addView(wahl)
-        val beschriftung = TextView(this).apply { text = "Größe: 4"; setPadding(0, 16, 0, 0) }
+        val beschriftung = TextView(this).apply { text = String.format(Texte.t("groesse"), 4); setPadding(0, 16, 0, 0) }
         stapel.addView(beschriftung)
         val regler = SeekBar(this).apply { max = 14; progress = 3 }
         regler.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, wert: Int, vonNutzer: Boolean) {
-                beschriftung.text = "Größe: " + (wert + 1)
+                beschriftung.text = String.format(Texte.t("groesse"), wert + 1)
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
@@ -420,7 +420,7 @@ class MarkierActivity : Activity() {
                     401 -> 1; 402 -> 2; 403 -> 3; else -> 0
                 }]
                 ansicht.setzeStempel(stempel, stempelGroesse, stil, stempelFarbe, stempelRahmen)
-                bericht.text = "Stempel: $stempel, Größe ${regler.progress + 1}"
+                bericht.text = String.format(Texte.t("stempel_groesse"), stempel, regler.progress + 1)
             }
             .setNegativeButton(Texte.t("abbrechen"), null)
             .show()
@@ -449,7 +449,7 @@ class MarkierActivity : Activity() {
         val bild = seiteBild(seite) ?: return
         val marken = formenJeSeite.getOrPut(seite) { mutableListOf() }
         ansicht.setzeSeite(bild, marken)
-        seitenText?.text = "Seite " + (seite + 1) + " von " + seitenZahl
+        seitenText?.text = String.format(Texte.t("seite_von"), seite + 1, seitenZahl)
         // An den Enden ist ein Pfeil sinnlos — ausgegraut statt ins Leere klickbar.
         seiteZurueck?.isEnabled = seite > 0
         seiteVor?.isEnabled = seite < seitenZahl - 1
@@ -469,7 +469,7 @@ class MarkierActivity : Activity() {
             setOnClickListener { zeigeSeite(seite + 1) }
         }
         seitenText = TextView(this@MarkierActivity).apply {
-            text = "Seite 1 von " + seitenZahl
+            text = String.format(Texte.t("seite_kurz"), seitenZahl)
             textSize = 14f
             setPadding(24, 0, 24, 0)
         }
