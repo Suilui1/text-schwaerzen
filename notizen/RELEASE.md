@@ -1,4 +1,4 @@
-# Text schwärzen 2.10.8
+# Text schwärzen 2.10.9
 
 
 **Neu: ein DMG für den Mac** — bisher gab es nur ein ZIP. Julius fragte: „wo sind die mac
@@ -28,3 +28,10 @@ ein eigener Schritt, kein Nebenprodukt.
   Pfeil-Stil, Farbe, Dicke und Anzeige wirkten abgeschaltet. Gemeldet von Julius:
   „optionen für pfeil nicht aktiv". Jetzt tragen die Felder in jedem Zustand die
   Farben des Farbsatzes. Die Prüfung mißt es (Feldfläche und Feldschrift je Zustand).
+
+## Was 2.10.9 ändert
+
+- **Das PKG faßt die native Mac-App nicht mehr an.** 2.10.7/2.10.8 installierten die
+  Tk-Fassung als „Text schwärzen.app" — also unter dem Namen der nativen Swift-App, die
+  dabei gelöscht wurde. Jetzt heißt die Tk-App im Paket und danach **„Text-schwaerzen.app"**;
+  umbenannt oder gelöscht wird nichts mehr.

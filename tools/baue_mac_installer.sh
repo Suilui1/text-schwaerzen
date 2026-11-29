@@ -13,7 +13,12 @@ set -euo pipefail
 APP="${1:?App-Pfad fehlt}"
 ZIEL="${2:?Zielordner fehlt}"
 FASSUNG="${3:-0.0.0}"
-NAME="Text-schwaerzen-macos"
+# Optional: Name im Paket (ohne Umlaute!) und Name nach der Installation.
+# Die native Swift-App heißt „Text schwärzen" — pkgbuild kann Umlaute im Payload nicht,
+# deshalb „Text schwaerzen.app" einpacken und im postinstall umbenennen.
+NUTZLAST="${4:-Text-schwaerzen.app}"
+ENDNAME="${5:-$NUTZLAST}"
+NAME="${6:-Text-schwaerzen-macos}"
 
 [ -d "$APP" ] || { echo "FEHLER: $APP ist kein Bündel"; exit 1; }
 mkdir -p "$ZIEL"
@@ -59,18 +64,27 @@ SKRIPTE="$(mktemp -d)"
 # „Täst.app" bricht ab). Deshalb als „Text schwaerzen.app" einpacken und im
 # postinstall umbenennen.
 mkdir -p "$PKGORDNER/Applications"
-cp -R "$APP" "$PKGORDNER/Applications/Text schwaerzen.app"
+# WICHTIG (30.11.2026): Auf dem Mac gibt es ZWEI Apps —
+#   „Text schwärzen.app"   die native Swift-App (Text im Bild schwärzen, Editor)
+#   „Text-schwaerzen.app"  die Tk-Fassung (Windows/Linux-Oberfläche, gleiche Funktionen)
+# Mein erster PKG-Bau (2.10.7) installierte die Tk-App unter dem Namen der NATIVEN App und
+# löschte sie dabei (postinstall: rm -rf "Text schwärzen.app") — Julius' native App war weg.
+# Deshalb jetzt: eigener Name OHNE Umlaut (pkgbuild kann keine Umlaute im Payload),
+# keine Umbenennung, und die native App wird nie angefaßt.
+cp -R "$APP" "$PKGORDNER/Applications/$NUTZLAST"
 chmod -R u+rwX,go+rX "$PKGORDNER"
 
-cat > "$SKRIPTE/postinstall" <<'SKRIPT'
+cat > "$SKRIPTE/postinstall" <<SKRIPT
 #!/bin/bash
-ZIEL="/Applications/Text schwärzen.app"
-QUELLE="/Applications/Text schwaerzen.app"
-if [ -d "$QUELLE" ]; then
-  /bin/rm -rf "$ZIEL"
-  /bin/mv "$QUELLE" "$ZIEL"
+# Quarantäne entfernen. Umbenennen NUR, wenn der Paketname ohne Umlaut ist und ein
+# anderer Zielname gewünscht wurde (native App: „Text schwaerzen.app" → „Text schwärzen.app").
+QUELLE="/Applications/$NUTZLAST"
+ZIELNAME="/Applications/$ENDNAME"
+if [ "\$QUELLE" != "\$ZIELNAME" ] && [ -d "\$QUELLE" ]; then
+  /bin/rm -rf "\$ZIELNAME"
+  /bin/mv "\$QUELLE" "\$ZIELNAME"
 fi
-/usr/bin/xattr -dr com.apple.quarantine "$ZIEL" 2>/dev/null || true
+/usr/bin/xattr -dr com.apple.quarantine "\$ZIELNAME" 2>/dev/null || true
 exit 0
 SKRIPT
 chmod 755 "$SKRIPTE/postinstall"
@@ -99,7 +113,7 @@ if [ -n "$VOL" ] && [ -d "$VOL" ]; then
     hdiutil detach "$VOL" >/dev/null 2>&1
   fi
 fi
-pkgutil --payload-files "$ZIEL/$NAME.pkg" | grep -q "Applications/Text schwaerzen.app" \
+pkgutil --payload-files "$ZIEL/$NAME.pkg" | grep -q "Applications/$NUTZLAST" \
   && echo "   PKG: App liegt unter Applications/" \
   || { echo "   FEHLER: PKG ohne App"; exit 1; }
 rm -rf "$PRUEF"
