@@ -193,8 +193,12 @@ object Darstellung {
 class PalettenDialog(context: Context) : android.app.AlertDialog.Builder(context) {
 
     override fun show(): android.app.AlertDialog {
-        val dialog = super.show()
+        // erst bauen, dann färben, DANN anzeigen: `setOnShowListener` nach `show()`
+        // zu setzen brachte nichts — der Zuhörer wurde nie aufgerufen (29.11.2026,
+        // die Knöpfe blieben in der Plattformfarbe).
+        val dialog = create()
         farbe(dialog, context)
+        dialog.show()
         return dialog
     }
 
