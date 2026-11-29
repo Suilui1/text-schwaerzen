@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.widget.Button
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
 
 /**
  * Aussehen der App: Hell, Dunkel oder wie das Gerät (Julius' Wunsch, 25.11.2026:
@@ -128,10 +129,21 @@ object Darstellung {
         return Farben(fs.hintergrund, fs.karte, fs.schrift, fs.auswahl, fs.dunkel)
     }
 
-    /** Wendet Hintergrund und Textfarbe auf eine Activity an. */
+    /** Wendet Hintergrund und Textfarbe auf eine Activity an.
+     *
+     * Dazu stellt sie den Hell/Dunkel-Modus der App auf den Farbsatz ein (29.11.2026):
+     * Die Dialoge kommen von der Plattform und waren in „Nacht" und „Abend" weiß — sie
+     * nahmen die Systemeinstellung, nicht den Farbsatz. Mit MODE_NIGHT_YES/NO werden sie
+     * dunkel bzw. hell wie die Palette.
+     */
     fun anwenden(activity: Activity) {
         val f = farben(activity)
         activity.window?.decorView?.setBackgroundColor(f.hintergrund)
+        val gewuenscht = if (f.dunkel) AppCompatDelegate.MODE_NIGHT_YES
+                         else AppCompatDelegate.MODE_NIGHT_NO
+        if (AppCompatDelegate.getDefaultNightMode() != gewuenscht) {
+            AppCompatDelegate.setDefaultNightMode(gewuenscht)
+        }
     }
 
     /** Macht aus einem gewöhnlichen Knopf einen runden, farbigen. */

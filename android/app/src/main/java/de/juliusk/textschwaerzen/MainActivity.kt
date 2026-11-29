@@ -30,6 +30,10 @@ import java.util.concurrent.Executors
  * Absichtlich ohne Gradle-Compose: wenige Abhängigkeiten, kleineres Paket, und das
  * Programm soll auch auf alten Geräten laufen (minSdk 24).
  */
+/** Derselbe Spendenlink wie im JamMan-Werkzeug (dort SPENDEN_LINK). */
+private const val SPENDEN_LINK = "https://www.paypal.com/donate/" +
+    "?hosted_button_id=PEJEFMSKUPA8C&currency_code=EUR"
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var bildAnzeige: ImageView
@@ -1323,19 +1327,43 @@ class MainActivity : AppCompatActivity() {
     private fun mehrZeigen() {
         AlertDialog.Builder(this)
             .setTitle(Texte.t("mehr"))
-            .setItems(arrayOf(Texte.t("schrift_waehlen"), Texte.t("darstellung"), Texte.t("selbsttest"), Texte.t("info"),
-                              Texte.t("update"), Texte.t("beenden"))) { _, was ->
+            .setItems(arrayOf(Texte.t("schrift_waehlen"), Texte.t("darstellung"),
+                              Texte.t("selbsttest"), Texte.t("info"), Texte.t("update"),
+                              Texte.t("spenden"), Texte.t("beenden"))) { _, was ->
                 when (was) {
                     0 -> schriftWaehlen()
                     1 -> darstellungWaehlen()
                     2 -> selbsttestLaufen()
                     3 -> infoZeigen()
                     4 -> updateAnzeigen()
+                    5 -> spendenOeffnen()
                     else -> { threads.shutdown(); finish() }
                 }
             }
             .setNegativeButton(Texte.t("schliessen"), null)
             .show()
+    }
+
+    /** Spendenlink wie im JamMan-Werkzeug — im Browser, die App selbst geht nicht ins Netz. */
+    private fun spendenOeffnen() {
+        if (SPENDEN_LINK.isEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle(Texte.t("spenden"))
+                .setMessage(Texte.t("spenden_kein_link"))
+                .setPositiveButton("OK", null)
+                .show()
+            return
+        }
+        try {
+            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse(SPENDEN_LINK)))
+        } catch (fehler: Throwable) {
+            AlertDialog.Builder(this)
+                .setTitle(Texte.t("spenden"))
+                .setMessage(SPENDEN_LINK)
+                .setPositiveButton("OK", null)
+                .show()
+        }
     }
 
     private fun schriftWaehlen() {
