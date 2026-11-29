@@ -43,6 +43,7 @@ TEXTE = {
     "update_grund": "Grund",
     "update_browser_frage": "Trotzdem die Veröffentlichungsseite im Browser öffnen?",
     "update_knopf": 'Neu: %s — herunterladen',
+    "k_aussehen": 'Aussehen',
     "update_aktuell": "Das ist die neueste Fassung (%s).",
     "update_neuer": "Neu veröffentlicht: %s\n\nDiese Fassung ist %s.\n\nZur Veröffentlichung?",
     "update_knoepfe": "In diesem Programm gibt es eine Schaltfläche dafür.",
@@ -94,6 +95,7 @@ TEXTE = {
     "update_grund": "Reason",
     "update_browser_frage": "Open the release page in the browser anyway?",
     "update_knopf": 'New: %s — download',
+    "k_aussehen": 'Appearance',
     "update_aktuell": "This is the latest version (%s).",
     "update_neuer": "Newly released: %s\n\nThis version is %s.\n\nOpen the release page?",
     "update_knoepfe": "The program has a button for this.",
@@ -147,6 +149,7 @@ TEXTE["fr"] = {
     "update_grund": "Raison",
     "update_browser_frage": "Ouvrir quand même la page de publication dans le navigateur ?",
     "update_knopf": 'Nouveau : %s — télécharger',
+    "k_aussehen": 'Apparence',
     "update_aktuell": "C'est la version la plus récente (%s).",
     "update_neuer": "Nouvelle publication : %s\n\nCette version est la %s.\n\nOuvrir la page de publication ?",
     "update_knoepfe": "Ce programme propose un bouton pour cela.",
@@ -199,6 +202,7 @@ TEXTE["es"] = {
     "update_grund": "Motivo",
     "update_browser_frage": "¿Abrir igualmente la página de la publicación en el navegador?",
     "update_knopf": 'Nuevo: %s — descargar',
+    "k_aussehen": 'Aspecto',
     "update_aktuell": "Esta es la versión más reciente (%s).",
     "update_neuer": "Nueva publicación: %s\n\nEsta versión es la %s.\n\n¿Abrir la página de la publicación?",
     "update_knoepfe": "En este programa hay un botón para eso.",
@@ -251,6 +255,7 @@ TEXTE["zh"] = {
     "update_grund": "原因",
     "update_browser_frage": "仍要在浏览器中打开发布页面吗？",
     "update_knopf": '新版本：%s——下载',
+    "k_aussehen": '外观',
     "update_aktuell": "这是最新版本（%s）。",
     "update_neuer": "有新发布：%s\n\n当前版本是 %s。\n\n要打开发布页面吗？",
     "update_knoepfe": "本程序中有对应的按钮。",
@@ -409,44 +414,70 @@ class App:
         # Abbrechen halb verdeckt"). Das Fenster richtet sich nach seinem Inhalt.
         self.wurzel.minsize(440, 0)
 
-        rahmen = ttk.Frame(self.wurzel, padding=16)
-        rahmen.pack(fill="both", expand=True)
-        ttk.Label(rahmen, text=self.t["titel"],
-                  font=("Helvetica", 18, "bold")).pack(anchor="w")
-        ttk.Label(rahmen, text=self.t.get("start_text", self.t["wort_text"]), wraplength=380,
-                  foreground="#555").pack(anchor="w", pady=(4, 12))
-        # Ein Knopf für alle Dateien (Julius' Wunsch 24.11.2026): Bild, PDF und Text
-        # werden an der Endung erkannt. Danach die Reihenfolge wie auf Android.
-        # Seit 25.11.2026 gibt es keinen eigenen Knopf „Markieren von Hand" mehr —
-        # die Wahl steckt im ersten Schritt der Rückfrage (wie in der macOS-Fassung).
-        ttk.Button(rahmen, text=self.t.get("k_datei", "Datei wählen"),
-                   command=self.datei_waehlen).pack(fill="x", pady=4)
-        ttk.Button(rahmen, text=self.t["k_ablage"],
-                   command=self.ablage_waehlen).pack(fill="x", pady=4)
-        self.ablage_label = ttk.Label(rahmen, text=self.ablage_text(), foreground="#555")
+        # Farbsatz aus den Einstellungen („automatisch" = nach der Uhrzeit).
+        from . import gestaltung as g
+        gewaehlt = lade_einstellungen().get("darstellung", "automatisch")
+        satz = gewaehlt if gewaehlt in g.FARBSAETZE else g.farbsatz_nach_uhrzeit()
+        g.farbsatz_setzen(satz)
+        try:
+            g.SKALA = g.waehle_skala(None, self.wurzel.winfo_screenheight())
+        except Exception:
+            g.SKALA = 1.0
+        self.wurzel.configure(bg=g.FARBE_HINTERGRUND)
+
+        # ---- Kopfleiste: Funktion zuerst, Einstellungen abgesetzt, Beenden rechts
+        leiste = tk.Frame(self.wurzel, bg=g.FARBE_HINTERGRUND)
+        leiste.pack(fill="x", padx=14, pady=(12, 6))
+
+        def knopf(eltern, text, befehl, haupt=False):
+            k = g.RunderKnopf(eltern, text=text, command=befehl, haupt=haupt)
+            k.pack(side="right", padx=(8, 0))
+            return k
+
+        knopf(leiste, self.t.get("k_beenden", "Beenden"), self.wurzel.destroy, haupt=True)
+
+        # Einstellungen: Aussehen (Farbsatz) und Sprache
+        namen = [g.FARBSAETZE[s]["name"] for s in g.FARBSAETZE]
+        self.satz_var = tk.StringVar(value=g.FARBSAETZE[satz]["name"])
+        auswahl = g.RundeAuswahl(leiste, self.satz_var, *namen,
+                                 command=self.aussehen_wechseln)
+        auswahl.pack(side="right")
+        tk.Label(leiste, text=self.t.get("k_aussehen", "Aussehen"),
+                 bg=g.FARBE_HINTERGRUND, fg=g.FARBE_LEISE,
+                 font=g.schrift(10)).pack(side="right", padx=(0, 6))
+        trenner = tk.Frame(leiste, width=1, bg=g.FARBE_RAHMEN, height=24)
+        trenner.pack(side="right", padx=(14, 14))
+
+        # Funktion (Hauptaktion zuerst)
+        for text, befehl in ((self.t.get("k_ergebnisse", "Ergebnisse"), self.ergebnisse_zeigen),
+                             (self.t.get("k_letzte", "Letzte Dateien"), self.letzte_zeigen),
+                             (self.t["k_ablage"], self.ablage_waehlen)):
+            knopf(leiste, text, befehl)
+        knopf(leiste, self.t.get("k_datei", "Datei wählen"), self.datei_waehlen, haupt=True)
+
+        # ---- Inhalt
+        rahmen = tk.Frame(self.wurzel, bg=g.FARBE_HINTERGRUND)
+        rahmen.pack(fill="both", expand=True, padx=18, pady=(4, 14))
+        tk.Label(rahmen, text=self.t["titel"], bg=g.FARBE_HINTERGRUND,
+                 fg=g.FARBE_SCHRIFT, font=g.schrift(18, fest=True, titel=True)
+                 ).pack(anchor="w")
+        tk.Label(rahmen, text=self.t.get("start_text", self.t["wort_text"]),
+                 bg=g.FARBE_HINTERGRUND, fg=g.FARBE_LEISE, font=g.schrift(11),
+                 wraplength=420, justify="left").pack(anchor="w", pady=(4, 12))
+        self.ablage_label = tk.Label(rahmen, text=self.ablage_text(),
+                                     bg=g.FARBE_HINTERGRUND, fg=g.FARBE_LEISE,
+                                     font=g.schrift(10), wraplength=420,
+                                     justify="left")
         self.ablage_label.pack(anchor="w", pady=(0, 8))
-        ttk.Button(rahmen, text=self.t.get("k_letzte", "Letzte Dateien"),
-                   command=self.letzte_zeigen).pack(fill="x", pady=4)
-        ttk.Button(rahmen, text=self.t.get("k_ergebnisse", "Ergebnisse"),
-                   command=self.ergebnisse_zeigen).pack(fill="x", pady=4)
-        ttk.Button(rahmen, text=self.t.get("k_info", "Info"),
-                   command=self.info_zeigen).pack(fill="x", pady=4)
-        # Hinweis auf eine neue Fassung (29.11.2026): erscheint NUR, wenn es eine gibt —
-        # beim Start einmal am Tag geprüft. Ein Klick führt zur Veröffentlichungsseite; das
-        # Werkzeug ersetzt sich nicht selbst (.exe/.dmg/.deb/.apk lassen sich im Betrieb
-        # nicht austauschen). Geprüft wird mit `update_abfrage()` — derselbe Weg wie im
-        # Info-Fenster, samt Zertifikatsliste für das gepackte Windows-Programm.
-        # Erst anlegen, wenn es etwas zu melden gibt — sonst zählt die Prüfung des
-        # Startfensters einen leeren Knopf mit (29.11.2026 gesehen).
+        # Platz für den Update-Hinweis: erst anlegen, wenn es etwas zu melden gibt.
         self.update_rahmen = None
         self.update_knopf = None
         self._update_eltern = rahmen
-        self._update_anker = None
 
-        # Der Knopf beendet das Programm — also heißt er auch so (Julius, 27.11.2026:
-        # „abbrechen ist doch beenden"). „Abbrechen" bleibt in den Dialogen, wo es stimmt.
-        ttk.Button(rahmen, text=self.t.get("k_beenden", "Beenden"),
-                   command=self.wurzel.destroy).pack(fill="x", pady=(10, 0))
+        # Info-Knopf bleibt als kleiner Nebenweg erhalten
+        info = g.RunderKnopf(rahmen, text=self.t.get("k_info", "Info"),
+                             command=self.info_zeigen)
+        info.pack(anchor="w", pady=(6, 0))
 
         # Fenstergröße aus dem Inhalt ableiten. `geometry("")` allein genügte nicht:
         # auf Windows blieb „Abbrechen" weiter abgeschnitten (Bild vom 24.11.2026),
@@ -489,6 +520,22 @@ class App:
                    else "OK", command=fenster.destroy).pack(side="right")
 
     # ---------------------------------------------------------------- Update-Hinweis
+    def aussehen_wechseln(self, name: str) -> None:
+        """Farbsatz wählen: sofort anwenden und merken."""
+        from . import gestaltung as g
+        for schluessel, satz in g.FARBSAETZE.items():
+            if satz["name"] == name:
+                g.farbsatz_setzen(schluessel)
+                try:
+                    daten = lade_einstellungen()
+                    daten["darstellung"] = schluessel
+                    speichere_einstellungen(daten)
+                except Exception:      # noqa: S110  (Merken ist Beiwerk)
+                    pass
+                self.wurzel.configure(bg=g.FARBE_HINTERGRUND)
+                self.ablage_label.configure(bg=g.FARBE_HINTERGRUND, fg=g.FARBE_LEISE)
+                break
+
     def _update_hinweis_bauen(self) -> None:
         """Legt den Hinweis-Knopf beim ersten Bedarf an (über dem Beenden-Knopf)."""
         if self.update_rahmen is not None:

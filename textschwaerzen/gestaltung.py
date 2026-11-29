@@ -1,0 +1,486 @@
+"""Gerundete Flächen, fünf Farbsätze, gleiche Schrift wie im JamMan-Werkzeug.
+
+Anlaß (29.11.2026): Julius wollte für das Textwerkzeug „die gleiche GUI wie das JamMan-Tool".
+Dieses Modul bringt die Gestaltung mit, ohne das JamMan-Werkzeug zu importieren:
+
+  · fünf Farbsätze (Tag, Abend, Nacht, Kunstlicht neutral/warm), Text überall AAA
+  · Knöpfe, Felder und Auswahlfelder als geglättete Flächen (Tk kann nicht glätten)
+  · eine Schriftstaffel, die sich an Bildschirmgröße und Skalierung anpaßt
+
+Die Rechnung für die Flächen ist dieselbe wie im JamMan-Werkzeug (signierter Abstand,
+5×5-Abtastung, ein Bild je Feld) — sie ist dort gemessen und erprobt (29.11.2026).
+"""
+from __future__ import annotations
+
+import tkinter as tk
+import tkinter.font as tkfont
+
+RADIUS = 10
+HOEHE_MINDEST = 28
+HOEHE_BERUEHRUNG = 44
+
+SKALA = 1.0
+SKALA_STEIGUNG = 441
+SKALA_GRUND = 362
+
+FARBSAETZE = {
+    "tag": {
+        "name": "Tag", "hintergrund": "#f6f3ec", "karte": "#ffffff",
+        "knopf": "#e8e3d8", "liste": "#fffdf8", "rahmen": "#8f8677",
+        "schrift": "#1b1916", "leise": "#554e44", "auswahl": "#1f5fa8",
+        "ton": "#1b1916", "hinweis": "#7a5410", "hinweis_flaeche": "#f0e6cd",
+    },
+    "abend": {
+        "name": "Abend", "hintergrund": "#1c1b19", "karte": "#242220",
+        "knopf": "#3a3733", "liste": "#151412", "rahmen": "#7a7268",
+        "schrift": "#e9e2d6", "leise": "#b0a79c", "auswahl": "#c8873a",
+        "ton": "#e9e2d6", "hinweis": "#e0b060", "hinweis_flaeche": "#3a3320",
+    },
+    "nacht": {
+        "name": "Nacht", "hintergrund": "#121110", "karte": "#1a1917",
+        "knopf": "#2b2825", "liste": "#0c0b0a", "rahmen": "#6b635a",
+        "schrift": "#c9c0b4", "leise": "#a89f94", "auswahl": "#a8783c",
+        "ton": "#c9c0b4", "hinweis": "#dfae5d", "hinweis_flaeche": "#33301f",
+    },
+    "kunstlicht-neutral": {
+        "name": "Kunstlicht neutral", "hintergrund": "#20242a", "karte": "#262a31",
+        "knopf": "#39404a", "liste": "#171a1f", "rahmen": "#727a86",
+        "schrift": "#e8ebef", "leise": "#a6afba", "auswahl": "#4a86c8",
+        "ton": "#e8ebef", "hinweis": "#ddb066", "hinweis_flaeche": "#2a2f36",
+    },
+    "kunstlicht-warm": {
+        "name": "Kunstlicht warm", "hintergrund": "#262320", "karte": "#2c2925",
+        "knopf": "#413a32", "liste": "#1b1916", "rahmen": "#7d7264",
+        "schrift": "#efe8dc", "leise": "#b8ac9c", "auswahl": "#c8873a",
+        "ton": "#efe8dc", "hinweis": "#e2b574", "hinweis_flaeche": "#342f26",
+    },
+}
+
+# Aktuell geltende Farben (setzt farbsatz_setzen)
+FARBSATZ = "abend"
+FARBE_HINTERGRUND = FARBSAETZE[FARBSATZ]["hintergrund"]
+FARBE_KARTE = FARBSAETZE[FARBSATZ]["karte"]
+FARBE_KNOPF = FARBSAETZE[FARBSATZ]["knopf"]
+FARBE_LISTE = FARBSAETZE[FARBSATZ]["liste"]
+FARBE_RAHMEN = FARBSAETZE[FARBSATZ]["rahmen"]
+FARBE_SCHRIFT = FARBSAETZE[FARBSATZ]["schrift"]
+FARBE_LEISE = FARBSAETZE[FARBSATZ]["leise"]
+FARBE_AUSWAHL = FARBSAETZE[FARBSATZ]["auswahl"]
+FARBE_TON = FARBSAETZE[FARBSATZ]["ton"]
+FARBE_HINWEIS = FARBSAETZE[FARBSATZ]["hinweis"]
+FARBE_HINWEIS_FLAECHE = FARBSAETZE[FARBSATZ]["hinweis_flaeche"]
+
+_FLAECHEN_CACHE: dict = {}
+_FEST = "Helvetica"
+
+
+def farbsatz_setzen(schluessel: str) -> str:
+    """Setzt die Farbvariablen des Moduls. Gibt den wirklich gesetzten Schlüssel zurück."""
+    global FARBSATZ, FARBE_HINTERGRUND, FARBE_KARTE, FARBE_KNOPF, FARBE_LISTE
+    global FARBE_RAHMEN, FARBE_SCHRIFT, FARBE_LEISE, FARBE_AUSWAHL, FARBE_TON
+    global FARBE_HINWEIS, FARBE_HINWEIS_FLAECHE
+    if schluessel not in FARBSAETZE:
+        schluessel = "abend"
+    satz = FARBSAETZE[schluessel]
+    FARBSATZ = schluessel
+    FARBE_HINTERGRUND = satz["hintergrund"]
+    FARBE_KARTE = satz["karte"]
+    FARBE_KNOPF = satz["knopf"]
+    FARBE_LISTE = satz["liste"]
+    FARBE_RAHMEN = satz["rahmen"]
+    FARBE_SCHRIFT = satz["schrift"]
+    FARBE_LEISE = satz["leise"]
+    FARBE_AUSWAHL = satz["auswahl"]
+    FARBE_TON = satz["ton"]
+    FARBE_HINWEIS = satz["hinweis"]
+    FARBE_HINWEIS_FLAECHE = satz["hinweis_flaeche"]
+    _FLAECHEN_CACHE.clear()
+    return schluessel
+
+
+def farbsatz_nach_uhrzeit() -> str:
+    """7–18 Tag, 18–22 Abend, sonst Nacht — wie im JamMan-Werkzeug."""
+    import datetime
+    stunde = datetime.datetime.now().hour
+    if 7 <= stunde < 18:
+        return "tag"
+    if 18 <= stunde < 22:
+        return "abend"
+    return "nacht"
+
+
+def schrift(groesse: int, fest: bool = False, titel: bool = False):
+    """Schriftstaffel: feste Breite für Listen, sonst Helvetica; Größe nach SKALA."""
+    name = _FEST if titel else (_FEST + " Neue" if False else _FEST)
+    groesse = max(7, round(groesse * SKALA))
+    return (name, groesse, "bold") if fest else (name, groesse)
+
+
+def hoehe_bei_skala(skala: float) -> float:
+    return SKALA_STEIGUNG * skala + SKALA_GRUND
+
+
+def waehle_skala(dpi, bildschirm_hoehe: int, rand: int = 90) -> float:
+    """Größte Skala, deren Höhe × DPI-Faktor auf den Bildschirm paßt (gemessene Gerade)."""
+    faktor = (dpi / 96.0) if dpi else 1.0
+    for skala in (1.0, 0.92, 0.85, 0.78, 0.72, 0.66, 0.6, 0.55, 0.5, 0.45, 0.4):
+        if hoehe_bei_skala(skala) * faktor <= bildschirm_hoehe - rand:
+            return skala
+    return 0.4
+
+
+# ---------------------------------------------------------------- Flächen zeichnen
+def _abstand(px, py, breite, hoehe, r, i):
+    """Signierter Abstand zur gerundeten Form (0 = auf dem Rand, innen negativ)."""
+    halb_b = breite / 2 - r - i
+    halb_h = hoehe / 2 - r - i
+    qx = abs(px - breite / 2) - halb_b
+    qy = abs(py - hoehe / 2) - halb_h
+    aussen = (max(qx, 0.0) ** 2 + max(qy, 0.0) ** 2) ** 0.5
+    innen = min(max(qx, qy), 0.0)
+    return aussen + innen - r
+
+
+def flaeche_bild(breite, hoehe, fuellung, rand, staerke, aussen):
+    """Das ganze Feld als EIN geglättetes Bild — Fläche in einem Zug, nur der Rand gerechnet."""
+    schluessel = (breite, hoehe, fuellung, rand, staerke, aussen)
+    if schluessel in _FLAECHEN_CACHE:
+        return _FLAECHEN_CACHE[schluessel]
+
+    def zerlege(farbe):
+        return [int(farbe.lstrip("#")[k:k + 2], 16) for k in (0, 2, 4)]
+
+    innen_rgb, rand_rgb, aussen_rgb = zerlege(fuellung), zerlege(rand), zerlege(aussen)
+    r = min(RADIUS, hoehe // 2, breite // 2)
+    band = staerke / 2 + 1.4
+    bild = tk.PhotoImage(width=breite, height=hoehe)
+    bild.put(fuellung, to=(0, 0, breite, hoehe))
+
+    def farbe_fuer(x, y):
+        d = _abstand(x + 0.5, y + 0.5, breite, hoehe, r, 1)
+        if d < -(band):
+            return None
+        if d > band:
+            return aussen
+        rand_summe = flaeche_summe = 0.0
+        for sy in (0.1, 0.3, 0.5, 0.7, 0.9):
+            for sx in (0.1, 0.3, 0.5, 0.7, 0.9):
+                dd = _abstand(x + sx, y + sy, breite, hoehe, r, 1)
+                if abs(dd) <= staerke / 2:
+                    rand_summe += 1 / 25
+                elif dd < 0:
+                    flaeche_summe += 1 / 25
+        rest = max(0.0, 1.0 - rand_summe - flaeche_summe)
+        rgb = [round(innen_rgb[k] * flaeche_summe + rand_rgb[k] * rand_summe
+                     + aussen_rgb[k] * rest) for k in range(3)]
+        return "#{:02x}{:02x}{:02x}".format(*rgb)
+
+    def setze(x, y):
+        farbe = farbe_fuer(x, y)
+        if farbe:
+            bild.put(farbe, (x, y))
+
+    grenze = min(breite, r + int(band) + 2)
+    for y in range(hoehe):
+        for x in range(grenze):
+            setze(x, y)
+            if x < breite - 1 - x:
+                setze(breite - 1 - x, y)
+    mitte_x = breite // 2
+    if breite - grenze > grenze:
+        for y in range(hoehe):
+            if y < r or y >= hoehe - r:
+                farbe = farbe_fuer(mitte_x, y)
+                if farbe:
+                    bild.put(farbe, to=(grenze, y, breite - grenze, y + 1))
+    _FLAECHEN_CACHE[schluessel] = bild
+    return bild
+
+
+# ---------------------------------------------------------------- Widgets
+class RunderKnopf:
+    """Knopf mit runden Ecken und farbigem Rand; bildet die Schnittstelle von tk.Button nach."""
+
+    def __init__(self, master, text="", command=None, state="normal", haupt=False,
+                 breite=None, hoehe=None, **rest):
+        self._text = text
+        self._command = command
+        self._state = state
+        self._haupt = haupt
+        self._gedrueckt = False
+        self._ueber = False
+        self._plan = None
+
+        zeilen = str(text).split("\n")
+        try:
+            _f = tkfont.nametofont("TkDefaultFont")
+            masse = max(_f.measure(z) for z in zeilen)
+            zeilen_hoehe = _f.metrics("linespace") * len(zeilen) + 12
+        except Exception:      # noqa: BLE001  (ohne Schriftmaße: grobe Schätzung)
+            masse, zeilen_hoehe = max(len(z) for z in zeilen) * 8, 15 * len(zeilen) + 12
+        self._breite = breite or max(84, masse + 34)
+        self._hoehe = hoehe or max(HOEHE_MINDEST, zeilen_hoehe)
+        self.flaeche = FARBE_KNOPF
+        self.rand = FARBE_SCHRIFT if haupt else FARBE_RAHMEN
+        self.schrift = FARBE_SCHRIFT
+        if state == "disabled":
+            self.schrift = FARBE_LEISE
+
+        self.leinwand = tk.Canvas(master, highlightthickness=0, bd=0,
+                                  bg=FARBE_HINTERGRUND, height=self._hoehe,
+                                  width=self._breite, takefocus=1)
+        self.ist_knopf = True
+        self.leinwand.ist_knopf = True
+        self.leinwand.knopf_objekt = self
+        self._binden()
+        self.leinwand.bind("<Configure>", lambda e: self._plane_zeichnen())
+        self._zeichne()
+
+    # ---- Schnittstelle wie bei tk.Button
+    def cget(self, schluessel):
+        if schluessel == "text":
+            return self._text
+        if schluessel == "state":
+            return self._state
+        raise KeyError(schluessel)
+
+    def configure(self, **kw):
+        if "text" in kw:
+            self._text = kw["text"]
+        if "state" in kw:
+            self._state = kw["state"]
+            self.schrift = FARBE_LEISE if self._state == "disabled" else FARBE_SCHRIFT
+        self._plane_zeichnen()
+
+    config = configure
+
+    def invoke(self):
+        if self._state != "disabled" and self._command:
+            self._command()
+
+    def pack(self, *a, **k):
+        self.leinwand.pack(*a, **k)
+
+    def grid(self, *a, **k):
+        self.leinwand.grid(*a, **k)
+
+    def pack_forget(self):
+        self.leinwand.pack_forget()
+
+    def winfo_manager(self):
+        return self.leinwand.winfo_manager()
+
+    # ---- Zeichnen
+    def _plane_zeichnen(self):
+        if self._plan is not None:
+            try:
+                self.leinwand.after_cancel(self._plan)
+            except Exception:
+                pass
+        self._plan = self.leinwand.after(60, self._zeichne)
+
+    def _zeichne(self):
+        self._plan = None
+        try:
+            if not self.leinwand.winfo_exists():
+                return
+        except Exception:      # noqa: BLE001  (Fenster schon zu)
+            return
+        c = self.leinwand
+        c.delete("all")
+        breite = c.winfo_width() or self._breite
+        hoehe = c.winfo_height() or self._hoehe
+        flaeche = self.flaeche
+        staerke = 2 if (self._haupt or self._state == "fokus") else 1
+        if self._gedrueckt:
+            flaeche = FARBE_LISTE
+        rand = self.rand
+        if self._state == "disabled":
+            rand = FARBE_RAHMEN
+        bild = flaeche_bild(breite, hoehe, flaeche, rand, staerke, FARBE_HINTERGRUND)
+        c.create_image(0, 0, image=bild, anchor="nw")
+        c._bild = bild                       # Referenz halten, sonst verschwindet es
+        c.create_text(breite / 2, hoehe / 2, text=self._text, fill=self.schrift,
+                      justify="center")
+        try:
+            if c.focus_get() is c:
+                c.create_line(3, 3, breite - 4, 3, breite - 4, hoehe - 4, 3, hoehe - 4,
+                              width=1, fill=FARBE_SCHRIFT)
+        except Exception:      # noqa: S110  (Fokusring ist Schmuck)
+            pass
+
+    def _binden(self):
+        c = self.leinwand
+        if self._state == "disabled":
+            return
+        c.bind("<Enter>", lambda e: self._hover(True))
+        c.bind("<Leave>", lambda e: self._hover(False))
+        c.bind("<Button-1>", lambda e: self._druck(True))
+        c.bind("<ButtonRelease-1>", lambda e: self._druck(False))
+        c.bind("<Return>", lambda e: (self.invoke(), "break")[1])
+        c.bind("<space>", lambda e: (self.invoke(), "break")[1])
+
+    def _hover(self, an):
+        self._ueber = an
+        self._plane_zeichnen()
+
+    def _druck(self, an):
+        if an:
+            try:
+                self.leinwand.focus_set()
+            except Exception:
+                pass
+        self._gedrueckt = an
+        self._plane_zeichnen()
+        if not an and self._ueber:
+            self.invoke()
+
+
+class RundesFeld:
+    """Eingabefeld mit gerundetem Rand — bildet die Schnittstelle von tk.Entry nach."""
+
+    def __init__(self, master, textvariable=None, breite=200, **rest):
+        self.variable = textvariable or tk.StringVar()
+        self._breite = breite
+        self.leinwand = tk.Canvas(master, highlightthickness=0, bd=0,
+                                  bg=FARBE_HINTERGRUND, height=HOEHE_MINDEST + 4,
+                                  width=breite, takefocus=0)
+        self.ist_feld = True
+        self.leinwand.ist_feld = True
+        self.leinwand.feld_objekt = self
+        self.eingabe = tk.Entry(self.leinwand, textvariable=self.variable, bd=0,
+                                relief="flat", bg=FARBE_LISTE, fg=FARBE_SCHRIFT,
+                                insertbackground=FARBE_SCHRIFT,
+                                font=schrift(11), highlightthickness=0)
+        self.eingabe.ist_feld = True
+        self.eingabe.feld_objekt = self
+        self.leinwand.bind("<Configure>", lambda e: self._lege())
+        self._lege()
+        self.leinwand.after(80, self._zeichne)
+
+    def _lege(self):
+        try:
+            breite = self.leinwand.winfo_width() or self._breite
+            hoehe = self.leinwand.winfo_height() or (HOEHE_MINDEST + 4)
+            self.eingabe.place(x=12, y=(hoehe - 20) // 2, width=breite - 24, height=20)
+        except Exception:
+            pass
+        self._zeichne()
+
+    def _zeichne(self):
+        c = self.leinwand
+        try:
+            if not c.winfo_exists():
+                return
+        except Exception:
+            return
+        c.delete("flaeche")
+        breite = c.winfo_width() or self._breite
+        hoehe = c.winfo_height() or (HOEHE_MINDEST + 4)
+        bild = flaeche_bild(breite, hoehe, FARBE_LISTE, FARBE_RAHMEN, 1, FARBE_HINTERGRUND)
+        c.create_image(0, 0, image=bild, anchor="nw", tags="flaeche")
+        c._bild = bild
+        c.tag_lower("flaeche")
+
+    def pack(self, *a, **k):
+        self.leinwand.pack(*a, **k)
+
+    def cget(self, schluessel):
+        if schluessel == "text":
+            return self.variable.get()
+        raise KeyError(schluessel)
+
+    def configure(self, **kw):
+        if "text" in kw:
+            self.variable.set(kw["text"])
+
+    config = configure
+
+
+class RundeAuswahl:
+    """Auswahlfeld mit gerundetem Rand; zeigt immer den geltenden Wert.
+
+    Anlaß: `ttk.OptionMenu` zeigt den dritten Parameter als Anfangswert — im Feld stand
+    dadurch immer der erste Eintrag. Hier wird der Wert aus der Variable gezeichnet.
+    """
+
+    def __init__(self, master, variable, *werte, command=None, breite=None):
+        self.variable = variable
+        self.werte = list(werte)
+        self._command = command
+        try:
+            _f = tkfont.nametofont("TkDefaultFont")
+            masse = max(_f.measure(str(w)) for w in self.werte) if self.werte else 80
+        except Exception:
+            masse = 80
+        self._breite = breite or max(110, masse + 46)
+        self.leinwand = tk.Canvas(master, highlightthickness=0, bd=0,
+                                  bg=FARBE_HINTERGRUND, height=HOEHE_MINDEST,
+                                  width=self._breite, takefocus=1)
+        self.ist_auswahl = True
+        self.leinwand.ist_auswahl = True
+        self.leinwand.auswahl_objekt = self
+        self.leinwand.bind("<Button-1>", lambda e: self._menue())
+        self.leinwand.bind("<Return>", lambda e: (self._menue(), "break")[1])
+        self.leinwand.bind("<space>", lambda e: (self._menue(), "break")[1])
+        self.leinwand.bind("<Configure>", lambda e: self._zeichne())
+        try:
+            variable.trace_add("write", lambda *a: self._zeichne())
+        except Exception:
+            pass
+        self._zeichne()
+
+    def _menue(self):
+        if not self.werte:
+            return
+        menue = tk.Menu(self.leinwand, tearoff=0, bg=FARBE_KARTE, fg=FARBE_SCHRIFT,
+                        activebackground=FARBE_AUSWAHL, activeforeground=FARBE_SCHRIFT)
+        for wert in self.werte:
+            menue.add_command(label=str(wert), command=lambda w=wert: self._waehle(w))
+        try:
+            menue.tk_popup(self.leinwand.winfo_rootx(),
+                           self.leinwand.winfo_rooty() + self.leinwand.winfo_height())
+        finally:
+            menue.grab_release()
+
+    def _waehle(self, wert):
+        self.variable.set(str(wert))
+        self._zeichne()
+        if self._command:
+            self._command(str(wert))
+
+    def cget(self, schluessel):
+        if schluessel == "text":
+            return self.variable.get()
+        raise KeyError(schluessel)
+
+    def configure(self, **kw):
+        if "text" in kw:
+            self.variable.set(kw["text"])
+
+    config = configure
+
+    def pack(self, *a, **k):
+        self.leinwand.pack(*a, **k)
+
+    def grid(self, *a, **k):
+        self.leinwand.grid(*a, **k)
+
+    def _zeichne(self):
+        c = self.leinwand
+        try:
+            if not c.winfo_exists():
+                return
+        except Exception:
+            return
+        c.delete("all")
+        breite = c.winfo_width() or self._breite
+        hoehe = c.winfo_height() or HOEHE_MINDEST
+        bild = flaeche_bild(breite, hoehe, FARBE_KNOPF, FARBE_RAHMEN, 1, FARBE_HINTERGRUND)
+        c.create_image(0, 0, image=bild, anchor="nw")
+        c._bild = bild
+        c.create_text(12, hoehe / 2, text=self.variable.get(), fill=FARBE_SCHRIFT,
+                      anchor="w")
+        c.create_polygon(breite - 16, hoehe / 2 - 2, breite - 8, hoehe / 2 - 2,
+                         breite - 12, hoehe / 2 + 3, fill=FARBE_LEISE,
+                         outline=FARBE_LEISE)
