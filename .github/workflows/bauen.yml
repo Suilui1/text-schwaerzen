@@ -222,7 +222,10 @@ jobs:
             exit 1
           }
           Write-Host "Tesseract im Paket: ja"
-          Compress-Archive -Path paket\* -DestinationPath "${{ matrix.paket }}"
+          # ZIP mit tools/zip_utf8.py statt Compress-Archive (30.11.2026): PowerShell
+          # schrieb den Umlaut in »Text schwärzen.exe« als UTF-8, setzte aber das
+          # UTF-8-Kennzeichen nicht — im Paket stand danach »Text schwÃ¤rzen.exe«.
+          python tools/zip_utf8.py paket "${{ matrix.paket }}"
 
       - name: Zusammenpacken (Linux)
         if: matrix.system == 'linux'
