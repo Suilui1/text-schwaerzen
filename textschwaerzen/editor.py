@@ -244,6 +244,10 @@ class Editor:
         g.RunderKnopf(unten, text="Alles löschen", command=self.leeren).pack(side="left", padx=2)
         g.RunderKnopf(unten, text="−", command=lambda: self.zoome(1 / 1.25)).pack(side="left", padx=(16, 2))
         g.RunderKnopf(unten, text="+", command=lambda: self.zoome(1.25)).pack(side="left", padx=2)
+        # »Schließen« als eigener Knopf (30.11.2026): Julius — »ein fenster schliessen knopf
+        # ist sinnvoll«. Bisher schloß nur das rote Fensterkreuz.
+        g.RunderKnopf(unten, text="Schließen", command=self.schliessen).pack(side="right",
+                                                                          padx=2)
         g.RunderKnopf(unten, text="Speichern", command=self.speichern).pack(side="right", padx=2)
 
         if self.dokument.ist_pdf:
@@ -630,6 +634,15 @@ class Editor:
         if self.dokument.ist_pdf:
             self.seiten_label.config(text="Seite %d von %d" % (self.seite + 1,
                                                                len(self.dokument.seiten)))
+
+    def schliessen(self) -> None:
+        """Fenster schließen — mit Rückfrage, wenn ungespeicherte Marken existieren."""
+        offen = sum(len(f) for f in self.dokument.formen)
+        if offen and not messagebox.askyesno(
+                "Schließen", "Es sind %d Markierungen noch nicht gespeichert. "
+                             "Trotzdem schließen?" % offen, parent=self.fenster):
+            return
+        self.fenster.destroy()
 
     # ---------------------------------------------------------------- Speichern
 

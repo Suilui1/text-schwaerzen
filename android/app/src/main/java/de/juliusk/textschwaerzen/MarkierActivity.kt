@@ -75,13 +75,15 @@ class MarkierActivity : Activity() {
     // hat nur den ANFANG einer Form verzogen. Die Beschriftungen kommen jetzt aus Texte,
     // damit die Sprachwahl auch hier wirkt (vorher blieben sie deutsch).
     private val werkzeuge = listOf(
+        // Farbe ZUERST (30.11.2026): Julius — »farbwahl knopf unlogische position«. Sie gilt
+        // für alle Markierungen und stand vorher am Ende der rollenden Leiste.
+        "farbe" to Texte.t("farbe"),
         "schwaerzen" to Texte.t("schwaerzen"),
         "markieren" to Texte.t("w_markieren"),
         "pfeil" to Texte.t("w_pfeil"),
         "text" to Texte.t("w_text"),
         "stempel" to Texte.t("w_stempel"),
-        "verwischen" to Texte.t("w_verwischen"),
-        "farbe" to Texte.t("farbe")
+        "verwischen" to Texte.t("w_verwischen")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,19 +144,11 @@ class MarkierActivity : Activity() {
                         "text" -> textStilWaehlen()
                         "stempel" -> stempelWaehlen()
                         "markieren" -> {
-                            val arten = arrayOf("hervorheben", "unterstreichen", "durchstreichen")
-                            val namen = arrayOf(Texte.t("mark_hervorheben"),
-                                                Texte.t("mark_unterstreichen"),
-                                                Texte.t("mark_durchstreichen"))
-                            PalettenDialog(this@MarkierActivity)
-                                .setTitle(Texte.t("mark_titel"))
-                                .setItems(namen) { _, welcher ->
-                                    werkzeug = arten[welcher]
-                                    ansicht.setzeWerkzeug(werkzeug)
-                                    bericht.text = String.format(Texte.t("werkzeug"), namen[welcher])
-                                }
-                                .setNegativeButton(Texte.t("abbrechen"), null)
-                                .show()
+                            // Stil UND Farbe in einem Fenster (30.11.2026). Julius: »markieren
+                            // keine farbwahl möglich und farbwahl knopf unlogische position«.
+                            // Der Farbknopf stand am Ende der Werkzeugleiste; jetzt gehört die
+                            // Farbe dorthin, wo man sie braucht — in den Dialog.
+                            markierenWaehlen()
                             return@setOnClickListener
                         }
                     }
@@ -278,6 +272,41 @@ class MarkierActivity : Activity() {
     }
 
     /** Ein Knopf für den Pfeil: Richtung, Dicke und Farbe in einem Dialog. */
+    /** Markier-Stil und Farbe in einem Fenster. */
+    private fun markierenWaehlen() {
+        val arten = arrayOf("hervorheben", "unterstreichen", "durchstreichen")
+        val namen = arrayOf(Texte.t("mark_hervorheben"), Texte.t("mark_unterstreichen"),
+                            Texte.t("mark_durchstreichen"))
+        val stapel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 16, 24, 8)
+        }
+        val gruppe = android.widget.RadioGroup(this)
+        for (i in arten.indices) {
+            gruppe.addView(android.widget.RadioButton(this).apply {
+                id = 700 + i
+                text = namen[i]
+                isChecked = i == 0
+            })
+        }
+        stapel.addView(gruppe)
+        farbReihe(stapel, Texte.t("farbe"), markierFarbe) {
+            markierFarbe = it
+            ansicht.setzeMarkierFarbe(it)
+        }
+        PalettenDialog(this@MarkierActivity)
+            .setTitle(Texte.t("mark_titel"))
+            .setView(stapel)
+            .setPositiveButton("OK") { _, _ ->
+                val gewaehlt = ((gruppe.checkedRadioButtonId - 700).coerceIn(0, 2))
+                werkzeug = arten[gewaehlt]
+                ansicht.setzeWerkzeug(werkzeug)
+                bericht.text = String.format(Texte.t("werkzeug"), namen[gewaehlt])
+            }
+            .setNegativeButton(Texte.t("abbrechen"), null)
+            .show()
+    }
+
     /** Farbwahl für alle Markierungen (Kasten, Markieren, Linien, Text). */
     private fun farbeWaehlen() {
         val stapel = LinearLayout(this).apply {

@@ -1489,13 +1489,85 @@ class App:
                             "%s\n%s\n\n%s" % (ziel.name, teile, getroffen))
 
     def frage_modus_text(self, dateiname: str = "") -> str | None:
-        """Nur zwei Stufen — einen Rahmen und Markieren gibt es bei Text nicht."""
+        """Nur zwei Stufen — einen Rahmen und Markieren gibt es bei Text nicht.
+
+        Dazu »Ansehen und suchen« (30.11.2026): Julius — »win10 txt weiterhin nur was
+        schwärzen, kein betrachten und suchen im text möglich«. Der Knopf öffnet die Datei
+        in einem eigenen Fenster: lesen, suchen, Treffer sehen. Geschwärzt wird weiter über
+        die beiden Stufen — der Text wird NICHT bearbeitet, das ist Absicht.
+        """
         return self.frage_knopf(self.t["was_schwaerzen"],
                                 [("gezielt", self.t["k_gezielt"]),
-                                 ("alles", self.t["k_alles"])], dateiname)
+                                 ("alles", self.t["k_alles"]),
+                                 ("ansehen", "Ansehen und suchen")], dateiname,
+                                bei_ansehen=lambda: self.text_ansehen(dateiname))
+
+    def text_ansehen(self, dateiname: str) -> None:
+        """Textdatei in einem eigenen Fenster zeigen und darin suchen."""
+        from . import gestaltung as g
+        from pathlib import Path as _Pfad
+        pfad = _Pfad(dateiname)
+        if not pfad.is_file():
+            return
+        try:
+            inhalt = pfad.read_text(encoding="utf-8", errors="replace")
+        except Exception as fehler:
+            messagebox.showerror("Ansehen", str(fehler), parent=self.wurzel)
+            return
+        fenster = tk.Toplevel(self.wurzel)
+        fenster.title("Text ansehen — " + pfad.name)
+        fenster.geometry("760x560")
+        kopf = ttk.Frame(fenster, padding=8)
+        kopf.pack(fill="x")
+        begriff = tk.StringVar()
+        g.RundesFeld(kopf, textvariable=begriff, breite=280).pack(side="left", padx=(0, 8))
+        zaehler = ttk.Label(kopf, style="Palette.TLabel", text="")
+        zaehler.pack(side="left", padx=8)
+
+        rahmen = ttk.Frame(fenster, padding=(8, 0, 8, 8))
+        rahmen.pack(fill="both", expand=True)
+        text = tk.Text(rahmen, wrap="word", font=("Menlo", 12), bg="#faf7f3", fg="#1c1c1c",
+                       insertbackground="#1c1c1c", relief="flat")
+        text.insert("1.0", inhalt)
+        text.configure(state="disabled")
+        balken = g.Rolllbalken(rahmen, command=text.yview)
+        text.configure(yscrollcommand=balken.set)
+        text.pack(side="left", fill="both", expand=True)
+        balken.pack(side="right", fill="y")
+        text.tag_configure("treffer", background="#ffe27a")
+
+        def suchen() -> None:
+            text.configure(state="normal")
+            text.tag_remove("treffer", "1.0", "end")
+            wort = begriff.get()
+            if not wort:
+                zaehler.configure(text="")
+                text.configure(state="disabled")
+                return
+            start = "1.0"
+            zahl = 0
+            erste = None
+            while True:
+                pos = text.search(wort, start, nocase=True, stopindex="end")
+                if not pos:
+                    break
+                ende = "%s+%dc" % (pos, len(wort))
+                text.tag_add("treffer", pos, ende)
+                if erste is None:
+                    erste = pos
+                start = ende
+                zahl += 1
+            zaehler.configure(text="%d Treffer" % zahl)
+            if erste:
+                text.see(erste)
+            text.configure(state="disabled")
+
+        begriff.trace_add("write", lambda *_a: suchen())
+        g.RunderKnopf(kopf, text="Suchen", command=suchen).pack(side="left", padx=4)
+        g.RunderKnopf(kopf, text="Schließen", command=fenster.destroy).pack(side="right")
 
     def frage_knopf(self, titel: str, optionen: list[tuple[str, str]],
-                    dateiname: str = "") -> str | None:
+                    dateiname: str = "", bei_ansehen=None) -> str | None:
         """Eine Rückfrage mit Knöpfen; gibt den Wert des gedrückten Knopfes zurück.
 
         Eigene Knöpfe statt `messagebox`: bei vier Knöpfen ist die Antwort nicht mehr
@@ -1516,6 +1588,10 @@ class App:
             fenster.destroy()
 
         for wert, text in optionen:
+            if wert == "ansehen" and bei_ansehen is not None:
+                # Öffnet das Textfenster, ohne die Rückfrage zu schließen (30.11.2026).
+                self._knopf(rahmen, text, lambda: bei_ansehen()).pack(fill="x", pady=3)
+                continue
             k = self._knopf(rahmen, text, lambda w=wert: setze(w))
             k.pack(fill="x", pady=3)
         self._knopf(rahmen, self.t["k_abbrechen"], fenster.destroy).pack(

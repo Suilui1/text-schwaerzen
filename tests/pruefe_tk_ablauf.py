@@ -236,8 +236,11 @@ def main() -> int:
     with abschnitt("Textdatei — nur eine Frage"):
         wahl, gesehen = frage_fahren_text(app)
         pruefe(wahl == "alles", "Textdatei liefert alles (war: %r)" % (wahl,))
-        pruefe(not gesehen or gesehen[0] == ["Nur Adressen und Namen", "Alles", "Abbrechen"],
-               "Textdatei fragt direkt nach der Stärke")
+        # Seit 30.11.2026 steht zusätzlich »Ansehen und suchen« im Fenster
+        # (Julius: »txt … kein betrachten und suchen im text möglich«).
+        erwartet = ["Nur Adressen und Namen", "Alles", "Ansehen und suchen", "Abbrechen"]
+        pruefe(not gesehen or gesehen[0] == erwartet,
+               "Textdatei fragt direkt nach der Stärke (war: %r)" % (gesehen[:1],))
 
     with abschnitt("verarbeite — Selbst markieren öffnet den Editor"):
         gerufen: list[Path] = []

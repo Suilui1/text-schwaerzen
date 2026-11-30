@@ -1,3 +1,26 @@
+# Text schwärzen 2.10.24
+
+## Was 2.10.24 ändert
+
+- **Textdateien lassen sich ansehen und durchsuchen.** Julius: „win10 txt weiterhin nur was
+  schwärzen, kein betrachten und suchen im text möglich". Im Fenster „Was schwärzen?" steht
+  jetzt **„Ansehen und suchen"**: ein eigenes Fenster zeigt die Datei (nur lesbar) mit
+  Suchfeld, markiert **jeden** Treffer und zählt ihn. Bearbeitet wird der Text weiterhin
+  nicht — die App malt darüber, sie schreibt keinen Text um.
+  Geprüft: Inhalt gleich, Feld schreibgeschützt, „muster" → 3 Treffer, „GMBH" → 1
+  (Groß-/Kleinschreibung egal), unbekanntes Wort → 0.
+- **Knopf „Schließen" im Markier-Editor.** Julius: „ein fenster schliessen knopf ist
+  sinnvoll" — bisher schloß nur das Fensterkreuz.
+- **Die Mac-App heißt jetzt überall „Text schwärzen.app".** Julius: „mac noch ohne umlaut".
+  ZIP und DMG trugen den ASCII-Namen; nur das PKG benannte beim Installieren um. Jetzt wird
+  das Bündel nach dem Bau umbenannt, bevor signiert und gepackt wird.
+
+## Android
+
+- **Farbe im Markieren-Fenster.** Julius: „markieren keine farbwahl möglich und farbwahl
+  knopf unlogische position". Stil und Farbe stehen jetzt **in einem** Fenster; der
+  Farbknopf der Werkzeugleiste ist nach **vorn** gewandert (er gilt für alle Markierungen).
+
 # Text schwärzen 2.10.23
 
 ## Was 2.10.23 ändert
