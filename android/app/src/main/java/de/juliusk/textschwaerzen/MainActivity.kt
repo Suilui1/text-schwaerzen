@@ -212,9 +212,35 @@ class MainActivity : AppCompatActivity() {
             "pdf" -> pdfGewaehlt(uri)
             "text" -> textGewaehlt(uri)
             "bild" -> ladeBild(uri)
-            "pdf-aus" -> oeffneExtern(uri, "application/pdf")
-            "text-aus" -> oeffneExtern(uri, "text/plain")
-            else -> oeffneExtern(uri, "image/png")
+            // ERGEBNISSE IM PROGRAMM (30.11.2026): Julius — »öffnen von bearbeitetem pdf
+            // öffnet nicht in der app«. Vorher ging jedes Ergebnis an eine fremde App.
+            // Jetzt öffnet der Markier-Editor (Bild/PDF) bzw. der Textdatei-Weg.
+            "pdf-aus" -> oeffneImEditor(uri, "pdf")
+            "text-aus" -> textGewaehlt(uri)
+            else -> oeffneImEditor(uri, "bild")
+        }
+    }
+
+    /** Öffnet eine bearbeitete Datei im eigenen Markier-Editor. */
+    private fun oeffneImEditor(uri: android.net.Uri, art: String) {
+        try {
+            val absicht = Intent(this, MarkierActivity::class.java)
+            if (art == "pdf") {
+                absicht.putExtra("pdf", uri.toString())
+                absicht.putExtra("name", nameDerDatei(uri))
+            } else {
+                // Bild aus dem Ergebnis in den Zwischenspeicher legen (der Editor erwartet
+                // einen Pfad); das hält den Weg einfach und prüfbar.
+                val zwischen = java.io.File(cacheDir, "ergebnis-editor.png")
+                contentResolver.openInputStream(uri)?.use { quelle ->
+                    zwischen.outputStream().use { ziel -> quelle.copyTo(ziel) }
+                }
+                absicht.putExtra("datei", zwischen.absolutePath)
+                absicht.putExtra("name", nameDerDatei(uri))
+            }
+            startActivity(absicht)
+        } catch (fehler: Throwable) {
+            oeffneExtern(uri, if (art == "pdf") "application/pdf" else "image/png")
         }
     }
 

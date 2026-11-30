@@ -711,15 +711,48 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
         val rechts = z.left + f.x1 * z.width()
         val unten = z.top + f.y1 * z.height()
         val dicke = (if (f.dicke > 0f) f.dicke else 0.006f) * z.height()
+        // Farben aus der Markierung (30.11.2026): Die Vorschau zeichnete feste Farben und
+        // zeigte damit die Farbwahl nicht an; »verwischen« hatte GAR KEINE Darstellung —
+        // Julius: »verwischen kein effekt bei auswahl aber im ergebnis«.
         when (f.typ) {
             "schwaerzen" -> canvas.drawRect(links, oben, rechts, unten,
                 Paint().apply { color = Color.BLACK })
             "hervorheben" -> canvas.drawRect(links, oben, rechts, unten,
-                Paint().apply { color = Color.argb(120, 255, 235, 0) })
+                Paint().apply {
+                    color = Color.argb(120, Color.red(f.farbe), Color.green(f.farbe),
+                                       Color.blue(f.farbe))
+                })
             "unterstreichen" -> canvas.drawRect(links, unten - dicke * 1.5f, rechts, unten,
-                Paint().apply { color = Color.BLACK })
+                Paint().apply { color = f.farbe })
             "durchstreichen" -> canvas.drawRect(links, (oben + unten) / 2f - dicke, rechts,
-                (oben + unten) / 2f + dicke, Paint().apply { color = Color.BLACK })
+                (oben + unten) / 2f + dicke, Paint().apply { color = f.farbe })
+            "verwischen" -> {
+                // Denselben Weichzeichner wie im Ergebnis anwenden — nur auf dem
+                // Ausschnitt, damit die Vorschau flüssig bleibt.
+                val l = links.coerceIn(0f, bild.width.toFloat())
+                val o = oben.coerceIn(0f, bild.height.toFloat())
+                val r = rechts.coerceIn(0f, bild.width.toFloat())
+                val u = unten.coerceIn(0f, bild.height.toFloat())
+                val b = (r - l).toInt()
+                val h = (u - o).toInt()
+                if (b > 1 && h > 1) {
+                    try {
+                        val ausschnitt = Bitmap.createBitmap(bild, l.toInt(), o.toInt(), b, h)
+                        val radius = maxOf(12, minOf(b, h) / 3)
+                        var weich = Formen.weichzeichnen(ausschnitt, radius)
+                        repeat(2) {
+                            val weiter = Formen.weichzeichnen(weich, radius)
+                            if (weiter !== weich) { weich.recycle(); weich = weiter }
+                        }
+                        canvas.drawBitmap(weich, null, android.graphics.RectF(l, o, r, u), null)
+                        weich.recycle()
+                        ausschnitt.recycle()
+                    } catch (fehler: Throwable) {
+                        canvas.drawRect(links, oben, rechts, unten,
+                            Paint().apply { color = Color.argb(90, 120, 120, 120) })
+                    }
+                }
+            }
             "pfeil" -> {
                 val sx = z.left + f.x0 * z.width()
                 val sy = z.top + f.y0 * z.height()

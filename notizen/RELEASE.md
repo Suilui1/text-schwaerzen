@@ -1,3 +1,21 @@
+# Text schwärzen 2.10.22
+
+## Was 2.10.22 ändert (Android)
+
+- **Die Farbwahl wirkt jetzt.** Zwei Ursachen, beide gemessen: Die Vorschau zeichnete feste
+  Farben (gelb/schwarz) und ignorierte die Wahl; und im Ergebnis fehlte der Zweig für
+  „kasten" ganz, so daß ein Kasten immer schwarz blieb. Beides behoben.
+- **Verwischen ist in der Vorschau sichtbar.** Julius: „verwischen kein effekt bei auswahl
+  aber im ergebnis". Die Vorschau kannte das Werkzeug gar nicht. Jetzt wird derselbe
+  Weichzeichner wie im Ergebnis auf dem Ausschnitt angewandt.
+- **Ergebnisse öffnen im Programm.** „Öffnen" schickte bearbeitete PDFs und Bilder an eine
+  fremde App. Jetzt öffnet der eigene Markier-Editor; Textdateien gehen den eigenen Weg.
+
+## Bau
+
+Ein fehlender macOS-Runner macht einen ausdrücklichen Start nicht mehr rot
+(`continue-on-error` nur bei `workflow_dispatch`, bei einem Kennzeichen bleibt es streng).
+
 # Text schwärzen 2.10.21
 
 ## Was 2.10.21 ändert

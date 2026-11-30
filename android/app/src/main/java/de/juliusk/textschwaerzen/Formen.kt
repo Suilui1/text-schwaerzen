@@ -184,6 +184,9 @@ object Formen {
             when (f.typ) {
                 "schwaerzen" -> z.drawRect(links, oben, rechts, unten,
                     Paint().apply { color = Color.BLACK })
+                // »kasten« fehlte hier: die Farbe kam nie an (30.11.2026).
+                "kasten" -> z.drawRect(links, oben, rechts, unten,
+                    Paint().apply { color = f.farbe })
                 // Farbe aus der Markierung (30.11.2026): Julius — »knopf markieren gelb ist
                 // sinnlos, da ich markierungsfarben auswählen kann«. Vorher war Hervorheben
                 // fest gelb und die Striche fest schwarz; jetzt gilt die gewählte Farbe.

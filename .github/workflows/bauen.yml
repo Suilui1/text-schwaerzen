@@ -20,6 +20,11 @@ on:
 jobs:
   bauen:
     name: ${{ matrix.system }}
+    # macOS-Runner sind knapp (dreimal heute nach 15 Minuten Warteschlange abgebrochen).
+    # Bei einem ausdrücklichen Start darf ein fehlender macOS-Runner den Lauf deshalb nicht
+    # rot machen — die Pakete der anderen Systeme sind gültig. Bei einem Kennzeichen (Tag)
+    # bleibt es streng: dort muß macOS dabei sein.
+    continue-on-error: ${{ matrix.system == 'macos' && github.event_name == 'workflow_dispatch' }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
