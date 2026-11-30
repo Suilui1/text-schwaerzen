@@ -65,14 +65,18 @@ class MarkierActivity : Activity() {
     private var stempelFarbe = android.graphics.Color.RED
     private var stempelRahmen = android.graphics.Color.RED
 
+    // „Anfassen" ist entfallen (30.11.2026). Julius: »welchen sinn hat anfassen, ich kann
+    // doch schon elemente anfassen« — richtig: Verschieben und Drehen gehen in JEDEM
+    // Werkzeug (Finger in die Form = verschieben, Griff am Ende = drehen). Das Werkzeug
+    // hat nur den ANFANG einer Form verzogen. Die Beschriftungen kommen jetzt aus Texte,
+    // damit die Sprachwahl auch hier wirkt (vorher blieben sie deutsch).
     private val werkzeuge = listOf(
         "schwaerzen" to Texte.t("schwaerzen"),
-        "markieren" to "Markieren...",
-        "pfeil" to "Pfeil…",
-        "text" to "Text…",
-        "stempel" to "Stempel…",
-        "verwischen" to "Verwischen",
-        "anfassen" to "Anfassen…"
+        "markieren" to Texte.t("w_markieren"),
+        "pfeil" to Texte.t("w_pfeil"),
+        "text" to Texte.t("w_text"),
+        "stempel" to Texte.t("w_stempel"),
+        "verwischen" to Texte.t("w_verwischen")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -133,14 +137,15 @@ class MarkierActivity : Activity() {
                         "stempel" -> stempelWaehlen()
                         "markieren" -> {
                             val arten = arrayOf("hervorheben", "unterstreichen", "durchstreichen")
-                            val namen = arrayOf("Hervorheben (gelb)", "Unterstreichen",
-                                                "Durchstreichen")
+                            val namen = arrayOf(Texte.t("mark_hervorheben"),
+                                                Texte.t("mark_unterstreichen"),
+                                                Texte.t("mark_durchstreichen"))
                             PalettenDialog(this@MarkierActivity)
-                                .setTitle("Markieren")
+                                .setTitle(Texte.t("mark_titel"))
                                 .setItems(namen) { _, welcher ->
                                     werkzeug = arten[welcher]
                                     ansicht.setzeWerkzeug(werkzeug)
-                                    bericht.text = "Werkzeug: " + namen[welcher]
+                                    bericht.text = String.format(Texte.t("werkzeug"), namen[welcher])
                                 }
                                 .setNegativeButton(Texte.t("abbrechen"), null)
                                 .show()
@@ -149,7 +154,7 @@ class MarkierActivity : Activity() {
                     }
                     werkzeug = wert
                     ansicht.setzeWerkzeug(wert)
-                    bericht.text = "Werkzeug: " + anzeige + beschreibung(wert)
+                    bericht.text = String.format(Texte.t("werkzeug"), anzeige) + beschreibung(wert)
                 }
             })
         }
@@ -216,18 +221,23 @@ class MarkierActivity : Activity() {
         descriptor = null
     }
 
-    private fun beschreibung(wert: String) = when (wert) {
-        "schwaerzen" -> " — Bereich wird schwarz."
-        "hervorheben" -> " — Bereich wird gelb."
-        "unterstreichen" -> " — Linie unter dem Bereich."
-        "durchstreichen" -> " — Linie durch die Mitte."
-        "pfeil" -> " — Richtung und Dicke wurden gewählt."
-        "text" -> " — Größe und Stil wurden gewählt; Text kommt nach dem Ziehen."
-        "stempel" -> " — Stempel: " + stempel
-        "markieren" -> " — Hervorheben, Unterstreichen oder Durchstreichen wählen."
-        "verwischen" -> " — Bereich wird unleserlich."
-        "anfassen" -> " — Pfeil oder Form antippen, dann am Ende ziehen: drehen und verlängern."
-        else -> ""
+    /** Kurzer Hinweis zum gewählten Werkzeug — aus der Sprachtabelle. */
+    private fun beschreibung(wert: String): String {
+        if (wert == "stempel") {
+            return " — " + String.format(Texte.t("hint_stempel"), stempel)
+        }
+        val schluessel = when (wert) {
+            "schwaerzen" -> "hint_schwaerzen"
+            "hervorheben" -> "hint_hervorheben"
+            "unterstreichen" -> "hint_unterstreichen"
+            "durchstreichen" -> "hint_durchstreichen"
+            "pfeil" -> "hint_pfeil"
+            "text" -> "hint_text"
+            "markieren" -> "hint_markieren"
+            "verwischen" -> "hint_verwischen"
+            else -> null
+        }
+        return if (schluessel == null) "" else " — " + Texte.t(schluessel)
     }
 
     /** Baut eine Farbauswahl (Reihe von Knöpfen) in den Dialog. */
@@ -264,16 +274,17 @@ class MarkierActivity : Activity() {
     /** Ein Knopf für den Pfeil: Richtung, Dicke und Farbe in einem Dialog. */
     private fun pfeilWaehlen() {
         val richtungen = arrayOf("rechts", "links", "beide", "linie")
-        val anzeige = arrayOf("Pfeil nach rechts", "Pfeil nach links",
-                              "Pfeil an beiden Enden", "nur Linie")
-        val dicken = arrayOf("dünn", "mittel", "dick")
+        val anzeige = arrayOf(Texte.t("pfeil_rechts"), Texte.t("pfeil_links"),
+                              Texte.t("pfeil_beide"), Texte.t("pfeil_linie"))
+        val dicken = arrayOf(Texte.t("dicke_duenn"), Texte.t("dicke_mittel"),
+                             Texte.t("dicke_dick"))
         val gewaehlt = intArrayOf(0, 1)
 
         val stapel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(40, 20, 40, 10)
         }
-        stapel.addView(TextView(this).apply { text = "Richtung" })
+        stapel.addView(TextView(this).apply { text = Texte.t("pfeil_richtung") })
         val richtungsWahl = RadioGroup(this)
         for (i in anzeige.indices) {
             richtungsWahl.addView(android.widget.RadioButton(this).apply {
@@ -283,7 +294,7 @@ class MarkierActivity : Activity() {
             })
         }
         stapel.addView(richtungsWahl)
-        stapel.addView(TextView(this).apply { text = "Dicke"; setPadding(0, 16, 0, 0) })
+        stapel.addView(TextView(this).apply { text = Texte.t("dicke"); setPadding(0, 16, 0, 0) })
         val dickenWahl = RadioGroup(this)
         for (i in dicken.indices) {
             dickenWahl.addView(android.widget.RadioButton(this).apply {
@@ -293,10 +304,10 @@ class MarkierActivity : Activity() {
             })
         }
         stapel.addView(dickenWahl)
-        farbReihe(stapel, "Farbe", pfeilFarbe) { pfeilFarbe = it }
+        farbReihe(stapel, Texte.t("farbe"), pfeilFarbe) { pfeilFarbe = it }
 
         PalettenDialog(this@MarkierActivity)
-            .setTitle("Pfeil")
+            .setTitle(Texte.t("pfeil_titel"))
             .setView(stapel)
             .setPositiveButton("OK") { _, _ ->
                 gewaehlt[0] = when (richtungsWahl.checkedRadioButtonId) {
@@ -312,8 +323,8 @@ class MarkierActivity : Activity() {
                     else -> 0.006f
                 }
                 ansicht.setzePfeil(pfeilRichtung, pfeilDicke, pfeilFarbe)
-                bericht.text = "Pfeil: " + anzeige[gewaehlt[0]] + ", " + dicken[gewaehlt[1]]
-                bericht.text = "Pfeil: " + anzeige[gewaehlt[0]] + ", " + dicken[gewaehlt[1]]
+                bericht.text = String.format(Texte.t("pfeil_bericht"),
+                                             anzeige[gewaehlt[0]], dicken[gewaehlt[1]])
             }
             .setNegativeButton(Texte.t("abbrechen"), null)
             .show()
@@ -327,7 +338,7 @@ class MarkierActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(40, 20, 40, 10)
         }
-        stapel.addView(TextView(this).apply { text = "Schriftstil" })
+        stapel.addView(TextView(this).apply { text = Texte.t("text_stil") })
         val stilWahl = RadioGroup(this)
         for (i in anzeige.indices) {
             stilWahl.addView(android.widget.RadioButton(this).apply {
@@ -735,45 +746,7 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
         }
     }
 
-    /** Auswählen und am Endpunkt ziehen: dreht und verlängert die Form. */
-    private fun anfassen(ereignis: MotionEvent): Boolean {
-        val z = ziel()
-        fun nx(x: Float) = ((x - z.left) / z.width()).coerceIn(0f, 1f)
-        fun ny(y: Float) = ((y - z.top) / z.height()).coerceIn(0f, 1f)
-        when (ereignis.action) {
-            MotionEvent.ACTION_DOWN -> {
-                // nächste Form suchen, deren Bereich den Finger enthält
-                var gefunden: Int? = null
-                for (i in formen.indices.reversed()) {
-                    val f = formen[i]
-                    val x0 = z.left + f.x0 * z.width()
-                    val x1 = z.left + f.x1 * z.width()
-                    val y0 = z.top + f.y0 * z.height()
-                    val y1 = z.top + f.y1 * z.height()
-                    val links = minOf(x0, x1) - 24f
-                    val rechts = maxOf(x0, x1) + 24f
-                    val oben = minOf(y0, y1) - 24f
-                    val unten = maxOf(y0, y1) + 24f
-                    if (ereignis.x in links..rechts && ereignis.y in oben..unten) {
-                        gefunden = i
-                        break
-                    }
-                }
-                ausgewaehlt = gefunden
-            }
-            MotionEvent.ACTION_MOVE -> {
-                val i = ausgewaehlt ?: return true
-                val f = formen.getOrNull(i) ?: return true
-                f.x1 = nx(ereignis.x)
-                f.y1 = ny(ereignis.y)
-            }
-        }
-        invalidate()
-        return true
-    }
-
     override fun onTouchEvent(ereignis: MotionEvent): Boolean {
-        if (werkzeug == "anfassen") return anfassen(ereignis)
         // Griff am Endpunkt: funktioniert in jedem Werkzeug, damit Drehen nicht erst
         // gesucht werden muß (Julius, 25.11.2026: „nichts ist drehbar").
         if (ereignis.action == MotionEvent.ACTION_DOWN) {
@@ -874,7 +847,7 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
                     if (werkzeug == "text") {
                         val feld = EditText(context)
                         PalettenDialog(context)
-                            .setTitle("Text in den Rahmen")
+                            .setTitle(Texte.t("text_in_rahmen"))
                             .setView(feld)
                             .setPositiveButton("OK") { _, _ ->
                                 formen.add(Form("text", nx(r.left), ny(r.top),

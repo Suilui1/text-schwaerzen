@@ -1,3 +1,15 @@
+# Text schwärzen 2.10.20
+
+## Was 2.10.20 ändert (Android)
+
+- **Die Sprachwahl wirkt jetzt im Editor.** Die Beschriftungen der Werkzeugleiste und alle
+  Dialoge („Markieren", „Pfeil", „Text", „Stempel") standen fest auf deutsch im Code —
+  nach der Wahl von Englisch blieb der Editor deutsch. Jetzt kommen sie aus `Texte`
+  (34 neue Schlüssel in allen acht Sprachen), samt der Hinweiszeile unter der Leiste.
+- **„Anfassen" ist entfallen.** Julius: „welchen sinn hat anfassen, ich kann doch schon
+  elemente anfassen" — richtig. Verschieben (Finger in die Form) und Drehen (Griff am
+  Ende) gehen in jedem Werkzeug; das Werkzeug hat nur den Anfang einer Form verzogen.
+
 # Text schwärzen 2.10.19
 
 ## Was 2.10.19 ändert
