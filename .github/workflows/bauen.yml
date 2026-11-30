@@ -160,10 +160,14 @@ jobs:
           # --icon (30.11.2026): Bis 2.10.11 trug die Windows-Datei PyInstallers
           # Standardsymbol — Julius' Blütenbild fehlte, obwohl Android und die native
           # Mac-App es seit jeher haben.
-          pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen" `
+          # Name mit Umlaut (30.11.2026): Julius — »name der app ist ohne umlaut«.
+          # Die EXE heißt jetzt »Text schwärzen.exe«; das Fenstersymbol kommt zusätzlich
+          # aus icon.png (--add-data), damit auch Fenster- und Taskleiste das Bild tragen.
+          pyinstaller --noconfirm --onefile --windowed --name "Text schwärzen" `
             --icon "vorlage\icon.ico" `
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client `
             --collect-data certifi `
+            --add-data "vorlage\icon.png;." `
             --add-data "tessdata;tessdata" start.py
 
       - name: Paket bauen (Linux/macOS)
@@ -181,6 +185,7 @@ jobs:
           fi
           pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen" \
             --icon "$SYMBOL" \
+            --add-data "vorlage/icon.png:." \
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client \
             --collect-data certifi \
             --add-data "tessdata:tessdata" start.py
@@ -190,7 +195,13 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path paket | Out-Null
-          Copy-Item "dist\Text-schwaerzen.exe" paket\
+          # Name mit Umlaut; PowerShell 5.1 übergibt ihn als Unicode an das Dateisystem.
+          if (Test-Path "dist\Text schwärzen.exe") {
+            Copy-Item "dist\Text schwärzen.exe" paket\
+          } else {
+            Write-Error "Text schwärzen.exe fehlt im dist-Ordner"
+            exit 1
+          }
           Copy-Item -Recurse tessdata paket\tessdata
           Copy-Item README.md paket\
           Copy-Item selbsttest.bat paket\
@@ -453,6 +464,10 @@ jobs:
         # Anlaß 30.11.2026: „pfeil ist nicht mehr drehbar" — die Trefferfläche stand in
         # Bildpixeln fest; bei 7 % Anzeige war sie kleiner als ein Bildschirmpunkt.
         run: xvfb-run -a python tests/pruefe_drehen.py
+      - name: Öffnen aus der Liste und Fenstersymbol
+        # Anlaß 30.11.2026: »in der app oeffnen funktioniert nicht mit txt« und
+        # »kein app symbol sichtbar«.
+        run: xvfb-run -a python tests/pruefe_oeffnen.py
       - name: Sprachwahl (acht Sprachen, gespeichert)
         # Anlaß 30.11.2026: Auf dem Rechner gab es keine Sprachwahl, nur die Systemsprache.
         run: xvfb-run -a python tests/pruefe_sprache.py

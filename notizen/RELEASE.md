@@ -1,3 +1,20 @@
+# Text schwärzen 2.10.18
+
+## Was 2.10.18 ändert — drei Punkte aus Julius' Windows-Prüfung
+
+- **„In der App öffnen" öffnete bei Textdateien den Systemeditor (Notepad).** Für `.txt`,
+  `.csv`, `.log`, `.md` stand dort `oeffne_extern`. Jetzt läuft der eigene Weg: Textdatei
+  schwärzen, Ergebnis daneben ablegen (`textdatei_schwaerzen`).
+- **Kein App-Symbol im Fenster und in der Taskleiste.** Unter Windows trug nur die EXE das
+  Blütenbild; das Fenster zeigte das Tk-Standardsymbol. Jetzt setzt das Fenster
+  `iconphoto` aus dem mitgelieferten `icon.png` — auf allen drei Systemen.
+- **Der Name ist jetzt auch unter Windows mit Umlaut:** `Text schwärzen.exe`. Der
+  Selbsttest findet die Programmdatei über `Text*.exe`, ist also mit beiden Namen
+  zufrieden. Die Ankündigung im ZIP bleibt einzeilig lesbar.
+
+**Geprüft** (neu: `tests/pruefe_oeffnen.py`): Textdatei geht an den eigenen Weg (1×) und
+NICHT an den Systemeditor (0×), Bild geht an den Editor, Fenster trägt ein Symbolbild.
+
 # Text schwärzen 2.10.17
 
 ## Was 2.10.17 ändert

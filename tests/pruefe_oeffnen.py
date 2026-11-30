@@ -1,0 +1,83 @@
+"""Prüft zwei Punkte aus Julius' Windows-Prüfung (30.11.2026).
+
+1. „in der app oeffnen funktioniert nicht mit txt, editor geht auf" — für Textdateien
+   wurde der Editor des SYSTEMS geöffnet (Notepad). Jetzt muß der eigene Textdatei-Weg
+   laufen (schwärzen, Ergebnis daneben).
+2. „kein app symbol sichtbar" — die EXE trug das Blütenbild, Fenster- und Taskleiste
+   zeigten das Tk-Standardsymbol. Jetzt setzt das Fenster iconphoto aus icon.png.
+
+Aufruf:  python3 tests/pruefe_oeffnen.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+WURZEL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(WURZEL))
+
+befunde: list[str] = []
+
+
+def pruefe(ok: bool, was: str) -> bool:
+    print("  %-5s %s" % ("ok" if ok else "FEHLT", was))
+    if not ok:
+        befunde.append(was)
+    return ok
+
+
+def main() -> int:
+    from textschwaerzen import __main__ as haupt
+    from textschwaerzen import gui
+
+    with tempfile.TemporaryDirectory() as ordner:
+        echt = Path(ordner) / "e.json"
+        haupt.einstellungen_pfad = lambda: echt
+        gui.einstellungen_pfad = lambda: echt
+
+        print("Symbolpfad")
+        pfad = gui.App.symbol_pfad()
+        pruefe(pfad is not None and Path(pfad).is_file(), "Blütenbild gefunden: %s" % pfad)
+        pruefe(Path(pfad).suffix == ".png", "es ist ein PNG (%s)" % Path(pfad).suffix)
+
+        print("Textdatei: im Programm statt im Systemeditor")
+        app = gui.App("de")
+        app.wurzel.update()
+        gerufen = {"text": 0, "extern": 0}
+        app.textdatei_schwaerzen = lambda datei: gerufen.__setitem__("text", gerufen["text"] + 1)
+        app.oeffne_extern = lambda datei: gerufen.__setitem__("extern", gerufen["extern"] + 1)
+        text = Path(ordner) / "notiz.txt"
+        text.write_text("Beispiel GmbH, Musterstrasse 1", encoding="utf-8")
+        app.in_app_oeffnen(text)
+        pruefe(gerufen["text"] == 1, "Textdatei geht an den eigenen Weg (%d)" % gerufen["text"])
+        pruefe(gerufen["extern"] == 0,
+               "kein Systemeditor mehr (%d)" % gerufen["extern"])
+        bild = Path(ordner) / "bild.png"
+        from PIL import Image
+        Image.new("RGB", (60, 40), "white").save(bild)
+        import textschwaerzen.editor as ed
+        alt = ed.oeffne
+        ed.oeffne = lambda datei, sprache="de": gerufen.__setitem__("bild", True)
+        try:
+            app.in_app_oeffnen(bild)
+        finally:
+            ed.oeffne = alt
+        pruefe(gerufen.get("bild") is True, "Bild geht an den Editor")
+        pruefe(bool(getattr(app, "_symbol_bild", None)),
+               "Fenster hat ein Symbolbild gesetzt")
+        app.wurzel.destroy()
+
+    print()
+    if befunde:
+        print("%d Befund(e):" % len(befunde))
+        for z in befunde:
+            print("  · " + z)
+        return 1
+    print("Textdateien bleiben im Programm, das Fenster trägt das Blütenbild")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -746,6 +746,16 @@ class App:
         mit der neuen Sprache neu gebaut: kein zweiter Prozeß, kein Pfad-Problem."""
 
         self.wurzel.title("Text schwärzen")
+        # Fenstersymbol (30.11.2026): Julius — »kein app symbol sichtbar«. Unter Windows
+        # trug nur die EXE das Blütenbild; Fensterleiste und Taskleiste zeigten das
+        # Tk-Standardsymbol. Jetzt bekommt das Fenster dasselbe Bild auf allen Systemen.
+        try:
+            pfad = self.symbol_pfad()
+            if pfad is not None:
+                self._symbol_bild = tk.PhotoImage(file=str(pfad))
+                self.wurzel.iconphoto(True, self._symbol_bild)
+        except Exception:
+            pass
 
         # Farbsatz aus den Einstellungen („automatisch" = nach der Uhrzeit).
         from . import gestaltung as g
@@ -864,6 +874,20 @@ class App:
         # nach dem ersten Zeichnen fest. Ohne das blieb „Abbrechen" verdeckt.
         self.wurzel.after(250, self.groesse_nachziehen)
         self.wurzel.after(500, self.update_beim_start)
+
+    @staticmethod
+    def symbol_pfad():
+        """Wo liegt das Blütenbild? Im Paket neben dem Programm, sonst im Quellordner."""
+        import sys
+        kandidaten = []
+        if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+            kandidaten.append(Path(sys._MEIPASS) / "icon.png")
+            kandidaten.append(Path(sys.executable).parent / "icon.png")
+        kandidaten.append(Path(__file__).resolve().parents[1] / "vorlage" / "icon.png")
+        for p in kandidaten:
+            if p.is_file():
+                return p
+        return None
 
     def sprache_wechseln(self, name: str) -> None:
         """Sprache der Oberfläche wählen — gespeichert und SOFORT wirksam.
@@ -1399,7 +1423,10 @@ class App:
                                 str(datei) + "\n\n" + self.t.get("datei_fehlt", "Datei fehlt."))
             return
         if datei.suffix.lower() in {".txt", ".csv", ".log", ".md"}:
-            self.oeffne_extern(datei)
+            # 30.11.2026: Julius — »in der app öffnen funktioniert nicht mit txt, editor
+            # geht auf«. Hier stand `oeffne_extern` — das öffnete den Editor des Systems
+            # (Notepad). Jetzt läuft der eigene Textdatei-Weg: schwärzen und daneben ablegen.
+            self.textdatei_schwaerzen(datei)
             return
         from .editor import oeffne
         try:
