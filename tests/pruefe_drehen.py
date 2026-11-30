@@ -77,8 +77,11 @@ def main() -> int:
                 probeneditor.zoom = zoom
                 probeneditor.zeichne()
                 fenster.update()
-                mitte = leinwand.winfo_height() // 2
-                ziehen(120, mitte, 320, mitte)
+                # INNERHALB des Bildes zeichnen (Bildkoordinaten × Zoom): seit 30.11.2026
+                # werden Markierungen auf das Bild begrenzt — was außerhalb liegt, wäre im
+                # Ergebnis nicht zu sehen. Ein Zug im leeren Bereich neben dem Bild ist
+                # deshalb kein sinnvoller Prüffall mehr.
+                ziehen(300 * zoom, 300 * zoom, 900 * zoom, 700 * zoom)
                 if not probeneditor.dokument.formen[0]:
                     pruefe(False, "Pfeil bei %d %% gezeichnet" % round(zoom * 100))
                     continue
@@ -99,7 +102,7 @@ def main() -> int:
             probeneditor.zeichne()
             fenster.update()
             mitte = leinwand.winfo_height() // 2
-            ziehen(120, mitte, 320, mitte)
+            ziehen(300 * 0.07, 300 * 0.07, 900 * 0.07, 700 * 0.07)
             form = probeneditor.dokument.formen[0][0]
             vorher_mitte = ((form.x1 + form.x2) / 2, (form.y1 + form.y2) / 2)
             mx = int(vorher_mitte[0] * 0.07) + 2

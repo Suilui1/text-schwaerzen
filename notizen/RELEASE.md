@@ -1,3 +1,23 @@
+# Text schwärzen 2.10.19
+
+## Was 2.10.19 ändert
+
+- **Windows: es gibt jetzt einen Installer.** `Text-schwaerzen-windows-setup.exe` (Inno
+  Setup): Startmenü-Eintrag, Verknüpfung auf dem Schreibtisch (anwählbar), Deinstallation
+  und das Blütenbild. Das war der Punkt „der installer von 2.10.15 hat komfortabel mit
+  desktop symbol installiert" — einen Installer gab es nie, nur das ZIP.
+- **Markierungen bleiben im Bild.** Unter Windows ließ sich ein Pfeil „weit ausserhalb des
+  gewählten Bildes" ziehen; er lag dann im Nichts. Koordinaten werden jetzt auf das Bild
+  begrenzt.
+- **Linux-Menü zeigt ein Symbol.** Die `.deb`-Menüdatei hatte kein `Icon=`, und es lag kein
+  Bild im Paket; beides ist jetzt drin (`/usr/share/pixmaps/text-schwaerzen.png`).
+- **PDF-Editor: Suchen/Finden in eigener Reihe.** Julius' Linux-Bild: das Suchfeld war
+  eckig und der Knopf „Finden" am Fensterrand abgeschnitten. Jetzt eigenes rundes Feld
+  (`RundesFeld`) und eine eigene Zeile.
+- **Das Info-Fenster zeigt immer „Text schwärzen".** Die Überschrift kam aus dem
+  Textkatalog und hieß auf Spanisch „Ocultar texto" — Fenster, Ordner und Info heißen jetzt
+  gleich, in jeder Sprache.
+
 # Text schwärzen 2.10.18
 
 ## Was 2.10.18 ändert — drei Punkte aus Julius' Windows-Prüfung

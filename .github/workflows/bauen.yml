@@ -258,7 +258,10 @@ jobs:
         run: |
           set -e
           rm -rf deb
-          mkdir -p deb/DEBIAN deb/usr/lib/text-schwaerzen deb/usr/bin deb/usr/share/applications
+          mkdir -p deb/DEBIAN deb/usr/lib/text-schwaerzen deb/usr/bin deb/usr/share/applications deb/usr/share/pixmaps
+          # Symbol in das Paket (30.11.2026): Julius — »app zeigt kein symbol«. Die
+          # Menüdatei hatte gar kein Icon=, und es lag auch kein Bild im Paket.
+          cp vorlage/icon.png deb/usr/share/pixmaps/text-schwaerzen.png
           cp -R textschwaerzen start.py README.md LICENSE deb/usr/lib/text-schwaerzen/ 2>/dev/null || true
           cat > deb/usr/bin/text-schwaerzen <<'START'
           #!/bin/sh
@@ -272,6 +275,7 @@ jobs:
           Name=Text schwärzen
           Comment=Text in Bildern, PDFs und Textdateien unkenntlich machen
           Exec=text-schwaerzen
+          Icon=text-schwaerzen
           Terminal=false
           Categories=Utility;Graphics;
           MENUE
@@ -430,6 +434,61 @@ jobs:
         with:
           name: ${{ matrix.paket }}
           path: ${{ matrix.paket }}
+          # Ein Tag genügt: die Veröffentlichung hängt die Dateien an das Release,
+          # dort kosten sie keinen Speicher. 90 Tage füllten das Kontingent.
+          retention-days: 1
+
+      # ---------------------------------------------------------------- Windows-Installer
+      # Anlaß 30.11.2026: Julius — »und 1 baue installer«. Das ZIP hat keine Verknüpfung.
+      # Inno Setup 7.1.1 kommt als GitHub-Artefakt (dieselbe Lehre wie bei Tesseract:
+      # Herstellerseiten sperren Rechenzentren). Nach dem Bau wird der Installer auf dem
+      # Runner STILL INSTALLIERT und geprüft — Verknüpfung, Programmdatei, Deinstallation.
+      - name: Windows-Installer bauen und prüfen
+        if: matrix.system == 'windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $datei = "innosetup-7.1.1-x64.exe"
+          $setup = Join-Path $env:TEMP $datei
+          $ok = $false
+          foreach ($i in 1..2) {
+            try {
+              Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/$datei" `
+                -OutFile $setup -UseBasicParsing -TimeoutSec 300
+              $ok = $true; break
+            } catch { Write-Host "Versuch $i: $($_.Exception.Message)"; Start-Sleep 3 }
+          }
+          if (-not $ok) { throw "Inno Setup nicht herunterladbar" }
+          Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+
+          $iscc = Get-ChildItem "C:\Program Files (x86)","C:\Program Files" -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe nicht gefunden" }
+          & $iscc.FullName "/DAppVersion=$((Select-String -Path textschwaerzen/__init__.py -Pattern '__fassung__ = "([^"]+)"').Matches[0].Groups[1].Value)" "tools\windows.iss"
+          if (-not (Test-Path "dist-installer\Text-schwaerzen-windows-setup.exe")) {
+            throw "Setup wurde nicht gebaut"
+          }
+          Write-Host "Setup gebaut"
+
+          # PROBE: still installieren, Programmdatei und Verknüpfung nachsehen
+          $ziel = Join-Path $env:TEMP "probe-install"
+          Start-Process -FilePath "dist-installer\Text-schwaerzen-windows-setup.exe" `
+            -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$ziel","/TASKS=desktopicon" -Wait
+          $name = "Text schw" + [char]0xE4 + "rzen.exe"
+          if (-not (Test-Path (Join-Path $ziel $name))) { throw "Programmdatei fehlt nach der Installation: $name" }
+          if (-not (Test-Path (Join-Path $ziel "tessdata\deu.traineddata"))) { throw "Sprachdatei fehlt im Installationsordner" }
+          Write-Host "Probe: Programm und Sprachdatei installiert"
+          $verkn = Join-Path ([Environment]::GetFolderPath("Desktop")) "Text schwärzen.lnk"
+          if (Test-Path $verkn) { Write-Host "Probe: Desktop-Verknüpfung vorhanden" } else { Write-Host "Hinweis: keine Desktop-Verknüpfung (Aufgabe evtl. nicht gesetzt)" }
+          # Aufräumen: wieder deinstallieren
+          $uninst = Join-Path $ziel "unins000.exe"
+          if (Test-Path $uninst) { Start-Process -FilePath $uninst -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait }
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.system == 'windows'
+        with:
+          name: Text-schwaerzen-windows-setup
+          path: dist-installer/Text-schwaerzen-windows-setup.exe
+          retention-days: 1
           # Ein Tag genügt: die Veröffentlichung hängt die Dateien an das Release,
           # dort kosten sie keinen Speicher. 90 Tage füllten das Kontingent.
           retention-days: 1

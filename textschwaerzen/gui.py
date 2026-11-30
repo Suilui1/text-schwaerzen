@@ -955,7 +955,10 @@ class App:
             from . import __version__ as fassung
         except Exception:
             fassung = "?"
-        self._klein(rahmen, self.t["titel"] + " · " + str(fassung), gross=True).pack(anchor="w")
+        # Fester Name (30.11.2026): Julius — »verändert sich der angezeigte app name mit
+        # der sprachauswahl?« Ja: hier stand self.t["titel"] (auf Spanisch »Ocultar texto«),
+        # während Fenster und Ordner längst »Text schwärzen« heißen.
+        self._klein(rahmen, "Text schwärzen · " + str(fassung), gross=True).pack(anchor="w")
         text = tk.Text(rahmen, wrap="word", width=64, height=18, relief="flat", bd=0,
                        bg=g.FARBE_LISTE, fg=g.FARBE_SCHRIFT, insertbackground=g.FARBE_SCHRIFT,
                        highlightthickness=0, font=g.schrift(11))

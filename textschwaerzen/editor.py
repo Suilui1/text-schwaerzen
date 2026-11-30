@@ -31,6 +31,21 @@ ANZEIGE = {"kasten": "#000000", "markieren": "#ffeb00", "unterstreichen": "#0000
 SKALIERUNG = 2.0
 
 
+def begrenze(form: "Form", breite: int, hoehe: int) -> "Form":
+    """Schneidet eine Markierung am Bildrand ab — nur für Anzeige und Ergebnis.
+
+    Anlaß 30.11.2026: Julius konnte unter Windows einen Pfeil »weit ausserhalb des
+    gewählten bildes« ziehen; im gespeicherten Bild war er dann nicht zu sehen. Die
+    gespeicherte Form bleibt, wie sie gezogen wurde; gezeichnet wird nur der Teil im Bild.
+    """
+    def k(x: float, grenze: int) -> int:
+        return max(0, min(grenze, int(x)))
+
+    return Form(form.art, k(form.x1, breite), k(form.y1, hoehe),
+                k(form.x2, breite), k(form.y2, hoehe),
+                text=form.text, farbe=form.farbe, dicke=form.dicke, feld=dict(form.feld))
+
+
 class Dokument:
     """Bild oder PDF, seitenweise als Bild — plus die Formen je Seite."""
 
@@ -236,10 +251,16 @@ class Editor:
             self.seiten_label.pack(side="left", padx=12)
             g.RunderKnopf(unten, text="◀", command=lambda: self.blaettern(-1)).pack(side="left", padx=2)
             g.RunderKnopf(unten, text="▶", command=lambda: self.blaettern(1)).pack(side="left", padx=2)
-            ttk.Label(unten, style="Palette.TLabel", text="Suchen:").pack(side="left", padx=(16, 2))
-            self.suchfeld = ttk.Entry(unten, width=22, style="Palette.TEntry")
-            self.suchfeld.pack(side="left")
-            g.RunderKnopf(unten, text="Finden", command=self.suchen).pack(side="left", padx=2)
+            # Eigene Reihe für Suchen/Finden (30.11.2026). Julius' Linux-Bild: das Feld
+            # war ECKIG und der Knopf »Finden« am Fensterrand abgeschnitten — die untere
+            # Reihe war für alle Elemente zu schmal. Jetzt: rundes Feld (RundesFeld,
+            # wie im Hauptfenster) und eine eigene Reihe, damit nichts abgeschnitten wird.
+            suche = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
+            suche.pack(fill="x")
+            ttk.Label(suche, style="Palette.TLabel", text="Suchen:").pack(side="left", padx=(0, 4))
+            self.suchfeld = g.RundesFeld(suche, textvariable=tk.StringVar(), breite=260)
+            self.suchfeld.pack(side="left", padx=(0, 8))
+            g.RunderKnopf(suche, text="Finden", command=self.suchen).pack(side="left")
 
         rahmen = ttk.Frame(self.fenster, style="Palette.TFrame")
         rahmen.pack(fill="both", expand=True)
@@ -345,7 +366,13 @@ class Editor:
     # ---------------------------------------------------------------- Maus
 
     def bildpunkt(self, x: int, y: int) -> tuple[int, int]:
-        """Fensterkoordinaten in Bildpixel (Zoom und Verschiebung herausrechnen)."""
+        """Fensterkoordinaten in Bildpixel (Zoom und Verschiebung herausrechnen).
+
+        Beim ZIEHEN wird nicht begrenzt (30.11.2026). Ein Versuch, den Punkt auf das Bild
+        zu klemmen, machte das Drehen bei kleiner Anzeige zäh — der Endpunkt klebte am
+        Rand. Begrenzt wird beim Zeichnen und Speichern (`begrenze`), damit im Ergebnis
+        nichts außerhalb des Bildes liegt.
+        """
         x0 = int(self.leinwand.canvasx(0))
         y0 = int(self.leinwand.canvasy(0))
         return (int((x + x0) / self.zoom), int((y + y0) / self.zoom))
@@ -563,10 +590,11 @@ class Editor:
             self._basis = (schluessel, bild.resize((breite, hoehe), Image.LANCZOS))
         klein = self._basis[1]
         formen = [
-            Form(f.art, int(f.x1 * self.zoom), int(f.y1 * self.zoom),
-                 int(f.x2 * self.zoom), int(f.y2 * self.zoom),
-                 text=f.text, farbe=f.farbe, dicke=f.dicke, feld=dict(f.feld))
-            for f in self.dokument.formen[self.seite]
+            Form(b.art, int(b.x1 * self.zoom), int(b.y1 * self.zoom),
+                 int(b.x2 * self.zoom), int(b.y2 * self.zoom),
+                 text=b.text, farbe=b.farbe, dicke=b.dicke, feld=dict(b.feld))
+            for b in (begrenze(f, bild.width, bild.height)
+                      for f in self.dokument.formen[self.seite])
         ]
         markiert = zeichne_formen(klein, formen)
         self.anzeige = ImageTk.PhotoImage(markiert)
@@ -604,7 +632,10 @@ class Editor:
         if self.dokument.ist_pdf:
             self.speichere_pdf(Path(ziel))
         else:
-            fertig = zeichne_formen(self.dokument.seiten[0], self.dokument.formen[0])
+            seite = self.dokument.seiten[0]
+            begrenzt = [begrenze(f, seite.width, seite.height)
+                        for f in self.dokument.formen[0]]
+            fertig = zeichne_formen(seite, begrenzt)
             speichere(fertig, Path(ziel))
         messagebox.showinfo("Gespeichert", str(ziel), parent=self.fenster)
 
