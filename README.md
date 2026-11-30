@@ -5,7 +5,7 @@ Alles geschieht auf dem Gerät: kein Netz, kein Konto, nichts wird verschickt.
 
 Der Name sagt, was es tut: geschwärzt wird der Text im Bild, nicht das Bild.
 
-![Editorfenster mit Beispielbild](notizen/bilder/beta1-fenster.png)
+![Text schwärzen Plus](notizen/bilder/social-preview-1280x640.png)
 
 **Vorab-Fassung:** [Text schwärzen Plus 2.10.26 — beta1](https://github.com/Suilui1/text-schwaerzen/releases/tag/v2.10.26-beta1)
 
