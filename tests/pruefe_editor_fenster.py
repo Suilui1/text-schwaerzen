@@ -149,8 +149,12 @@ def main() -> int:
                    % feld_schrift(probeneditor.feld_dicke))
             pruefe(str(probeneditor.feld_stil.cget("state")) == "disabled",
                    "Verwisch-Stil ist beim Pfeil aus")
-            pruefe(feld_schrift(probeneditor.feld_stil) == g.FARBE_LEISE.lower(),
-                   "ausgeschaltetes Feld ist grau (%s)" % feld_schrift(probeneditor.feld_stil))
+            # Ausgeschaltet ist seit 30.11.2026 deutlich grauer: FARBE_LEISE zur Hälfte
+            # mit dem Hintergrund gemischt (vorher war der Unterschied kaum zu sehen).
+            erwartet_aus = g.mischen(g.FARBE_LEISE, g.FARBE_HINTERGRUND, 0.5).lower()
+            pruefe(feld_schrift(probeneditor.feld_stil) == erwartet_aus,
+                   "ausgeschaltetes Feld ist deutlich grau (%s statt %s)"
+                   % (feld_schrift(probeneditor.feld_stil), erwartet_aus))
 
             # FOKUS (30.11.2026): Der gewählte Werkzeugknopf zeigte einen ECKIGEN hellen
             # Rahmen — ein `create_line` über die vier Ecken einer runden Fläche. Julius:

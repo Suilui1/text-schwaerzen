@@ -34,6 +34,7 @@ TEXTE = {
     "update_fehlgeschlagen": "Das Holen ist gescheitert: %s",
     "update_kein_paket": "Für dieses System ist kein Paket dabei.",
     "update_browser": "Seite im Browser",
+    "satz_auto": "Automatisch",
     "k_sprache": "Sprache",
     "k_spenden": "Spenden",
     "k_oeffnen": "Öffnen",
@@ -100,6 +101,7 @@ TEXTE = {
     "update_fehlgeschlagen": "Fetching failed: %s",
     "update_kein_paket": "No package for this system.",
     "update_browser": "Open page in browser",
+    "satz_auto": "Automatic",
     "k_sprache": "Language",
     "k_spenden": "Donate",
 
@@ -169,6 +171,7 @@ TEXTE["fr"] = {
     "update_fehlgeschlagen": "Le téléchargement a échoué : %s",
     "update_kein_paket": "Aucun paquet pour ce système.",
     "update_browser": "Ouvrir la page",
+    "satz_auto": "Automatique",
     "k_sprache": "Langue",
     "k_spenden": "Faire un don",
     "k_oeffnen": "Ouvrir",
@@ -236,6 +239,7 @@ TEXTE["es"] = {
     "update_fehlgeschlagen": "La descarga ha fallado: %s",
     "update_kein_paket": "No hay paquete para este sistema.",
     "update_browser": "Abrir la página",
+    "satz_auto": "Automático",
     "k_sprache": "Idioma",
     "k_spenden": "Donar",
     "k_oeffnen": "Abrir",
@@ -303,6 +307,7 @@ TEXTE["zh"] = {
     "update_fehlgeschlagen": "获取失败：%s",
     "update_kein_paket": "该系统没有对应的软件包。",
     "update_browser": "在浏览器中打开页面",
+    "satz_auto": "自动",
     "k_sprache": "语言",
     "k_spenden": "赞助",
     "k_oeffnen": "打开",
@@ -370,6 +375,7 @@ TEXTE["it"] = {
     "update_fehlgeschlagen": "Scaricamento non riuscito: %s",
     "update_kein_paket": "Nessun pacchetto per questo sistema.",
     "update_browser": "Apri la pagina",
+    "satz_auto": "Automatico",
     "k_sprache": "Lingua",
     "k_spenden": "Dona",
     'k_oeffnen': 'Apri',
@@ -437,6 +443,7 @@ TEXTE["pt"] = {
     "update_fehlgeschlagen": "O download falhou: %s",
     "update_kein_paket": "Não há pacote para este sistema.",
     "update_browser": "Abrir a página",
+    "satz_auto": "Automático",
     "k_sprache": "Idioma",
     "k_spenden": "Doar",
     'k_oeffnen': 'Abrir',
@@ -504,6 +511,7 @@ TEXTE["ja"] = {
     "update_fehlgeschlagen": "取得に失敗しました: %s",
     "update_kein_paket": "このシステム用のパッケージがありません。",
     "update_browser": "ブラウザーでページを開く",
+"satz_auto": "自動",
 "k_sprache": "言語",
     "k_spenden": "寄付",
     'k_oeffnen': '開く',
@@ -737,7 +745,7 @@ class App:
         /private/var/folders/…/_MEI…«. Jetzt wird das Fenster abgeräumt und
         mit der neuen Sprache neu gebaut: kein zweiter Prozeß, kein Pfad-Problem."""
 
-        self.wurzel.title(self.t["titel"])
+        self.wurzel.title("Text schwärzen")
 
         # Farbsatz aus den Einstellungen („automatisch" = nach der Uhrzeit).
         from . import gestaltung as g
@@ -769,9 +777,14 @@ class App:
                             "satz_warm")
         self._satz_namen = [self.t.get(k, g.FARBSAETZE[s]["name"])
                             for s, k in zip(self._satz_schluessel, schluessel_namen)]
+        # „Automatisch" gehörte von Anfang an als Vorgabe dazu (die Einstellung heißt
+        # »automatisch« = nach der Uhrzeit), stand aber nicht in der Liste. Julius:
+        # „beim aussehen fehlt die automatik". Jetzt der erste Eintrag.
+        self._auto_name = self.t.get("satz_auto", "Automatisch")
+        moeglich = [self._auto_name, *self._satz_namen]
         self.satz_var = tk.StringVar(
             value=self._satz_namen[self._satz_schluessel.index(satz)])
-        auswahl = g.RundeAuswahl(leiste, self.satz_var, *self._satz_namen,
+        auswahl = g.RundeAuswahl(leiste, self.satz_var, *moeglich,
                                  command=self.aussehen_wechseln)
         auswahl.pack(side="right")
         tk.Label(leiste, text=self.t.get("k_aussehen", "Aussehen"),
@@ -873,21 +886,26 @@ class App:
         # Alles im Fenster abräumen und neu bauen (die Farbe kommt aus _bauen).
         for kind in self.wurzel.winfo_children():
             kind.destroy()
-        self.wurzel.title(self.t["titel"])
+        self.wurzel.title("Text schwärzen")
         self._bauen()
         self.wurzel.update_idletasks()
 
     # ---------------------------------------------------------------- Dialoge im Farbsatz
-    def _dialog(self, titel: str):
+    def _dialog(self, titel: str, anhaengen: bool = True):
         """Ein Dialogfenster im geltenden Farbsatz (Hintergrund, Schrift, Knöpfe).
 
         Anlaß 29.11.2026: Stufe 2/3 — auch die Dialoge sollen aussehen wie das Hauptfenster,
         nicht wie Systemfenster.
+
+        `anhaengen=False` (30.11.2026): Ein `transient`-Fenster FOLGT dem Hauptfenster auf
+        dem Schirm. Julius: „das zuletzt bearbeitet fenster bewegt sich mir wenn text
+        schwärzen fenster bewegt wird". Listen sind keine Dialoge — sie bleiben stehen.
         """
         from . import gestaltung as g
         fenster = tk.Toplevel(self.wurzel)
         fenster.title(titel)
-        fenster.transient(self.wurzel)
+        if anhaengen:
+            fenster.transient(self.wurzel)
         fenster.configure(bg=g.FARBE_HINTERGRUND)
         rahmen = tk.Frame(fenster, bg=g.FARBE_HINTERGRUND)
         rahmen.pack(fill="both", expand=True, padx=16, pady=14)
@@ -946,22 +964,21 @@ class App:
 
     # ---------------------------------------------------------------- Update-Hinweis
     def aussehen_wechseln(self, name: str) -> None:
-        """Farbsatz wählen: sofort anwenden und merken."""
+        """Farbsatz wählen — auch „Automatisch" (nach der Uhrzeit)."""
         from . import gestaltung as g
-        if name not in getattr(self, "_satz_namen", []):
-            return
-        schluessel = self._satz_schluessel[self._satz_namen.index(name)]
-        if getattr(self, "satz_var", None) is not None:
-            self.satz_var.set(name)      # auch bei Aufruf ohne Menü
-        g.farbsatz_setzen(schluessel)
-        try:
-            daten = lade_einstellungen()
-            daten["darstellung"] = schluessel
-            speichere_einstellungen(daten)
-        except Exception:
-            pass
-        # Alle Flächen nachziehen — auch die inneren Felder und Knöpfe.
+        if name == getattr(self, "_auto_name", "Automatisch"):
+            satz = g.farbsatz_nach_uhrzeit()
+            wert = "automatisch"
+        else:
+            satz = next((s for s, n in zip(self._satz_schluessel, self._satz_namen)
+                         if n == name), g.farbsatz_nach_uhrzeit())
+            wert = satz
+        daten = lade_einstellungen()
+        daten["darstellung"] = wert
+        speichere_einstellungen(daten)
+        g.farbsatz_setzen(satz)
         g.farbsatz_anwenden(self.wurzel)
+        self.zeichne() if hasattr(self, "zeichne") else None
 
     def _update_hinweis_bauen(self) -> None:
         """Legt den Hinweis-Knopf beim ersten Bedarf an (über dem Beenden-Knopf)."""
@@ -1233,7 +1250,8 @@ class App:
                                 self.t.get("keine_letzte", "Noch keine Datei geöffnet"))
             return
         from . import gestaltung as g
-        fenster, rahmen = self._dialog(self.t.get("k_letzte", "Letzte Dateien"))
+        fenster, rahmen = self._dialog(self.t.get("k_letzte", "Letzte Dateien"),
+                                       anhaengen=False)
         for eintrag in reversed(liste):
             pfad = Path(eintrag)
 
@@ -1331,7 +1349,8 @@ class App:
                                            "Noch keine geschwärzte Datei in der Ablage."))
             return
         from . import gestaltung as g
-        fenster, rahmen = self._dialog(self.t.get("k_ergebnisse", "Ergebnisse"))
+        fenster, rahmen = self._dialog(self.t.get("k_ergebnisse", "Ergebnisse"),
+                                       anhaengen=False)
         for datei in treffer:
             zeile = tk.Frame(rahmen, bg=g.FARBE_HINTERGRUND)
             zeile.pack(fill="x", pady=2)

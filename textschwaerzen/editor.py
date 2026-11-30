@@ -144,13 +144,18 @@ class Editor:
         # Werkzeugleiste, zwei Reihen
         leiste = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
         leiste.pack(fill="x")
+        self.werkzeug_knoepfe: dict[str, object] = {}
         for i, (wert, text) in enumerate(ARTEN.items()):
             # Runde Knöpfe wie im Hauptfenster (Julius, 29.11.2026: „wo sind die runden
             # knöpfe"). Vorher waren es eckige System-Knöpfe — der Editor sah dadurch
             # anders aus als die App.
-            g.RunderKnopf(leiste, text=text, breite=150,
-                          command=lambda w=wert: self.setze_werkzeug(w)   # type: ignore[misc]
-                          ).grid(row=i // 5, column=i % 5, padx=2, pady=2, sticky="ew")
+            # Seit 30.11.2026 wird der GEWÄHLTE Knopf hervorgehoben (hellere Fläche,
+            # kräftigerer Rand): „die werkzeugauswahl ist unübersichtlich" — man sah nicht,
+            # welches Werkzeug gilt.
+            knopf = g.RunderKnopf(leiste, text=text, breite=150,
+                                  command=lambda w=wert: self.setze_werkzeug(w))  # type: ignore[misc]
+            knopf.grid(row=i // 5, column=i % 5, padx=2, pady=2, sticky="ew")
+            self.werkzeug_knoepfe[wert] = knopf
 
         # Zweite Leiste: Stil fürs Verwischen, Schriftgröße, Stempel-Text
         extras = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
@@ -247,7 +252,9 @@ class Editor:
         self.fenster.bind("<BackSpace>", self.entferne_auswahl)
         self.fenster.bind("<Delete>", self.entferne_auswahl)
 
-        self.felder_schalten()
+        # setze_werkzeug statt felder_schalten: markiert beim Start auch den Knopf
+        # des voreingestellten Werkzeugs (Kasten).
+        self.setze_werkzeug(self.werkzeug)
         self.zeichne()
         # Großes Bild (Foto) gleich ganz zeigen — sonst sieht man nur einen Ausschnitt.
         self.einpassen()
@@ -282,6 +289,11 @@ class Editor:
     def setze_werkzeug(self, wert: str) -> None:
         self.werkzeug = wert
         self.felder_schalten()
+        # Sichtbar machen, welches Werkzeug gilt.
+        for name, knopf in getattr(self, "werkzeug_knoepfe", {}).items():
+            verfahren = getattr(knopf, "als_gewaehlt", None)
+            if verfahren:
+                verfahren(name == wert)
 
     def rad_zoomen(self, ereignis) -> None:
         """Mausrad: hoch = größer, runter = kleiner."""
@@ -348,14 +360,18 @@ class Editor:
 
     def starten(self, ereignis) -> None:
         x, y = self.bildpunkt(ereignis.x, ereignis.y)
-        # Zuerst die Griffe: liegen sie unter dem Zeiger, wird gezogen statt verschoben.
-        rand = self.griff_rand()
-        for nummer in range(len(self.dokument.formen[self.seite]) - 1, -1, -1):
-            form = self.dokument.formen[self.seite][nummer]
+        # GRIFFE nur an der AUSGEWÄHLTEN Form (30.11.2026). Vorher lagen die Griffe ALLER
+        # Formen unter dem Zeiger: Julius — „das objekt springt in der grösse wenn der
+        # inhalt bewegt wird". Wer ein Objekt anfassen wollte, traf den Endpunkt eines
+        # beliebigen anderen und vergrößerte es. Jetzt gilt: erst auswählen (Klick in die
+        # Form), dann an den sichtbaren Griffen ziehen. Trefferfläche 8 Bildschirmpunkte,
+        # umgerechnet in Bildpixel — dieselbe Größe wie der gezeichnete Griff.
+        if self.auswahl is not None:
+            form = self.dokument.formen[self.seite][self.auswahl]
+            rand = max(8, round(8 / self.zoom)) if self.zoom > 0 else 8
             for name, (gx, gy) in (("ende", (form.x2, form.y2)),
                                    ("anfang", (form.x1, form.y1))):
                 if (gx - x) ** 2 + (gy - y) ** 2 <= rand ** 2:
-                    self.auswahl = nummer
                     self.griff = name
                     self.zeichne()
                     return
@@ -380,7 +396,7 @@ class Editor:
                 form.x2, form.y2 = x, y
             else:
                 form.x1, form.y1 = x, y
-            self.zeichne()
+            self.zeichne_bald()
             return
         if self.auswahl is not None:
             # Objekt verschieben
@@ -390,7 +406,7 @@ class Editor:
             hoehe = form.y2 - form.y1
             form.x1, form.y1 = x - self.versatz[0], y - self.versatz[1]
             form.x2, form.y2 = form.x1 + breite, form.y1 + hoehe
-            self.zeichne()
+            self.zeichne_bald()
             return
         if self.start is None:
             return
@@ -403,12 +419,15 @@ class Editor:
             outline=ANZEIGE.get(self.werkzeug, "#000000"), width=2)
 
     def loslassen(self, ereignis) -> None:
+        # AUSWAHL BLEIBT STEHEN (30.11.2026). Vorher wurde sie beim Loslassen gelöscht —
+        # damit verschwanden auch die Griffe, und an einem Griff ziehen war praktisch
+        # unmöglich („das objekt springt in der grösse"). Jetzt: Auswahl und Griffe
+        # bleiben; abgewählt wird mit einem Klick auf freie Fläche.
         if self.griff is not None:
             self.griff = None   # type: ignore[assignment]
             self.zeichne()
             return
         if self.auswahl is not None:
-            self.auswahl = None
             self.zeichne()
             return
         if self.start is None:
@@ -451,6 +470,9 @@ class Editor:
         else:
             self.dokument.formen[self.seite].append(
                 Form(self.werkzeug, x1, y1, x2, y2, farbe=farbe, dicke=dicke, feld=feld))
+        # Die neue Form gleich auswählen: ihre Griffe sind dann sichtbar, und ein
+        # zweiter Zug am Ende dreht sie, statt eine neue zu zeichnen.
+        self.auswahl = len(self.dokument.formen[self.seite]) - 1
         self.zeichne()
 
     def entferne_auswahl(self, _ereignis=None) -> None:
@@ -498,13 +520,36 @@ class Editor:
 
     # ---------------------------------------------------------------- Anzeige
 
+    def zeichne_bald(self) -> None:
+        """Neuzeichnen gebündelt — mehrere Mausbewegungen ergeben EIN Bild.
+
+        Anlaß 30.11.2026: „der pfeil ruckelt beim drehen". Bei jeder Mausbewegung wurde
+        sofort das ganze Bild neu gezeichnet; die Ereignisse kamen schneller, als das
+        Zeichnen fertig war. Jetzt wird höchstens einmal je Leerlauf gezeichnet.
+        """
+        if getattr(self, "_zeichnen_geplant", False):
+            return
+        self._zeichnen_geplant = True
+        self.leinwand.after_idle(self._zeichne_jetzt)
+
+    def _zeichne_jetzt(self) -> None:
+        self._zeichnen_geplant = False
+        self.zeichne()
+
     def zeichne(self) -> None:
         if getattr(self, "zoom_text", None) is not None:
             self.zoom_text.set("%d %%" % round(self.zoom * 100))
         bild = self.dokument.seiten[self.seite]
         breite = max(1, int(bild.width * self.zoom))
         hoehe = max(1, int(bild.height * self.zoom))
-        klein = bild.resize((breite, hoehe), Image.LANCZOS)
+        # Zwischenspeicher (30.11.2026): Julius — „der pfeil ruckelt beim drehen".
+        # Gemessen kostete EIN Neuzeichnen 36–50 ms; bei jeder Mausbewegung war das
+        # sichtbar. Das Verkleinern des Fotos (LANCZOS) ist der teure Teil und ändert
+        # sich nur bei Zoom oder Seitenwechsel — also einmal rechnen, dann wiederverwenden.
+        schluessel = (self.seite, round(self.zoom, 4), breite, hoehe)
+        if getattr(self, "_basis", None) is None or self._basis[0] != schluessel:
+            self._basis = (schluessel, bild.resize((breite, hoehe), Image.LANCZOS))
+        klein = self._basis[1]
         formen = [
             Form(f.art, int(f.x1 * self.zoom), int(f.y1 * self.zoom),
                  int(f.x2 * self.zoom), int(f.y2 * self.zoom),

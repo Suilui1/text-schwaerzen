@@ -1,3 +1,27 @@
+# Text schwärzen 2.10.16
+
+## Was 2.10.16 ändert — sechs Punkte aus Julius' Prüfung
+
+- **„Text schwärzen" mit Umlaut, und der Name wechselt nicht mehr mit der Sprache.** Das
+  Fenster hieß je nach Sprache „Redact text", „Ocultar texto" …; im Ordner stand
+  „Text-schwaerzen.app". Jetzt: Fenstertitel und Ordnername **immer „Text schwärzen.app"**
+  (das Paket legt ASCII ab und benennt im `postinstall` um). Es gibt nur **eine** App —
+  die native Swift-Fassung wird nicht mehr angeboten.
+- **„Beim Aussehen fehlt die Automatik":** „Automatisch" ist jetzt der erste Eintrag und
+  folgt der Uhrzeit (die Einstellung dafür gab es längst, nur nicht in der Liste).
+- **„Der Pfeil ruckelt beim Drehen":** gemessen kostete ein Neuzeichnen 36–50 ms. Jetzt
+  wird das verkleinerte Bild zwischengespeichert (25 %: 4,6 ms, 8 %: 0,7 ms) und
+  Mausbewegungen werden gebündelt gezeichnet (`after_idle`).
+- **„Das Objekt springt in der Größe":** Die Griffe ALLER Formen lagen unter dem Zeiger —
+  wer ein Objekt anfassen wollte, traf den Endpunkt eines anderen. Jetzt: erst auswählen,
+  dann an den sichtbaren Griffen ziehen (8 Bildschirmpunkte); Verschieben ändert die
+  Größe nicht mehr. Die Auswahl bleibt nach dem Loslassen stehen.
+- **„Die Werkzeugauswahl ist unübersichtlich":** Der gewählte Werkzeugknopf ist jetzt
+  hervorgehoben (hellere Fläche, kräftigerer Rand); ausgeschaltete Felder sind deutlich
+  grau (Farbe zur Hälfte mit dem Hintergrund gemischt).
+- **„Das zuletzt bearbeitet Fenster bewegt sich mit":** Listenfenster waren `transient` —
+  auf macOS folgen sie dem Hauptfenster. Listen hängen jetzt nicht mehr daran.
+
 # Text schwärzen 2.10.15
 
 ## Was 2.10.15 ändert

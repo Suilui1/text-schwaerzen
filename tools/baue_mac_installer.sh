@@ -88,6 +88,9 @@ if [ "\$QUELLE" != "\$ZIELNAME" ] && [ -d "\$QUELLE" ]; then
   if [ -d "\$ZIELNAME" ]; then
     ALT=\$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "\$ZIELNAME/Contents/Info.plist" 2>/dev/null || echo "?")
     NEU=\$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "\$QUELLE/Contents/Info.plist" 2>/dev/null || echo "?")
+    # Erlaubt ist das Ersetzen UNSERER Apps (de.julius-k.text…, z. B. der alten
+    # Tk-Fassung 2.10.10 mit noch alter Kennung). Fremde Apps werden nie gelöscht.
+    case "\$ALT" in de.julius-k.text*) ALT="\$NEU" ;; esac
     if [ "\$ALT" != "\$NEU" ] && [ "\$ALT" != "?" ]; then
       echo "ABBRUCH: \$ZIELNAME gehört einer anderen App (Kennung \$ALT, dieses Paket: \$NEU)."
       echo "  Es wird nichts gelöscht. Bitte den Ordner von Hand entfernen und neu installieren."

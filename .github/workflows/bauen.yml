@@ -319,7 +319,10 @@ jobs:
           # übersehen — Julius fragte zu Recht nach. Jetzt ist es hier die einzige Quelle.
           FASSUNG=$(python3 -c "import re,pathlib; print(re.search(r'__fassung__ = \"([^\"]+)\"', pathlib.Path('textschwaerzen/__init__.py').read_text(encoding='utf-8')).group(1))")
           echo "Fassung: $FASSUNG"
-          bash tools/baue_mac_installer.sh "dist/Text-schwaerzen.app" "$GITHUB_WORKSPACE" "$FASSUNG"
+          # Nutzlast ohne Umlaut (pkgbuild kann keine), nach der Installation „Text schwärzen.app"
+          # — Julius: „die app soll text schwärzen heissen, mit umlaut". Eine App, ein Name.
+          bash tools/baue_mac_installer.sh "dist/Text-schwaerzen.app" "$GITHUB_WORKSPACE" \
+            "$FASSUNG" "Text schwaerzen.app" "Text schwärzen.app"
 
       # Linux wird hier auch AUSGEFÜHRT, nicht nur gebaut (24.11.2026). Bisher galt die
       # Fassung als „gebaut, aber nie gelaufen" — Julius fragte zu Recht nach Win und Linux.

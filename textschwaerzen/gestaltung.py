@@ -135,6 +135,19 @@ def waehle_skala(dpi, bildschirm_hoehe: int, rand: int = 90) -> float:
 
 
 # ---------------------------------------------------------------- Flächen zeichnen
+def mischen(a: str, b: str, anteil: float) -> str:
+    """Mischt zwei Farben (#rrggbb) — für „aus" in hellen und dunklen Farbsätzen."""
+    def teile(farbe):
+        farbe = farbe.lstrip("#")
+        return [int(farbe[i:i + 2], 16) for i in (0, 2, 4)]
+
+    if not (a.startswith("#") and b.startswith("#")):
+        return a
+    ra, rb = teile(a), teile(b)
+    return "#" + "".join("%02x" % round(x * (1 - anteil) + y * anteil)
+                          for x, y in zip(ra, rb))
+
+
 def _abstand(px, py, breite, hoehe, r, i):
     """Signierter Abstand zur gerundeten Form (0 = auf dem Rand, innen negativ)."""
     halb_b = breite / 2 - r - i
@@ -227,6 +240,7 @@ class RunderKnopf:
         self._gedrueckt = False
         self._ueber = False
         self._fokus = False
+        self._gewaehlt = False
         self._plan = None
 
         zeilen = str(text).split("\n")
@@ -309,7 +323,9 @@ class RunderKnopf:
         breite = c.winfo_width() or self._breite
         hoehe = c.winfo_height() or self._hoehe
         flaeche = self.flaeche
-        staerke = 2 if (self._haupt or self._fokus) else 1
+        staerke = 2 if (self._haupt or self._fokus or self._gewaehlt) else 1
+        if self._gewaehlt and not self._gedrueckt:
+            flaeche = FARBE_LISTE          # gewählter Knopf: hellere Fläche
         if self._gedrueckt:
             flaeche = FARBE_LISTE
         rand = self.rand
@@ -347,6 +363,17 @@ class RunderKnopf:
         self.rand = FARBE_SCHRIFT if self._haupt else FARBE_RAHMEN
         self.schrift = FARBE_LEISE if self._state == "disabled" else FARBE_SCHRIFT
         self._zeichne()
+
+    def als_gewaehlt(self, an: bool) -> None:
+        """Zeigt an, ob dieser Knopf der GERADE GEWÄHLTE ist (30.11.2026).
+
+        Julius: „die werkzeugauswahl ist unübersichtlich". Man konnte nicht sehen,
+        welches Werkzeug gilt — die Knöpfe sahen alle gleich aus.
+        """
+        if self._gewaehlt == an:
+            return
+        self._gewaehlt = an
+        self._plane_zeichnen()
 
     def _fokus_setzen(self, an: bool) -> None:
         if self._fokus == an:
@@ -548,9 +575,14 @@ class RundeAuswahl:
                             master=c)
         c.create_image(0, 0, image=bild, anchor="nw")
         c._bild = bild
-        # Aus ist Aus: graue Schrift und grauer Pfeil, damit man sieht, was gilt.
-        schriftfarbe = FARBE_LEISE if self._state == "disabled" else FARBE_SCHRIFT
-        pfeilfarbe = FARBE_RAHMEN if self._state == "disabled" else FARBE_LEISE
+        # Aus ist Aus (30.11.2026): Julius — „nicht sinnvolle knöpfe bei werkzeugauswahl
+        # sollen ausgegraut sein". FARBE_LEISE war zu nah an der normalen Schrift; jetzt
+        # wird sie zur Hälfte mit dem Hintergrund gemischt — in jedem Farbsatz deutlich
+        # blasser, aber noch lesbar.
+        aus = mischen(FARBE_LEISE, FARBE_HINTERGRUND, 0.5)
+        schriftfarbe = aus if self._state == "disabled" else FARBE_SCHRIFT
+        pfeilfarbe = mischen(FARBE_RAHMEN, FARBE_HINTERGRUND, 0.4) \
+            if self._state == "disabled" else FARBE_LEISE
         c.create_text(12, hoehe / 2, text=self.variable.get(), fill=schriftfarbe,
                       anchor="w")
         c.create_polygon(breite - 16, hoehe / 2 - 2, breite - 8, hoehe / 2 - 2,
