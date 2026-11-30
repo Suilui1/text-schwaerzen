@@ -990,11 +990,15 @@ class MainActivity : AppCompatActivity() {
                     .setTitle(name)
                     .setItems(arrayOf(Texte.t("oeffnen"), Texte.t("im_ordner"), Texte.t("aus_liste"), Texte.t("loeschen"))) { _, was ->
                         if (was == 0) {
-                            oeffneExtern(uri, when (stuecke[0]) {
-                                "pdf-aus" -> "application/pdf"
-                                "text-aus" -> "text/plain"
-                                else -> "image/png"
-                            })
+                            // AUCH HIER im Programm öffnen (1.12.2026). Dies ist die Liste
+                            // »Ergebnisse« — sie hatte einen EIGENEN Aufruf und schickte
+                            // weiter an fremde Apps. Im Emulator gemessen: »Öffnen« startete
+                            // Google Photos, obwohl der Editor gemeint ist.
+                            when (stuecke[0]) {
+                                "text-aus" -> textGewaehlt(uri)
+                                "pdf-aus" -> oeffneImEditor(uri, "pdf")
+                                else -> oeffneImEditor(uri, "bild")
+                            }
                         } else if (was == 1) {
                             ordnerZeigen(uri)
                           } else if (was == 2) {
