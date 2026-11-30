@@ -361,7 +361,7 @@ jobs:
         run: |
           FASSUNG=$(python3 -c "import re,pathlib; print(re.search(r'__fassung__ = \"([^\"]+)\"', pathlib.Path('textschwaerzen/__init__.py').read_text(encoding='utf-8')).group(1))")
           echo "Fassung: $FASSUNG"
-          P="dist/Text-schwaerzen.app/Contents/Info.plist"
+          P="dist/Text-schwaerzen-Plus.app/Contents/Info.plist"
           for schluessel in CFBundleShortVersionString CFBundleVersion; do
             /usr/libexec/PlistBuddy -c "Set :$schluessel $FASSUNG" "$P" 2>/dev/null \
               || /usr/libexec/PlistBuddy -c "Add :$schluessel string $FASSUNG" "$P"
@@ -382,7 +382,7 @@ jobs:
           # benannte um. Jetzt tragen ZIP und DMG denselben Namen wie das PKG.
           # pkgbuild kann keine Umlaute in der Nutzlast — das Skript kopiert sie deshalb
           # unter ASCII-Namen hinein und benennt beim Installieren um.
-          mv "dist/Text-schwaerzen.app" "dist/Text schwärzen Plus.app"
+          mv "dist/Text-schwaerzen-Plus.app" "dist/Text schwärzen Plus.app"
           ls -d dist/*.app
 
       - name: macOS-App ad-hoc signieren
@@ -515,20 +515,20 @@ jobs:
           $iscc = Get-ChildItem "C:\Program Files (x86)","C:\Program Files" -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $iscc) { throw "ISCC.exe nicht gefunden" }
           & $iscc.FullName "/DAppVersion=$((Select-String -Path textschwaerzen/__init__.py -Pattern '__fassung__ = "([^"]+)"').Matches[0].Groups[1].Value)" "tools\windows.iss"
-          if (-not (Test-Path "dist-installer\Text-schwaerzen-windows-setup.exe")) {
+          if (-not (Test-Path "dist-installer\Text-schwaerzen-Plus-windows-setup.exe")) {
             throw "Setup wurde nicht gebaut"
           }
           Write-Host "Setup gebaut"
 
           # PROBE: still installieren, Programmdatei und Verknüpfung nachsehen
           $ziel = Join-Path $env:TEMP "probe-install"
-          Start-Process -FilePath "dist-installer\Text-schwaerzen-windows-setup.exe" `
+          Start-Process -FilePath "dist-installer\Text-schwaerzen-Plus-windows-setup.exe" `
             -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$ziel","/TASKS=desktopicon" -Wait
           $name = "Text schw" + [char]0xE4 + "rzen.exe"
           if (-not (Test-Path (Join-Path $ziel $name))) { throw "Programmdatei fehlt nach der Installation: $name" }
           if (-not (Test-Path (Join-Path $ziel "tessdata\deu.traineddata"))) { throw "Sprachdatei fehlt im Installationsordner" }
           Write-Host "Probe: Programm und Sprachdatei installiert"
-          $verkn = Join-Path ([Environment]::GetFolderPath("Desktop")) "Text schwärzen.lnk"
+          $verkn = Join-Path ([Environment]::GetFolderPath("Desktop")) "Text schwärzen Plus.lnk"
           if (Test-Path $verkn) { Write-Host "Probe: Desktop-Verknüpfung vorhanden" } else { Write-Host "Hinweis: keine Desktop-Verknüpfung (Aufgabe evtl. nicht gesetzt)" }
           # Aufräumen: wieder deinstallieren
           $uninst = Join-Path $ziel "unins000.exe"
@@ -537,8 +537,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.system == 'windows'
         with:
-          name: Text-schwaerzen-windows-setup
-          path: dist-installer/Text-schwaerzen-windows-setup.exe
+          name: Text-schwaerzen-Plus-windows-setup
+          path: dist-installer/Text-schwaerzen-Plus-windows-setup.exe
           retention-days: 1
 
   pruefen:
