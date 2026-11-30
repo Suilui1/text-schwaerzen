@@ -93,7 +93,7 @@ class Editor:
         self.zielpunkt: tuple[int, int] | None = None
 
         self.fenster = tk.Toplevel()
-        self.fenster.title("Markieren — " + pfad.name)
+        self.fenster.title("Markieren — " + pfad.name + " · Text schwärzen Plus")
         # Maße aus dem BILDSCHIRM, nicht fest (29.11.2026): „1100x760" paßte auf einem
         # 1366x768-Rechner nicht — die oberen Knopfreihen und die untere Zeile waren
         # abgeschnitten, und keine Prüfung hatte die Fenstermaße je angesehen.

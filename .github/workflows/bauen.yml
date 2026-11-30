@@ -41,9 +41,9 @@ jobs:
           A="${{ inputs.systeme }}"
           [ -z "$A" ] && A="alle"
           echo "Bauumfang: $A"
-          MAC='{"system":"macos","runner":"macos-latest","paket":"Text-schwaerzen-macos-rechner.zip"}'
-          WIN='{"system":"windows","runner":"windows-latest","paket":"Text-schwaerzen-windows.zip"}'
-          LIN='{"system":"linux","runner":"ubuntu-latest","paket":"Text-schwaerzen-linux.tar.gz"}'
+          MAC='{"system":"macos","runner":"macos-latest","paket":"Text-schwaerzen-Plus-macos-rechner.zip"}'
+          WIN='{"system":"windows","runner":"windows-latest","paket":"Text-schwaerzen-Plus-windows.zip"}'
+          LIN='{"system":"linux","runner":"ubuntu-latest","paket":"Text-schwaerzen-Plus-linux.tar.gz"}'
           LISTE=""
           for S in macos windows linux; do
             if [ "$A" = "alle" ] || [ "$A" = "$S" ]; then
@@ -205,7 +205,7 @@ jobs:
           # diese Skriptdatei als Windows-1252, ein »ä« im Befehl käme als »Ã¤« an —
           # gemessen am Paket vom 30.11.2026. Deshalb hier ASCII und danach [char]0xE4.
           # Fenstersymbol zusätzlich über --add-data icon.png (Fenster- und Taskleiste).
-          pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen" `
+          pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen-Plus" `
             --icon "vorlage\icon.ico" `
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client `
             --collect-data certifi `
@@ -225,7 +225,7 @@ jobs:
           else
             SYMBOL="vorlage/icon.png"
           fi
-          pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen" \
+          pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen-Plus" \
             --icon "$SYMBOL" \
             --add-data "vorlage/icon.png:." \
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client \
@@ -239,12 +239,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path paket | Out-Null
           # Umlaut ohne Literal bilden (PowerShell 5.1 liest die Datei als Windows-1252;
           # ein geschriebenes »ä« käme als »Ã¤« an). [char]0xE4 ist das ä.
-          $appName = "Text schw" + [char]0xE4 + "rzen.exe"
-          if (Test-Path "dist\Text-schwaerzen.exe") {
-            Copy-Item "dist\Text-schwaerzen.exe" ("paket\" + $appName)
+          $appName = "Text schw" + [char]0xE4 + "rzen Plus.exe"
+          if (Test-Path "dist\Text-schwaerzen-Plus.exe") {
+            Copy-Item "dist\Text-schwaerzen-Plus.exe" ("paket\" + $appName)
             Write-Host "App im Paket: $appName"
           } else {
-            Write-Error "dist\Text-schwaerzen.exe fehlt"
+            Write-Error "dist\Text-schwaerzen-Plus.exe fehlt"
             exit 1
           }
           Copy-Item -Recurse tessdata paket\tessdata
@@ -275,7 +275,7 @@ jobs:
       - name: Zusammenpacken (Linux)
         if: matrix.system == 'linux'
         run: |
-          mkdir -p paket && cp "dist/Text-schwaerzen" paket/
+          mkdir -p paket && cp "dist/Text-schwaerzen-Plus" paket/
           cp -r tessdata paket/ && cp README.md paket/
           tar -czf "${{ matrix.paket }}" -C paket .
 
@@ -286,37 +286,37 @@ jobs:
         if: matrix.system == 'linux'
         run: |
           set -e
-          ORDNER="Text-schwaerzen-Linux-Installer"
+          ORDNER="Text-schwaerzen-Plus-Linux-Installer"
           rm -rf "$ORDNER" && mkdir -p "$ORDNER"
           cp linux/installieren.sh "$ORDNER/"
           cp -R textschwaerzen start.py README.md LICENSE "$ORDNER/" 2>/dev/null || true
           cp vorlage/symbol.png "$ORDNER/symbol.png" 2>/dev/null || true
-          tar -czf "Text-schwaerzen-linux-installer.tar.gz" "$ORDNER"
-          echo "Installer: $(du -h Text-schwaerzen-linux-installer.tar.gz | cut -f1)"
+          tar -czf "Text-schwaerzen-Plus-linux-installer.tar.gz" "$ORDNER"
+          echo "Installer: $(du -h Text-schwaerzen-Plus-linux-installer.tar.gz | cut -f1)"
 
       - name: Linux-Debian-Paket bauen
         if: matrix.system == 'linux'
         run: |
           set -e
           rm -rf deb
-          mkdir -p deb/DEBIAN deb/usr/lib/text-schwaerzen deb/usr/bin deb/usr/share/applications deb/usr/share/pixmaps
+          mkdir -p deb/DEBIAN deb/usr/lib/text-schwaerzen-plus deb/usr/bin deb/usr/share/applications deb/usr/share/pixmaps
           # Symbol in das Paket (30.11.2026): Julius — »app zeigt kein symbol«. Die
           # Menüdatei hatte gar kein Icon=, und es lag auch kein Bild im Paket.
-          cp vorlage/icon.png deb/usr/share/pixmaps/text-schwaerzen.png
-          cp -R textschwaerzen start.py README.md LICENSE deb/usr/lib/text-schwaerzen/ 2>/dev/null || true
-          cat > deb/usr/bin/text-schwaerzen <<'START'
+          cp vorlage/icon.png deb/usr/share/pixmaps/text-schwaerzen-plus.png
+          cp -R textschwaerzen start.py README.md LICENSE deb/usr/lib/text-schwaerzen-plus/ 2>/dev/null || true
+          cat > deb/usr/bin/text-schwaerzen-plus <<'START'
           #!/bin/sh
-          cd /usr/lib/text-schwaerzen || exit 1
+          cd /usr/lib/text-schwaerzen-plus || exit 1
           exec python3 -m textschwaerzen "$@"
           START
-          chmod 755 deb/usr/bin/text-schwaerzen
-          cat > deb/usr/share/applications/text-schwaerzen.desktop <<'MENUE'
+          chmod 755 deb/usr/bin/text-schwaerzen-plus
+          cat > deb/usr/share/applications/text-schwaerzen-plus.desktop <<'MENUE'
           [Desktop Entry]
           Type=Application
-          Name=Text schwärzen
+          Name=Text schwärzen Plus
           Comment=Text in Bildern, PDFs und Textdateien unkenntlich machen
-          Exec=text-schwaerzen
-          Icon=text-schwaerzen
+          Exec=text-schwaerzen-plus
+          Icon=text-schwaerzen-plus
           Terminal=false
           Categories=Utility;Graphics;
           MENUE
@@ -327,7 +327,7 @@ jobs:
             pathlib.Path('textschwaerzen/__init__.py').read_text(encoding='utf-8')).group(1))")
           echo "Fassung im Paket: $FASSUNG"
           cat > deb/DEBIAN/control <<CONTROL
-          Package: text-schwaerzen
+          Package: text-schwaerzen-plus
           Version: $FASSUNG
           Section: utils
           Priority: optional
@@ -339,18 +339,18 @@ jobs:
            Schwärzt erkannten Text auf dem Gerät, ohne Netz und ohne Konto.
            PDFs werden seitenweise als Bild neu geschrieben.
           CONTROL
-          dpkg-deb --build deb "Text-schwaerzen-linux.deb"
-          echo "Debian-Paket: $(du -h Text-schwaerzen-linux.deb | cut -f1)"
+          dpkg-deb --build deb "Text-schwaerzen-Plus-linux.deb"
+          echo "Debian-Paket: $(du -h Text-schwaerzen-Plus-linux.deb | cut -f1)"
 
       # Die zwei neuen Linux-Dateien müssen als Artefakt bereitliegen, sonst kommen sie
       # nicht in die Veröffentlichung (der Veröffentlichungs-Auftrag sammelt `pakete/`).
       - uses: actions/upload-artifact@v4
         if: matrix.system == 'linux'
         with:
-          name: Text-schwaerzen-linux-installer.tar.gz
+          name: Text-schwaerzen-Plus-linux-installer.tar.gz
           path: |
-            Text-schwaerzen-linux-installer.tar.gz
-            Text-schwaerzen-linux.deb
+            Text-schwaerzen-Plus-linux-installer.tar.gz
+            Text-schwaerzen-Plus-linux.deb
           retention-days: 1
 
       - name: macOS-App kennzeichnen (Fassung und Buendelkennung)
@@ -382,7 +382,7 @@ jobs:
           # benannte um. Jetzt tragen ZIP und DMG denselben Namen wie das PKG.
           # pkgbuild kann keine Umlaute in der Nutzlast — das Skript kopiert sie deshalb
           # unter ASCII-Namen hinein und benennt beim Installieren um.
-          mv "dist/Text-schwaerzen.app" "dist/Text schwärzen.app"
+          mv "dist/Text-schwaerzen.app" "dist/Text schwärzen Plus.app"
           ls -d dist/*.app
 
       - name: macOS-App ad-hoc signieren
@@ -393,14 +393,14 @@ jobs:
         run: |
           # Finder-Metadaten entfernen, sonst meckert codesign:
           # „resource fork, Finder information, or similar detritus not allowed".
-          xattr -cr "dist/Text schwärzen.app" || true
-          codesign --force --deep --sign - "dist/Text schwärzen.app" || true
-          codesign --verify --deep --strict "dist/Text schwärzen.app" || true
+          xattr -cr "dist/Text schwärzen Plus.app" || true
+          codesign --force --deep --sign - "dist/Text schwärzen Plus.app" || true
+          codesign --verify --deep --strict "dist/Text schwärzen Plus.app" || true
 
       - name: Zusammenpacken (macOS)
         if: matrix.system == 'macos'
         run: |
-          mkdir -p paket && cp -R "dist/Text schwärzen.app" paket/
+          mkdir -p paket && cp -R "dist/Text schwärzen Plus.app" paket/
           # Die Sprachdateien stecken im Programm (--add-data). Ein zweiter Ordner daneben
           # wäre doppelt und würde nur verwirren (29.11.2026 im DMG gesehen).
           cp README.md paket/
@@ -422,8 +422,8 @@ jobs:
           echo "Fassung: $FASSUNG"
           # Nutzlast ohne Umlaut (pkgbuild kann keine), nach der Installation „Text schwärzen.app"
           # — Julius: „die app soll text schwärzen heissen, mit umlaut". Eine App, ein Name.
-          bash tools/baue_mac_installer.sh "dist/Text schwärzen.app" "$GITHUB_WORKSPACE" \
-            "$FASSUNG" "Text schwaerzen.app" "Text schwärzen.app"
+          bash tools/baue_mac_installer.sh "dist/Text schwärzen Plus.app" "$GITHUB_WORKSPACE" \
+            "$FASSUNG" "Text schwaerzen Plus.app" "Text schwärzen Plus.app"
 
       # Linux wird hier auch AUSGEFÜHRT, nicht nur gebaut (24.11.2026). Bisher galt die
       # Fassung als „gebaut, aber nie gelaufen" — Julius fragte zu Recht nach Win und Linux.
@@ -695,13 +695,13 @@ jobs:
             pakete/Text-schwaerzen-*.zip
             pakete/Text-schwaerzen-macos.dmg
             pakete/Text-schwaerzen-macos.pkg
-            pakete/Text-schwaerzen-linux.tar.gz
-            pakete/Text-schwaerzen-linux-installer.tar.gz
-            pakete/Text-schwaerzen-linux.deb
+            pakete/Text-schwaerzen-Plus-linux.tar.gz
+            pakete/Text-schwaerzen-Plus-linux-installer.tar.gz
+            pakete/Text-schwaerzen-Plus-linux.deb
             pakete/Text-schwaerzen-android.apk
             # Der Windows-INSTALLER fehlte in dieser Liste (30.11.2026): er lag als
             # eigener Artefakt-Auftrag vor und kam deshalb nie an ein Release.
-            pakete/Text-schwaerzen-windows-setup.exe
+            pakete/Text-schwaerzen-Plus-windows-setup.exe
             # Funktionsbilder für die Übersicht
             notizen/bilder/beta1-fenster.png
             notizen/bilder/beta1-ergebnis.png

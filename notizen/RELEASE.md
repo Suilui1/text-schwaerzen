@@ -1,3 +1,13 @@
+# Text schwärzen Plus 2.10.26
+
+## Was 2.10.26 ändert
+
+- **Neuer Name: „Text schwärzen Plus".** Julius vor der Veröffentlichung: »die app sollte
+  "Text schwärzen Plus" heissen«. Geändert an allen Stellen: Fenstertitel, Info-Fenster,
+  Mac-Bündel (ZIP/DMG/PKG), Windows-EXE und Installer, Linux-Menü und `.deb`, Android-Label.
+- **Ablauf-Animation für die Vorschau**: `notizen/bilder/beta1-ablauf.gif` (10 Bilder,
+  39 KB), erzeugt aus `zeichne_formen` — demselben Weg, mit dem die App schreibt.
+
 # Text schwärzen 2.10.25
 
 ## Was 2.10.25 ändert

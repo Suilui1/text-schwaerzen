@@ -7,17 +7,17 @@
 ; Datei ist UTF-8 MIT BOM — Inno liest die Umlaute sonst falsch (der Fehler von heute).
 [Setup]
 AppId={{7A2C1F4E-9E41-4C7E-9C1B-3F6E2D8A5B10}
-AppName=Text schwärzen
+AppName=Text schwärzen Plus
 AppVersion={#AppVersion}
-AppVerName=Text schwärzen {#AppVersion}
+AppVerName=Text schwärzen Plus {#AppVersion}
 AppPublisher=Julius Krause
-DefaultDirName={autopf}\Text schwärzen
-DefaultGroupName=Text schwärzen
+DefaultDirName={autopf}\Text schwärzen Plus
+DefaultGroupName=Text schwärzen Plus
 DisableProgramGroupPage=yes
 OutputDir=..\dist-installer
-OutputBaseFilename=Text-schwaerzen-windows-setup
+OutputBaseFilename=Text-schwaerzen-Plus-windows-setup
 SetupIconFile=..\vorlage\icon.ico
-UninstallDisplayIcon={app}\Text schwärzen.exe
+UninstallDisplayIcon={app}\Text schwärzen Plus.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -37,10 +37,10 @@ Name: "desktopicon"; Description: "Eine Verknüpfung auf dem Schreibtisch anlege
 Source: "..\paket\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\Text schwärzen"; Filename: "{app}\Text schwärzen.exe"
-Name: "{group}\Text schwärzen entfernen"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Text schwärzen"; Filename: "{app}\Text schwärzen.exe"; Tasks: desktopicon
+Name: "{group}\Text schwärzen Plus"; Filename: "{app}\Text schwärzen Plus.exe"
+Name: "{group}\Text schwärzen Plus entfernen"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\Text schwärzen Plus"; Filename: "{app}\Text schwärzen Plus.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Text schwärzen.exe"; Description: "Text schwärzen jetzt starten"; \
+Filename: "{app}\Text schwärzen Plus.exe"; Description: "Text schwärzen Plus jetzt starten"; \
     Flags: nowait postinstall skipifsilent

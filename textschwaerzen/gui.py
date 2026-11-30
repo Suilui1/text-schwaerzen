@@ -61,13 +61,13 @@ TEXTE = {
     "update_aktuell": "Das ist die neueste Fassung (%s).",
     "update_neuer": "Neu veröffentlicht: %s\n\nDiese Fassung ist %s.\n\nZur Veröffentlichung?",
     "update_knoepfe": "In diesem Programm gibt es eine Schaltfläche dafür.",
-    "info_text": "Text schwärzen — was die App tut\n\nSchwärzt Text in Bildern, PDFs und Textdateien. Alles geschieht auf diesem Rechner; nichts wird verschickt.\n\nERKENNUNG\nTesseract mit deutscher Sprachdatei. Weitere Sprachen über eine eigene Sprachdatei (tessdata).\n\nSCHWÄRZEN\n· Nur Adressen und Namen — nach Regeln (E-Mail, Telefon, IBAN, Adressen, Buchungsnummern)\n· Alles — jede erkannte Zeile\n· Nur markierte Wörter — Wörter ankreuzen\n· Rahmen ziehen — Bereich selbst bestimmen\n· Markieren von Hand — Rechtecke, Stempel, Stile\n\nBEI PDFS\nJede Seite wird als Bild gerendert und neu geschrieben. Der Text ist danach nicht mehr markierbar oder kopierbar.\n\nGRENZE\nEin Blick auf das Ergebnis bleibt nötig. Namen ohne Adresse oder Nummer erkennt die Automatik nicht sicher.\n\nQuelltext: github.com/Suilui1/text-schwaerzen",
+    "info_text": "Text schwärzen Plus — was die App tut\n\nSchwärzt Text in Bildern, PDFs und Textdateien. Alles geschieht auf diesem Rechner; nichts wird verschickt.\n\nERKENNUNG\nTesseract mit deutscher Sprachdatei. Weitere Sprachen über eine eigene Sprachdatei (tessdata).\n\nSCHWÄRZEN\n· Nur Adressen und Namen — nach Regeln (E-Mail, Telefon, IBAN, Adressen, Buchungsnummern)\n· Alles — jede erkannte Zeile\n· Nur markierte Wörter — Wörter ankreuzen\n· Rahmen ziehen — Bereich selbst bestimmen\n· Markieren von Hand — Rechtecke, Stempel, Stile\n\nBEI PDFS\nJede Seite wird als Bild gerendert und neu geschrieben. Der Text ist danach nicht mehr markierbar oder kopierbar.\n\nGRENZE\nEin Blick auf das Ergebnis bleibt nötig. Namen ohne Adresse oder Nummer erkennt die Automatik nicht sicher.\n\nQuelltext: github.com/Suilui1/text-schwaerzen",
     'satz_tag': 'Tag',
     'satz_abend': 'Abend',
     'satz_nacht': 'Nacht',
     'satz_neutral': 'Kunstlicht neutral',
     'satz_warm': 'Kunstlicht warm',
-    "titel": "Text schwärzen",
+    "titel": "Text schwärzen Plus",
     "wie_vorgehen": "Wie vorgehen?",
     "was_schwaerzen": "Was schwärzen?",
     "k_auto": "Automatisch schwärzen",
@@ -745,7 +745,7 @@ class App:
         /private/var/folders/…/_MEI…«. Jetzt wird das Fenster abgeräumt und
         mit der neuen Sprache neu gebaut: kein zweiter Prozeß, kein Pfad-Problem."""
 
-        self.wurzel.title("Text schwärzen")
+        self.wurzel.title("Text schwärzen Plus")
         # Fenstersymbol (30.11.2026): Julius — »kein app symbol sichtbar«. Unter Windows
         # trug nur die EXE das Blütenbild; Fensterleiste und Taskleiste zeigten das
         # Tk-Standardsymbol. Jetzt bekommt das Fenster dasselbe Bild auf allen Systemen.
@@ -910,7 +910,7 @@ class App:
         # Alles im Fenster abräumen und neu bauen (die Farbe kommt aus _bauen).
         for kind in self.wurzel.winfo_children():
             kind.destroy()
-        self.wurzel.title("Text schwärzen")
+        self.wurzel.title("Text schwärzen Plus")
         self._bauen()
         self.wurzel.update_idletasks()
 
@@ -958,7 +958,7 @@ class App:
         # Fester Name (30.11.2026): Julius — »verändert sich der angezeigte app name mit
         # der sprachauswahl?« Ja: hier stand self.t["titel"] (auf Spanisch »Ocultar texto«),
         # während Fenster und Ordner längst »Text schwärzen« heißen.
-        self._klein(rahmen, "Text schwärzen · " + str(fassung), gross=True).pack(anchor="w")
+        self._klein(rahmen, "Text schwärzen Plus · " + str(fassung), gross=True).pack(anchor="w")
         text = tk.Text(rahmen, wrap="word", width=64, height=18, relief="flat", bd=0,
                        bg=g.FARBE_LISTE, fg=g.FARBE_SCHRIFT, insertbackground=g.FARBE_SCHRIFT,
                        highlightthickness=0, font=g.schrift(11))
