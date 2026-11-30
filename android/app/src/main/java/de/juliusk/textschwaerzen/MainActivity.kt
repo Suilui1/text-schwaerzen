@@ -244,6 +244,10 @@ class MainActivity : AppCompatActivity() {
             absicht.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             startActivity(absicht)
         } catch (fehler: Throwable) {
+            // LOGGEN, nicht nur melden (1.12.2026): Im Emulator war zu sehen, daß die
+            // Programmauswahl kam — aber nicht, warum. Mit Log läßt es sich ablesen
+            // (adb logcat -s Textschwaerzen).
+            android.util.Log.e("Textschwaerzen", "Öffnen im Programm gescheitert: " + art, fehler)
             android.widget.Toast.makeText(this,
                 "Im Programm öffnen ging nicht: " + fehler.javaClass.simpleName,
                 android.widget.Toast.LENGTH_LONG).show()

@@ -117,6 +117,12 @@ class MarkierActivity : Activity() {
             }
         }
         if (geladen == null) {
+            // Statt still zu schließen: sagen, warum (1.12.2026). Vorher blieb nur ein
+            // schwarzer Bildschirm, und niemand wußte, ob die App oder die Datei schuld ist.
+            android.util.Log.e("Textschwaerzen", "Editor: Bild nicht ladbar; datei=" + datei +
+                " pdf=" + pdfText)
+            android.widget.Toast.makeText(this, "Bild konnte nicht geladen werden",
+                android.widget.Toast.LENGTH_LONG).show()
             setResult(RESULT_CANCELED); finish(); return
         }
         bild = geladen
