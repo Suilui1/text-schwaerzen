@@ -23,6 +23,39 @@ PROBE = ("Lieferant: Beispiel GmbH\n"
          "Adresse: Musterweg 1, 12345 Musterstadt\n")
 
 
+def _druecke_ansehen(app) -> None:
+    """Drückt im offenen Rückfrage-Fenster den Knopf »Ansehen und suchen«."""
+    for fenster in app.wurzel.winfo_children():
+        if not isinstance(fenster, tk.Toplevel):
+            continue
+        for kind in fenster.winfo_children():
+            for knopf in _alle_knopfe(kind):
+                try:
+                    if "Ansehen" in str(knopf.cget("text")):
+                        knopf.invoke()
+                        fenster.destroy()          # Aufruf kehrt zurück
+                        return
+                except Exception:
+                    pass
+
+
+def _alle_dialoge_zu(app) -> None:
+    """Schließt offene Rückfrage-Fenster, damit der Aufruf zurückkehrt."""
+    for fenster in app.wurzel.winfo_children():
+        if isinstance(fenster, tk.Toplevel):
+            try:
+                fenster.destroy()
+            except Exception:
+                pass
+
+
+def _alle_knopfe(widget):
+    for kind in widget.winfo_children():
+        if kind.winfo_class() in ("Button", "Canvas"):
+            yield kind
+        yield from _alle_knopfe(kind)
+
+
 def fenster_von(wurzel: tk.Tk, titel: str) -> tk.Toplevel | None:
     for kind in wurzel.winfo_children():
         if isinstance(kind, tk.Toplevel) and kind.title() == titel:
@@ -94,6 +127,32 @@ def main() -> int:
                 app.wurzel.update()
             if len(feld.tag_ranges("treffer")) != 0:
                 fehler.append("Treffer für ein Wort, das nicht vorkommt")
+
+        # Der WEG DES KNOPFES, nicht nur die Methode (30.11.2026): Julius —
+        # »txt ansehen und suchen öffnet nichts«. Ursache war, daß der Dialog nur den
+        # Dateinamen weitergab. Deshalb hier: Knopf drücken und nachsehen, was ankommt.
+        # Den Knopfweg nachbilden: der Rückfrage-Dialog ruft bei »Ansehen und suchen«
+        # den Rückruf auf, ohne sich zu schließen. Hier wird genau dieser Rückruf
+        # ausgelöst und geprüft, was bei der Ansicht ankommt. (Ein Klick auf den
+        # gezeichneten Knopf scheidet aus: RunderKnopf ist eine Leinwand ohne invoke.)
+        gesehen: list[str] = []
+        echt_ansehen = app.text_ansehen
+        echt_knopf = app.frage_knopf
+        app.text_ansehen = lambda pfad: gesehen.append(pfad)       # type: ignore[assignment]
+
+        def knopf_ersatz(titel, optionen, dateiname="", bei_ansehen=None):
+            if bei_ansehen is not None:
+                bei_ansehen()
+            return None
+
+        app.frage_knopf = knopf_ersatz                              # type: ignore[assignment]
+        app.frage_modus_text(str(datei))
+        app.text_ansehen = echt_ansehen                              # type: ignore[assignment]
+        app.frage_knopf = echt_knopf                                 # type: ignore[assignment]
+        if not gesehen:
+            fehler.append("Knopf »Ansehen und suchen« ruft die Ansicht nicht auf")
+        elif not Path(gesehen[0]).is_file():
+            fehler.append("Die Ansicht bekommt keinen gültigen Pfad: %r" % (gesehen[0],))
 
         app.wurzel.destroy()
 

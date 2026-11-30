@@ -1,3 +1,28 @@
+# Text schwärzen Plus 2.10.27
+
+## Was 2.10.27 ändert — nach deinen Tests
+
+- **„Ansehen und suchen" öffnete nichts.** Grund: der Aufruf gab nur den Dateinamen
+  weiter, nicht den Pfad; die Ansicht suchte ihn im Arbeitsordner, fand nichts und kehrte
+  still zurück. Jetzt mit Pfad — und wenn eine Datei fehlt, sagt es die App. Die Prüfung
+  deckt jetzt genau diesen Weg ab (Rückruf des Knopfes, nicht nur die Methode).
+- **Schließen-Dialog war englisch.** `messagebox` beschriftet seine Knöpfe in der Sprache
+  des Systems. Jetzt eigene Knöpfe: „Schließen ohne Speichern" / „Weiterarbeiten".
+- **Android: Stilnamen waren halb deutsch** (normal, fett, kursiv …) — jetzt aus der
+  Sprachtabelle, acht Sprachen.
+- **Android: Griffe sind sichtbar.** Julius: „Verschieben = Finger in die Form, Drehen =
+  am runden Griff ziehen, ist nicht sichtbar". Griffe größer (24 statt 16 Punkte) und mit
+  hellem Rand, dazu ein grüner Umriß um die gewählte Form — damit auch beim Verwischen
+  sichtbar ist, was gewählt ist.
+- **Android: „Ergebnisse öffnen" kam als Programmauswahl.** Der Aufruf hatte keine
+  Leseerlaubnis für die Datei-Adresse; der Editor scheiterte, der Rückfall öffnete die
+  Auswahl. Jetzt mit `FLAG_GRANT_READ_URI_PERMISSION` — und wenn es doch scheitert, sagt
+  ein Hinweis, warum.
+- **Neue Prüfung für den PDF-Editor** (`tests/pruefe_pdf_editor.py`): drei Seiten,
+  Blättern bis zur letzten Seite, Suchen setzt Kästen auf Seite 1 und 3, ein Scan ohne
+  Textschicht bleibt leer. Läuft in der Bauprüfung mit — damit ist „suchen findet nichts"
+  künftig meßbar statt Vermutung.
+
 # Text schwärzen Plus 2.10.26
 
 ## Was 2.10.26 ändert

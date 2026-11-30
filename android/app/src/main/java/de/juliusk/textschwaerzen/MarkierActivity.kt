@@ -389,7 +389,8 @@ class MarkierActivity : Activity() {
     /** Stil und Größe für den Text — der Text selbst kommt nach dem Ziehen. */
     private fun textStilWaehlen() {
         val stile = arrayOf("normal", "fett", "kursiv", "fettkursiv")
-        val anzeige = arrayOf("normal", "fett", "kursiv", "fett und kursiv")
+        val anzeige = arrayOf(Texte.t("stil_normal"), Texte.t("stil_fett"),
+                              Texte.t("stil_kursiv"), Texte.t("stil_fettkursiv"))
         val stapel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(40, 20, 40, 10)
@@ -721,14 +722,31 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
             val y0 = z.top + f.y0 * z.height()
             val x1 = z.left + f.x1 * z.width()
             val y1 = z.top + f.y1 * z.height()
-            canvas.drawCircle(x1, y1, 16f, Paint().apply {
-                color = Color.argb(210, 0, 160, 255); style = Paint.Style.FILL
+            // Griffe deutlich sichtbar (30.11.2026): Julius — »Verschieben = Finger in die
+            // Form, Drehen = am runden Griff ziehen, ist nicht sichtbar«. Größer und mit
+            // hellem Rand, damit sie auf jedem Bild auffallen.
+            canvas.drawCircle(x1, y1, 24f, Paint().apply {
+                color = Color.argb(245, 0, 160, 255); style = Paint.Style.FILL
             })
-            canvas.drawCircle(x0, y0, 16f, Paint().apply {
-                color = Color.argb(210, 255, 150, 0); style = Paint.Style.FILL
+            canvas.drawCircle(x1, y1, 24f, Paint().apply {
+                color = Color.WHITE; strokeWidth = 4f; style = Paint.Style.STROKE
+            })
+            canvas.drawCircle(x0, y0, 24f, Paint().apply {
+                color = Color.argb(245, 255, 150, 0); style = Paint.Style.FILL
+            })
+            canvas.drawCircle(x0, y0, 24f, Paint().apply {
+                color = Color.WHITE; strokeWidth = 4f; style = Paint.Style.STROKE
             })
             canvas.drawLine(x0, y0, x1, y1, Paint().apply {
                 color = Color.argb(160, 0, 160, 255); strokeWidth = 3f
+                style = Paint.Style.STROKE
+            })
+            // Umriß der gewählten Form: zeigt auch bei »Verwischen«, was gerade gewählt ist
+            // (Julius: »verwischen nicht sichtbare auswahl in pdf«).
+            val r = RectF(minOf(x0, x1), minOf(y0, y1), maxOf(x0, x1), maxOf(y0, y1))
+            r.inset(-6f, -6f)
+            canvas.drawRect(r, Paint().apply {
+                color = Color.argb(200, 0, 220, 120); strokeWidth = 3f
                 style = Paint.Style.STROKE
             })
         }

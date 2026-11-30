@@ -636,13 +636,44 @@ class Editor:
                                                                len(self.dokument.seiten)))
 
     def schliessen(self) -> None:
-        """Fenster schließen — mit Rückfrage, wenn ungespeicherte Marken existieren."""
+        """Fenster schließen — mit Rückfrage, wenn ungespeicherte Marken existieren.
+
+        Eigene Knöpfe statt messagebox (30.11.2026): Julius — »dialog yes/no aber
+        englisch«. messagebox beschriftet seine Knöpfe in der Sprache des SYSTEMS,
+        nicht in der der App.
+        """
         offen = sum(len(f) for f in self.dokument.formen)
-        if offen and not messagebox.askyesno(
-                "Schließen", "Es sind %d Markierungen noch nicht gespeichert. "
-                             "Trotzdem schließen?" % offen, parent=self.fenster):
+        if offen and not self._frage_schliessen(offen):
             return
         self.fenster.destroy()
+
+    def _frage_schliessen(self, offen: int) -> bool:
+        """Deutsche Rückfrage: schließen oder weiterarbeiten."""
+        fenster = tk.Toplevel(self.fenster)
+        fenster.title("Schließen")
+        fenster.transient(self.fenster)
+        fenster.grab_set()
+        rahmen = ttk.Frame(fenster, padding=18)
+        rahmen.pack(fill="both", expand=True)
+        tk.Label(rahmen, text="%d Markierung(en) sind noch nicht gespeichert."
+                 % offen, font=("Helvetica", 13), anchor="w").pack(fill="x")
+        tk.Label(rahmen, text="Trotzdem schließen?", anchor="w").pack(fill="x", pady=(2, 14))
+        antwort = {"ja": False}
+
+        def ja() -> None:
+            antwort["ja"] = True
+            fenster.destroy()
+
+        g.RunderKnopf(rahmen, text="Schließen ohne Speichern", command=ja).pack(
+            fill="x", pady=3)
+        g.RunderKnopf(rahmen, text="Weiterarbeiten", command=fenster.destroy).pack(
+            fill="x", pady=3)
+        fenster.update_idletasks()
+        x = self.fenster.winfo_rootx() + 80
+        y = self.fenster.winfo_rooty() + 120
+        fenster.geometry("+%d+%d" % (x, y))
+        self.fenster.wait_window(fenster)
+        return antwort["ja"]
 
     # ---------------------------------------------------------------- Speichern
 

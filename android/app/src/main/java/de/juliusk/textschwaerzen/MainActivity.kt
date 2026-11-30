@@ -238,8 +238,15 @@ class MainActivity : AppCompatActivity() {
                 absicht.putExtra("datei", zwischen.absolutePath)
                 absicht.putExtra("name", nameDerDatei(uri))
             }
+            // LESEERLAUBNIS mitgeben (30.11.2026): Julius — »ergebnisse öffnen kommt
+            // programmauswahl«. Ohne diese Kennzeichnung darf die andere Activity die
+            // Inhalts-Adresse nicht lesen; der Editor scheiterte und der Rückfall griff.
+            absicht.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             startActivity(absicht)
         } catch (fehler: Throwable) {
+            android.widget.Toast.makeText(this,
+                "Im Programm öffnen ging nicht: " + fehler.javaClass.simpleName,
+                android.widget.Toast.LENGTH_LONG).show()
             oeffneExtern(uri, if (art == "pdf") "application/pdf" else "image/png")
         }
     }

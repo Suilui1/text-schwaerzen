@@ -1473,7 +1473,10 @@ class App:
 
     def textdatei_schwaerzen(self, datei: Path) -> None:
         """Textdatei schwärzen und daneben ablegen."""
-        modus = self.frage_modus_text(datei.name)
+        # PFAD statt Name (30.11.2026): Julius — »txt ansehen und suchen öffnet nichts«.
+        # Der Aufruf gab nur den Dateinamen weiter; text_ansehen suchte ihn im
+        # Arbeitsordner, fand nichts und kehrte still zurück.
+        modus = self.frage_modus_text(str(datei))
         if modus is None:
             return
         from .textdatei import schwærze_datei
@@ -1488,7 +1491,7 @@ class App:
         messagebox.showinfo(self.t["titel"],
                             "%s\n%s\n\n%s" % (ziel.name, teile, getroffen))
 
-    def frage_modus_text(self, dateiname: str = "") -> str | None:
+    def frage_modus_text(self, pfad: str = "") -> str | None:
         """Nur zwei Stufen — einen Rahmen und Markieren gibt es bei Text nicht.
 
         Dazu »Ansehen und suchen« (30.11.2026): Julius — »win10 txt weiterhin nur was
@@ -1496,11 +1499,13 @@ class App:
         in einem eigenen Fenster: lesen, suchen, Treffer sehen. Geschwärzt wird weiter über
         die beiden Stufen — der Text wird NICHT bearbeitet, das ist Absicht.
         """
+        from pathlib import Path as _Pfad
+        anzeige = _Pfad(pfad).name if pfad else ""
         return self.frage_knopf(self.t["was_schwaerzen"],
                                 [("gezielt", self.t["k_gezielt"]),
                                  ("alles", self.t["k_alles"]),
-                                 ("ansehen", "Ansehen und suchen")], dateiname,
-                                bei_ansehen=lambda: self.text_ansehen(dateiname))
+                                 ("ansehen", "Ansehen und suchen")], anzeige,
+                                bei_ansehen=lambda: self.text_ansehen(pfad))
 
     def text_ansehen(self, dateiname: str) -> None:
         """Textdatei in einem eigenen Fenster zeigen und darin suchen."""
@@ -1508,6 +1513,8 @@ class App:
         from pathlib import Path as _Pfad
         pfad = _Pfad(dateiname)
         if not pfad.is_file():
+            messagebox.showerror("Ansehen", "Datei nicht gefunden: " + str(pfad),
+                                 parent=self.wurzel)
             return
         try:
             inhalt = pfad.read_text(encoding="utf-8", errors="replace")
