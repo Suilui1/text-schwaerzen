@@ -1,25 +1,28 @@
-# Text schwärzen 2.10.9
+# Text schwärzen 2.10.10
 
+## Was 2.10.10 ändert
 
-**Neu: ein DMG für den Mac** — bisher gab es nur ein ZIP. Julius fragte: „wo sind die mac
-installer dmg pkg".
+- **Im Editor fehlten drei Bedienelemente — sie waren nicht zu sehen, nicht nur blaß.**
+  Die zweite Knopfreihe brauchte **1422 Pixel**, das Fenster ist aber **1100 Pixel** breit.
+  Was nicht mehr hineinpaßte, drückte das Fenster auf 0 × 1 Pixel zusammen: das
+  **Dicke-Feld** (2 · 4 · 8 · 12 · 20), die Beschriftung **„Anzeige"**, der Zoomwert und der
+  Knopf **„Einpassen"**. Gefunden am 30.11.2026 beim Vorbereiten von Julius' Test
+  („2.10.9 · Editor, Felder") — gemessen, nicht vermutet.
+- **Jetzt zwei getrennte Reihen:** Verwisch-Stil, Schriftgröße, Stempel stehen oben;
+  Pfeil-Stil, Farbe, Dicke, Anzeige und „Einpassen" darunter. Keine Beschriftung kann mehr
+  verschwinden, auch nicht auf einem 1366-Pixel-Laptop.
+- **Die Prüfung sieht es künftig.** `tests/pruefe_editor_fenster.py` maß bisher nur das
+  Fenster gegen den Bildschirm — deshalb meldete sie 19 × „ok", während die Felder fehlten.
+  Sie mißt jetzt jede Knopfreihe gegen die Fensterbreite und meldet jedes Element, das auf
+  1 Pixel zusammengedrückt wurde. Gegenprobe gemacht: mit dem alten Stand meldet sie
+  »Leiste 2 paßt in die Fensterbreite (1422 von 1100 px)« und »4 zusammengedrückt«.
 
-## Was jetzt dabei ist
+## Was 2.10.9 ändert
 
-- **`Text-schwaerzen-macos.dmg`** — öffnen, App in den Programme-Ordner ziehen, fertig.
-  Inhalt wie im ZIP: App, `tessdata` (Texterkennung, damit nichts nachinstalliert werden muß)
-  und die README.
-- **Ad-hoc-Signatur** der App (`codesign --sign -`), damit Gatekeeper nicht in jedem Fall
-  blockt.
-
-## Grenze, ehrlich
-
-Eine **echte** Signatur und die Notarisierung bei Apple brauchen das Entwicklerkonto
-(99 € im Jahr). Ohne sie kann macOS beim ersten Start „unbekannter Entwickler" melden; dann
-hilft Rechtsklick → „Öffnen" oder Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch
-öffnen". Ein **PKG-Installierer** ist bewußt nicht dabei: Das Programm sucht `tessdata`
-neben der App; ein PKG müßte die Sprachdatei zuerst in das App-Bündel verschieben. Das ist
-ein eigener Schritt, kein Nebenprodukt.
+- **Das PKG faßt die native Mac-App nicht mehr an.** 2.10.7/2.10.8 installierten die
+  Tk-Fassung als „Text schwärzen.app" — also unter dem Namen der nativen Swift-App, die
+  dabei gelöscht wurde. Jetzt heißt die Tk-App im Paket und danach **„Text-schwaerzen.app"**;
+  umbenannt oder gelöscht wird nichts mehr.
 
 ## Was 2.10.8 ändert
 
@@ -29,9 +32,12 @@ ein eigener Schritt, kein Nebenprodukt.
   „optionen für pfeil nicht aktiv". Jetzt tragen die Felder in jedem Zustand die
   Farben des Farbsatzes. Die Prüfung mißt es (Feldfläche und Feldschrift je Zustand).
 
-## Was 2.10.9 ändert
+## Zum Paket
 
-- **Das PKG faßt die native Mac-App nicht mehr an.** 2.10.7/2.10.8 installierten die
-  Tk-Fassung als „Text schwärzen.app" — also unter dem Namen der nativen Swift-App, die
-  dabei gelöscht wurde. Jetzt heißt die Tk-App im Paket und danach **„Text-schwaerzen.app"**;
-  umbenannt oder gelöscht wird nichts mehr.
+- **`Text-schwaerzen-macos.dmg`** — öffnen, App in den Programme-Ordner ziehen, fertig.
+- **`Text-schwaerzen-macos.pkg`** — Doppelklick, installiert nach „Programme".
+- **Ad-hoc-Signatur** der App (`codesign --sign -`), damit Gatekeeper nicht in jedem Fall
+  blockt. Eine **echte** Signatur und die Notarisierung bei Apple brauchen das
+  Entwicklerkonto (99 € im Jahr). Ohne sie kann macOS beim ersten Start „unbekannter
+  Entwickler" melden; dann hilft Rechtsklick → „Öffnen" oder Systemeinstellungen →
+  Datenschutz & Sicherheit → „Dennoch öffnen".

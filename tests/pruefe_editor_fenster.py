@@ -69,10 +69,26 @@ def main() -> int:
             pruefe(y + hoehe <= schirm_h, "untere Kante liegt auf dem Bildschirm")
             # Kopf- und Fußleiste müssen sichtbar sein: beide Rahmen liegen im Fenster.
             rahmen = [w for w in fenster.winfo_children() if w.winfo_class() == "TFrame"]
-            pruefe(len(rahmen) >= 3, "Leisten vorhanden (Werkzeug, Extras, unten): %d" % len(rahmen))
-            for nr, leiste in enumerate(rahmen[:3]):
+            pruefe(len(rahmen) >= 4, "Leisten vorhanden (Werkzeug, Extras, unten): %d" % len(rahmen))
+            for nr, leiste in enumerate(rahmen[:4]):
                 unten_kante = leiste.winfo_rooty() + leiste.winfo_height()
                 pruefe(unten_kante <= y + hoehe, "Leiste %d endet im Fenster" % (nr + 1))
+
+            # 30.11.2026: Die Reihe muß auch IN das Fenster passen, nicht nur das Fenster auf
+            # den Bildschirm. Vorher brauchte die Extras-Reihe 1422 px bei 1100 px Fenster;
+            # pack schrumpfte das Dicke-Feld, „Anzeige:" und „Einpassen" auf 0×1 px — sie
+            # waren unsichtbar, und diese Prüfung sah es nicht (Julius sollte genau diese
+            # Felder testen). Jetzt wird jede Leiste gegen die Fensterbreite gemessen, und
+            # kein Element darf auf 1 px zusammengedrückt sein.
+            for nr, leiste in enumerate(rahmen[:3]):
+                braucht = leiste.winfo_reqwidth()
+                pruefe(braucht <= breite,
+                       "Leiste %d paßt in die Fensterbreite (%d von %d px)"
+                       % (nr + 1, braucht, breite))
+                gedrueckt = [k for k in leiste.winfo_children() if k.winfo_width() <= 1]
+                pruefe(not gedrueckt,
+                       "Leiste %d zeigt jedes Element (%d zusammengedrückt)"
+                       % (nr + 1, len(gedrueckt)))
 
             farbe = fenster.cget("background")
             pruefe(str(farbe).lower() == g.FARBE_HINTERGRUND.lower(),

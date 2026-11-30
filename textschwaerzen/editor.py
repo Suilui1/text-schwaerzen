@@ -175,31 +175,41 @@ class Editor:
                                          width=14, state="readonly")
         self.feld_stempel.pack(side="left")
 
+        # DRITTE Leiste für Pfeil, Farbe, Dicke, Anzeige (30.11.2026).
+        # Anlaß: Julius sollte 2.10.9 testen („Editor, Felder"). Gemessen: die zweite Leiste
+        # brauchte 1422 px, das Fenster ist 1100 px breit — das Dicke-FELD, „Anzeige:", der
+        # Zoomwert und „Einpassen" wurden von pack auf 0×1 px geschrumpft und waren damit
+        # unsichtbar. Die Prüfung `tests/pruefe_editor_fenster.py` sah es nicht, weil sie
+        # nur das Fenster gegen den Bildschirm maß, nicht die Reihe gegen das Fenster.
+        # Getrennte Reihen: keine Beschriftung kann mehr verschwinden.
+        extras2 = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
+        extras2.pack(fill="x")
+
         # Farbe und Dicke (Julius, 27.11.2026: „keine optionen bei pfeil ect."). Vorher war
         # die Farbe je Werkzeug fest verdrahtet, eine Dicke gab es gar nicht.
         # Pfeil-Stil (Julius, 27.11.2026: „pfeilstile fehlen") — nur beim Pfeil bedienbar.
-        ttk.Label(extras, style="Palette.TLabel", text="Pfeil:").pack(side="left", padx=(16, 4))
+        ttk.Label(extras2, style="Palette.TLabel", text="Pfeil:").pack(side="left", padx=(0, 4))
         self.pfeil_stil = tk.StringVar(value=PFEIL_STILE["rechts"])
-        self.feld_pfeil = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.pfeil_stil,
+        self.feld_pfeil = ttk.Combobox(extras2, style="Palette.TCombobox", textvariable=self.pfeil_stil,
                                        values=list(PFEIL_STILE.values()), width=13, state="readonly")
-        self.feld_pfeil.pack(side="left", padx=(0, 12))
+        self.feld_pfeil.pack(side="left", padx=(0, 18))
 
-        ttk.Label(extras, style="Palette.TLabel", text="Farbe:").pack(side="left", padx=(16, 4))
+        ttk.Label(extras2, style="Palette.TLabel", text="Farbe:").pack(side="left", padx=(0, 4))
         self.farbe_wahl = tk.StringVar(value="wie Werkzeug")
-        self.feld_farbe = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.farbe_wahl,
+        self.feld_farbe = ttk.Combobox(extras2, style="Palette.TCombobox", textvariable=self.farbe_wahl,
                                        values=["wie Werkzeug", *list(WAHL_FARBEN.keys())],
                                        width=14, state="readonly")
-        self.feld_farbe.pack(side="left", padx=(0, 12))
-        ttk.Label(extras, style="Palette.TLabel", text="Dicke:").pack(side="left", padx=(0, 4))
+        self.feld_farbe.pack(side="left", padx=(0, 18))
+        ttk.Label(extras2, style="Palette.TLabel", text="Dicke:").pack(side="left", padx=(0, 4))
         self.dicke_wahl = tk.StringVar(value="4")
-        self.feld_dicke = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.dicke_wahl,
+        self.feld_dicke = ttk.Combobox(extras2, style="Palette.TCombobox", textvariable=self.dicke_wahl,
                                        values=["2", "4", "8", "12", "20"],
                                        width=5, state="readonly")
-        self.feld_dicke.pack(side="left", padx=(0, 12))
-        ttk.Label(extras, style="Palette.TLabel", text="Anzeige:").pack(side="left", padx=(0, 4))
+        self.feld_dicke.pack(side="left", padx=(0, 18))
+        ttk.Label(extras2, style="Palette.TLabel", text="Anzeige:").pack(side="left", padx=(0, 4))
         self.zoom_text = tk.StringVar(value="100 %")
-        ttk.Label(extras, style="Palette.TLabel", textvariable=self.zoom_text, width=7).pack(side="left")
-        g.RunderKnopf(extras, text="Einpassen", command=self.einpassen).pack(side="left", padx=4)
+        ttk.Label(extras2, style="Palette.TLabel", textvariable=self.zoom_text, width=7).pack(side="left")
+        g.RunderKnopf(extras2, text="Einpassen", command=self.einpassen).pack(side="left", padx=4)
 
         unten = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
         unten.pack(fill="x")
