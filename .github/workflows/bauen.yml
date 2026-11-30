@@ -129,7 +129,11 @@ jobs:
           # ssl/_ssl/http.client ausdrücklich mitnehmen: Die Update-Prüfung geht über HTTPS.
           # Fehlt PyInstaller eines davon, scheitert die Abfrage — und das sah am 26.11.2026
           # auf Julius' Windows-Rechner wie „keine Internetverbindung" aus.
+          # --icon (30.11.2026): Bis 2.10.11 trug die Windows-Datei PyInstallers
+          # Standardsymbol — Julius' Blütenbild fehlte, obwohl Android und die native
+          # Mac-App es seit jeher haben.
           pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen" `
+            --icon "vorlage\icon.ico" `
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client `
             --collect-data certifi `
             --add-data "tessdata;tessdata" start.py
@@ -138,7 +142,17 @@ jobs:
         if: matrix.system != 'windows'
         run: |
           mkdir -p tessdata
+          # --icon (30.11.2026): Bis 2.10.11 trug die App PyInstallers Standardbild
+          # (gelbes „P"), obwohl Julius' Blütenbild in Android und in der nativen
+          # Mac-App längst steckt. icns für macOS, png für Linux (PyInstaller nimmt
+          # auf Linux PNG).
+          if [ "$(uname -s)" = "Darwin" ]; then
+            SYMBOL="vorlage/icon.icns"
+          else
+            SYMBOL="vorlage/icon.png"
+          fi
           pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen" \
+            --icon "$SYMBOL" \
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client \
             --collect-data certifi \
             --add-data "tessdata:tessdata" start.py

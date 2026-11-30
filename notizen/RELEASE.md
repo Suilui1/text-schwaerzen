@@ -1,3 +1,20 @@
+# Text schwärzen 2.10.12
+
+## Was 2.10.12 ändert
+
+- **Das Blütenbild ist jetzt auch auf Mac und Windows im Programm.** Bis 2.10.11 trugen
+  beide Pakete PyInstallers Standardbild (das gelbe „P") — keine eigene Bilddatei, nie eine.
+  Julius: „das symbol war in allen alpha versionen vorhanden" — auf **Android** und in der
+  **nativen Mac-App** stimmt das seit jeher; die Windows- und die Rechner-Fassung hatten
+  es nie. Nachgesehen am 30.11.2026 auf dem Stick: das Symbol in der Tk-App ist in
+  `alpha20` **byte-gleich** dem von 2.10.11 — also derselbe Standard, nicht verloren.
+- **Jetzt eine Quelle für alle drei Systeme:** `vorlage/icon.icns` (macOS),
+  `vorlage/icon.ico` (Windows), `vorlage/icon.png` (Linux), alle aus dem 1024er Bild der
+  nativen App erzeugt. PyInstaller bekommt `--icon`; damit steckt das Bild im Bündel
+  (Finder/Dock) und in der Windows-EXE.
+- Die Bündelkennung der Tk-Fassung bleibt `de.julius-k.text-schwaerzen-rechner` (aus 2.10.11):
+  Darum kann der Installer sie nicht mehr an die Stelle der nativen App legen.
+
 # Text schwärzen 2.10.11
 
 ## Was 2.10.11 ändert
