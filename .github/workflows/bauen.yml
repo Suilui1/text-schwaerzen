@@ -57,35 +57,55 @@ jobs:
         if: matrix.system == 'windows'
         shell: powershell
         run: |
-          choco install tesseract --yes --no-progress
-          New-Item -ItemType Directory -Force -Path "C:\Program Files\Tesseract-OCR\tessdata" | Out-Null
-          New-Item -ItemType Directory -Force -Path tessdata | Out-Null
-          Invoke-WebRequest -Uri "https://github.com/tesseract-ocr/tessdata_fast/raw/main/deu.traineddata" -OutFile "tessdata\deu.traineddata"
-          Copy-Item "tessdata\deu.traineddata" "C:\Program Files\Tesseract-OCR\tessdata\deu.traineddata" -Force
-          # Der feste Pfad war nicht verlaesslich: im Paket vom 24.11.2026 fehlten
-          # tesseract.exe und die DLLs, das Paket schrumpfte von 135 auf 92 MB.
+          # OHNE Chocolatey (30.11.2026). Zwei Läufe scheiterten an choco: erst ein
+          # 504 Gateway Timeout des Katalogs, dann „deu.traineddata fehlt". Jetzt wird
+          # der Installer direkt von der Uni-Bibliothek Mannheim geladen (Apache 2.0,
+          # feste Fassung — nicht „neueste") und still installiert. Jeder Download
+          # versucht es dreimal; danach bricht der Schritt mit klarer Meldung ab.
+          $ErrorActionPreference = "Stop"
+
+          function Hole-Datei([string]$url, [string]$ziel) {
+            for ($i = 1; $i -le 3; $i++) {
+              try {
+                Invoke-WebRequest -Uri $url -OutFile $ziel -UseBasicParsing -TimeoutSec 300
+                Write-Host "geladen: $url"
+                return
+              } catch {
+                Write-Host "Versuch $i fehlgeschlagen: $($_.Exception.Message)"
+                Start-Sleep -Seconds 5
+              }
+            }
+            throw "Download fehlgeschlagen nach drei Versuchen: $url"
+          }
+
+          $datei = "tesseract-ocr-w64-setup-5.4.0.20240606.exe"
+          $setup = Join-Path $env:TEMP $datei
+          Hole-Datei "https://digi.bib.uni-mannheim.de/tesseract/$datei" $setup
+
+          Write-Host "Tesseract wird still installiert ..."
+          Start-Process -FilePath $setup -ArgumentList "/S" -Wait
+          Start-Sleep -Seconds 5
+
           $exe = Get-ChildItem "C:\Program Files","C:\Program Files (x86)" -Filter tesseract.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($exe) {
-            Write-Host "Tesseract gefunden: $($exe.FullName)"
-            New-Item -ItemType Directory -Force -Path tesseractpaket | Out-Null
-            $quelle = $exe.Directory.FullName
-            Copy-Item -Recurse -Force "$quelle\*" tesseractpaket\
-            Copy-Item "tessdata\deu.traineddata" tesseractpaket\tessdata\deu.traineddata -Force -ErrorAction SilentlyContinue
-          } else {
-            # Nicht nur warnen (29.11.2026): Der Schritt meldete Erfolg, im Paket fehlte
-            # danach tessdata — das Zusammenpacken brach mit einem unverständlichen
-            # Pfadfehler ab. Jetzt bricht der Schritt selbst ab, mit klarer Meldung.
-            Write-Error "tesseract.exe nicht gefunden - Tesseract fehlt im Paket"
-            exit 1
+          if (-not $exe) { throw "tesseract.exe nach der Installation nicht gefunden" }
+          Write-Host "Tesseract: $($exe.FullName)"
+
+          New-Item -ItemType Directory -Force -Path tessdata | Out-Null
+          Hole-Datei "https://github.com/tesseract-ocr/tessdata_fast/raw/main/deu.traineddata" "tessdata\deu.traineddata"
+
+          # Sprachdatei neben die Installation legen (das Programm sucht sie dort)
+          New-Item -ItemType Directory -Force -Path "$($exe.Directory.FullName)\tessdata" | Out-Null
+          Copy-Item "tessdata\deu.traineddata" "$($exe.Directory.FullName)\tessdata\deu.traineddata" -Force
+
+          # Fertige Installation ins Paket (flach, wie das Zusammenpacken es erwartet)
+          New-Item -ItemType Directory -Force -Path tesseractpaket | Out-Null
+          Copy-Item -Recurse -Force "$($exe.Directory.FullName)\*" tesseractpaket\
+
+          foreach ($p in @("tesseractpaket\tesseract.exe", "tesseractpaket\tessdata\deu.traineddata")) {
+            if (-not (Test-Path $p)) { throw "fehlt nach dem Kopieren: $p" }
           }
-          if (-not (Test-Path "tesseractpaket\tessdata\deu.traineddata")) {
-            New-Item -ItemType Directory -Force -Path "tesseractpaket\tessdata" | Out-Null
-            Copy-Item "tessdata\deu.traineddata" "tesseractpaket\tessdata\deu.traineddata" -Force
-          }
-          if (-not (Test-Path "tesseractpaket\tessdata\deu.traineddata")) {
-            Write-Error "deu.traineddata fehlt in tesseractpaket"
-            exit 1
-          }
+          $groesse = [math]::Round(((Get-ChildItem tesseractpaket -Recurse -File | Measure-Object Length -Sum).Sum / 1MB), 1)
+          Write-Host "Tesseract im Paket: ja, $groesse MB"
 
       - name: Tesseract und Sprachdatei (Linux)
         if: matrix.system == 'linux'
