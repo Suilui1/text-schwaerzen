@@ -1,14 +1,20 @@
-# Text schwärzen
+# Text schwärzen Plus
 
-Schwärzt Text in Bildern und PDFs — auf macOS, Windows und Linux.
+Schwärzt **Text** in Bildern, PDFs und Textdateien — auf Windows, Linux, macOS und Android.
+Alles geschieht auf dem Gerät: kein Netz, kein Konto, nichts wird verschickt.
 
-Der Name sagt, was es tut: geschwärzt wird der **Text im Bild**, nicht das Bild.
+Der Name sagt, was es tut: geschwärzt wird der Text im Bild, nicht das Bild.
 
-**Vorab-Fassung zum Ausprobieren:** [Text schwärzen 2.9.0-alpha.20](https://github.com/Suilui1/text-schwaerzen/releases/tag/v2.9.0-alpha.20)
-— Android (.apk), Windows (.zip), Linux (.tar.gz) und die Rechner-Fassung für macOS (.zip).
-Die Alpha steht nicht im Play Store; Android fragt deshalb einmal nach der Erlaubnis,
-Apps aus dieser Quelle zu installieren. Die macOS-App mit den Markier-Werkzeugen ist
-nicht im Paket enthalten.
+![Editorfenster mit Beispielbild](notizen/bilder/beta1-fenster.png)
+
+**Vorab-Fassung:** [Text schwärzen Plus 2.10.26 — beta1](https://github.com/Suilui1/text-schwaerzen/releases/tag/v2.10.26-beta1)
+
+| System | Datei |
+|---|---|
+| Windows | `Text-schwaerzen-Plus-windows-setup.exe` (Installer: Startmenü, Verknüpfung, Deinstallation) oder `.zip` ohne Installation |
+| macOS | `.pkg` (installiert „Text schwärzen Plus.app"), `.dmg` oder `.zip` |
+| Linux | `.deb`, `.tar.gz` oder `-linux-installer.tar.gz` (nutzt das Python des Systems) |
+| Android | `.apk` — nicht im Play Store; das Gerät fragt einmal nach der Erlaubnis |
 
 ## Was es kann
 
@@ -17,10 +23,18 @@ nicht im Paket enthalten.
 - **Alles:** jede erkannte Textzeile
 - **Wortauswahl:** die erkannten Wörter als Liste mit Kästchen, angekreuzte Wörter werden
   geschwärzt — im Bild an genau ihrer Stelle, im PDF auf allen Seiten
-- **Rahmen:** ein Bereich bleibt lesbar, alles andere wird geschwärzt (nur Bilder)
-- **PDF:** jede Seite wird als Bild gerendert, geschwärzt und neu geschrieben — der Text
-  ist danach **nicht mehr markierbar oder kopierbar**
-- **Ablage wählbar**, Fortschrittsbalken bei vielen Seiten
+- **Markieren von Hand:** Kasten, Markieren, Unterstreichen, Durchstreichen, Linie, Pfeil,
+  Ellipse, Text, Stempel, Verwischen — Farbe und Dicke wählbar, Objekte verschieben und
+  am Griff drehen
+- **Suchen im PDF:** findet ein Wort auf **allen** Seiten und schwärzt jeden Treffer
+- **Textdateien ansehen und durchsuchen:** eigenes Fenster, Treffer markiert und gezählt
+- **Acht Sprachen** in der Oberfläche (de, en, fr, es, it, pt, ja, zh)
+
+![Ablauf: Kästchen, Pfeil, Stempel](notizen/bilder/beta1-ablauf.gif)
+
+So sieht das Ergebnis aus:
+
+![Geschwärzte Datei](notizen/bilder/beta1-ergebnis.png)
 
 ## Warum das bei PDF sicher ist
 
@@ -36,8 +50,14 @@ nicht mehr durchsuchbar — das ist der Preis für Sicherheit, und es ist Absich
 | `textschwaerzen/regeln.py` | was geschwärzt wird (Adressen, Namen, Codes …) |
 | `textschwaerzen/masken.py` | die Kästen füllen |
 | `textschwaerzen/pdf.py` | PDF-Seiten rastern und neu schreiben |
-| `textschwaerzen/gui.py` | Fenster: Auswahl, Wortliste, Rahmen, Fortschritt |
+| `textschwaerzen/gui.py` | Fenster: Auswahl, Wortliste, Rahmen, Fortschritt, Textansicht |
+| `textschwaerzen/editor.py` | Markier-Editor: Werkzeuge, Zoom, Drehen, Suchen |
+| `textschwaerzen/markieren.py` | die Marken und wie sie ins Bild kommen |
+| `textschwaerzen/gestaltung.py` | eigene Knöpfe, Felder, Rollbalken |
+| `textschwaerzen/textdatei.py` | Textdateien zeilenweise schwärzen |
 | `textschwaerzen/__main__.py` | Start und Befehlszeile |
+| `android/` | Android-Fassung (Kotlin) |
+| `.github/workflows/bauen.yml` | der eine Bauweg für alle vier Systeme |
 
 ## Abhängigkeiten
 
@@ -50,6 +70,8 @@ Dazu **Tesseract** mit deutscher Sprachdatei:
 - macOS: `brew install tesseract` und `deu.traineddata` nach `$(brew --prefix)/share/tessdata/`
 - Windows: Tesseract-Installation (UB Mannheim), `deu.traineddata` ins `tessdata`-Verzeichnis
 - Linux: `apt install tesseract-ocr tesseract-ocr-deu`
+
+Die Windows- und Linux-Pakete bringen Tesseract mit; dort ist nichts zu installieren.
 
 ## Befehlszeile (zum Prüfen)
 
@@ -65,6 +87,8 @@ oder im gewählten Ablageordner.
 
 ## Stand
 
-Gebaut am 24.11.2026 als Fassung für Windows und Linux. Die macOS-Fassung
-(`/Applications/Text schwärzen.app`) nutzt Apples Vision-Erkennung und bleibt die
-genauere auf dem Mac. Diese Fassung ist der gemeinsame Nenner für alle Systeme.
+2.10.26 als Vorab-Fassung (beta1) für Windows, Linux, macOS und Android, gebaut am
+30.11.2026. Signiert und notarisiert ist die Mac-Fassung nicht — beim ersten Start
+„Öffnen" im Dialog noch einmal bestätigen. Grenzen, offen benannt: die Android-Fassung hat
+noch nicht alle Werkzeuge der Rechner-Fassung, und ein Blick auf das Ergebnis bleibt nötig —
+Namen ohne Adresse oder Nummer erkennt die Automatik nicht sicher.
