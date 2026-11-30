@@ -107,27 +107,78 @@ def main() -> int:
                 knopf = getattr(runde[0], "knopf_objekt", None)
                 pruefe(knopf is not None, "runder Knopf trägt seinen Befehl")
 
-            # Auswahlfelder stehen auf »readonly« (auswählen, nicht tippen). clam zeichnet
-            # dafür von sich aus hellen Systemhintergrund — bei heller Schrift wirkten die
-            # Felder abgeschaltet („optionen für pfeil nicht aktiv", 30.11.2026). Deshalb
-            # wird hier GEMESSEN, welche Farben im Zustand readonly gelten.
-            stil = tk.ttk.Style(fenster)
-            for zustand in ([], ["readonly"]):
-                flaeche = stil.lookup("Palette.TCombobox", "fieldbackground", zustand)
-                schrift = stil.lookup("Palette.TCombobox", "foreground", zustand)
-                erwartet = g.FARBE_LISTE.lower()
-                pruefe(str(flaeche).lower() == erwartet,
-                       "Feldfläche ist die Farbsatzfarbe (Zustand %s: %s)"
-                       % (zustand or "normal", flaeche))
-                pruefe(str(schrift).lower() == g.FARBE_SCHRIFT.lower(),
-                       "Feldschrift ist die Farbsatzfarbe (Zustand %s)" % (zustand or "normal"))
-            # Und das Pfeilfeld muß beim Werkzeug »pfeil« bedienbar werden.
+            # Felder sind GEZEICHNETE, abgerundete Flächen (30.11.2026). Vorher maß diese
+            # Prüfung nur die Farben des ttk-Themas — ein Stil, der nach dem Umbau gar nicht
+            # mehr benutzt wurde. Julius hatte derweil eckige Systemfelder mit hellen
+            # Pfeilkästen und weißer Liste vor sich. Jetzt wird am GEZEICHNETEN Feld gemessen.
+            def feld_schrift(feld):
+                c = getattr(feld, "leinwand", None)
+                if c is None:
+                    return ""
+                for i in c.find_all():
+                    if c.type(i) == "text":
+                        return str(c.itemcget(i, "fill")).lower()
+                return ""
+
+            def feld_hat_flaeche(feld):
+                c = getattr(feld, "leinwand", None)
+                return bool(c) and any(c.type(i) == "image" for i in c.find_all())
+
+            felder = [f for f in (probeneditor.feld_stil, probeneditor.feld_groesse,
+                                  probeneditor.feld_stempel, probeneditor.feld_pfeil,
+                                  probeneditor.feld_farbe, probeneditor.feld_dicke) if f]
+            pruefe(len(felder) == 6, "alle sechs Auswahlfelder vorhanden (%d)" % len(felder))
+            pruefe(all(getattr(f, "ist_auswahl", False) for f in felder),
+                   "Auswahlfelder sind gezeichnete, runde Flächen")
+            pruefe(all(feld_hat_flaeche(f) for f in felder),
+                   "jedes Feld hat eine gezeichnete Fläche")
+            fenster.update()
+
+            # Werkzeug »pfeil«: Dicke und Pfeil-Stil bedienbar (helle Schrift),
+            # Stil fürs Verwischen aus (Leise-Farbe).
             probeneditor.setze_werkzeug("pfeil")
             fenster.update()
             pruefe(str(probeneditor.feld_pfeil.cget("state")) == "readonly",
                    "Pfeil-Auswahl ist beim Werkzeug Pfeil bedienbar")
             pruefe(len(probeneditor.feld_pfeil.cget("values")) >= 4,
                    "Pfeil-Auswahl bietet vier Stile")
+            pruefe(str(probeneditor.feld_dicke.cget("state")) == "readonly",
+                   "Dicke ist beim Pfeil bedienbar")
+            pruefe(feld_schrift(probeneditor.feld_dicke) == g.FARBE_SCHRIFT.lower(),
+                   "bedienbares Feld trägt die Schriftfarbe des Farbsatzes (%s)"
+                   % feld_schrift(probeneditor.feld_dicke))
+            pruefe(str(probeneditor.feld_stil.cget("state")) == "disabled",
+                   "Verwisch-Stil ist beim Pfeil aus")
+            pruefe(feld_schrift(probeneditor.feld_stil) == g.FARBE_LEISE.lower(),
+                   "ausgeschaltetes Feld ist grau (%s)" % feld_schrift(probeneditor.feld_stil))
+
+            # FOKUS (30.11.2026): Der gewählte Werkzeugknopf zeigte einen ECKIGEN hellen
+            # Rahmen — ein `create_line` über die vier Ecken einer runden Fläche. Julius:
+            # „kaputte knöpfe". Jetzt zeigt der Fokus nur einen stärkeren Rahmen; die
+            # Fläche bleibt rund. Geprüft: bei Fokus liegt KEINE Linie auf der Fläche.
+            knopf = getattr(runde[0], "knopf_objekt", None) if runde else None
+            if knopf is None:
+                pruefe(False, "runder Knopf zum Prüfen des Fokus fehlt")
+            else:
+                knopf.leinwand.focus_set()
+            fenster.update()
+            if knopf is not None:
+                linien = [i for i in knopf.leinwand.find_all()
+                          if knopf.leinwand.type(i) == "line"]
+                pruefe(not linien, "kein eckiger Fokusrahmen auf dem Knopf (%d Linien)"
+                       % len(linien))
+                pruefe(bool(getattr(knopf, "_fokus", False)),
+                       "Fokus wird als stärkerer Rahmen gezeigt")
+
+            # Gegenprobe: Werkzeug »verwischen« — Stil an, Dicke und Pfeil-Stil aus.
+            probeneditor.setze_werkzeug("verwischen")
+            fenster.update()
+            pruefe(str(probeneditor.feld_stil.cget("state")) == "readonly",
+                   "Verwisch-Stil ist beim Verwischen bedienbar")
+            pruefe(str(probeneditor.feld_dicke.cget("state")) == "disabled",
+                   "Dicke ist beim Verwischen aus")
+            pruefe(str(probeneditor.feld_pfeil.cget("state")) == "disabled",
+                   "Pfeil-Stil ist beim Verwischen aus")
             fenster.destroy()
         finally:
             tk.Toplevel.wait_window = echtes_warten

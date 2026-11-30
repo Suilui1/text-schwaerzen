@@ -226,6 +226,7 @@ class RunderKnopf:
         self._haupt = haupt
         self._gedrueckt = False
         self._ueber = False
+        self._fokus = False
         self._plan = None
 
         zeilen = str(text).split("\n")
@@ -308,7 +309,7 @@ class RunderKnopf:
         breite = c.winfo_width() or self._breite
         hoehe = c.winfo_height() or self._hoehe
         flaeche = self.flaeche
-        staerke = 2 if (self._haupt or self._state == "fokus") else 1
+        staerke = 2 if (self._haupt or self._fokus) else 1
         if self._gedrueckt:
             flaeche = FARBE_LISTE
         rand = self.rand
@@ -320,12 +321,11 @@ class RunderKnopf:
         c._bild = bild                       # Referenz halten, sonst verschwindet es
         c.create_text(breite / 2, hoehe / 2, text=self._text, fill=self.schrift,
                       justify="center")
-        try:
-            if c.focus_get() is c:
-                c.create_line(3, 3, breite - 4, 3, breite - 4, hoehe - 4, 3, hoehe - 4,
-                              width=1, fill=FARBE_SCHRIFT)
-        except Exception:
-            pass
+        # Fokus wird über die STÄRKE des Rahmens gezeigt, nicht über ein Rechteck
+        # (30.11.2026): Hier stand ein `create_line` über die vier Ecken der Fläche — ein
+        # eckiger Rahmen um einen runden Knopf. Julius sah das als „kaputte Knöpfe":
+        # der gewählte Knopf („Pfeil") hatte einen hellen Kasten. Bei hoher Skalierung
+        # (Retina) sieht man den Rahmen sofort.
 
     def _binden(self):
         c = self.leinwand
@@ -337,6 +337,9 @@ class RunderKnopf:
         c.bind("<ButtonRelease-1>", lambda e: self._druck(False))
         c.bind("<Return>", lambda e: (self.invoke(), "break")[1])
         c.bind("<space>", lambda e: (self.invoke(), "break")[1])
+        # Fokus nur als stärkerer Rahmen — runde Form bleibt runde Form.
+        c.bind("<FocusIn>", lambda e: self._fokus_setzen(True))
+        c.bind("<FocusOut>", lambda e: self._fokus_setzen(False))
 
     def farben_erneuern(self):
         """Nach einem Farbsatzwechsel: Fläche, Rand und Schrift neu setzen und zeichnen."""
@@ -344,6 +347,12 @@ class RunderKnopf:
         self.rand = FARBE_SCHRIFT if self._haupt else FARBE_RAHMEN
         self.schrift = FARBE_LEISE if self._state == "disabled" else FARBE_SCHRIFT
         self._zeichne()
+
+    def _fokus_setzen(self, an: bool) -> None:
+        if self._fokus == an:
+            return
+        self._fokus = an
+        self._plane_zeichnen()
 
     def _hover(self, an):
         self._ueber = an
@@ -441,10 +450,14 @@ class RundeAuswahl:
     dadurch immer der erste Eintrag. Hier wird der Wert aus der Variable gezeichnet.
     """
 
-    def __init__(self, master, variable, *werte, command=None, breite=None):
+    def __init__(self, master, variable, *werte, command=None, breite=None,
+                 state="normal"):
         self.variable = variable
         self.werte = list(werte)
         self._command = command
+        # Zustand wie bei ttk.Combobox: »readonly« = bedienbar, »disabled« = grau.
+        # Der Editor schaltet seine Felder je Werkzeug (nur die Dicke beim Pfeil usw.).
+        self._state = state
         try:
             _f = tkfont.nametofont("TkDefaultFont")
             masse = max(_f.measure(str(w)) for w in self.werte) if self.werte else 80
@@ -468,7 +481,7 @@ class RundeAuswahl:
         self._zeichne()
 
     def _menue(self):
-        if not self.werte:
+        if not self.werte or self._state == "disabled":
             return
         menue = tk.Menu(self.leinwand, tearoff=0, bg=FARBE_KARTE, fg=FARBE_SCHRIFT,
                         activebackground=FARBE_AUSWAHL, activeforeground=FARBE_SCHRIFT)
@@ -489,11 +502,26 @@ class RundeAuswahl:
     def cget(self, schluessel):
         if schluessel == "text":
             return self.variable.get()
+        if schluessel == "values":
+            return tuple(self.werte)
+        if schluessel == "state":
+            return self._state
+        if schluessel == "current":
+            try:
+                return self.werte.index(self.variable.get())
+            except ValueError:
+                return -1
         raise KeyError(schluessel)
 
     def configure(self, **kw):
         if "text" in kw:
             self.variable.set(kw["text"])
+        if "state" in kw:
+            self._state = kw["state"]
+            self._zeichne()
+        if "values" in kw:
+            self.werte = list(kw["values"])
+            self._zeichne()
 
     config = configure
 
@@ -520,11 +548,14 @@ class RundeAuswahl:
                             master=c)
         c.create_image(0, 0, image=bild, anchor="nw")
         c._bild = bild
-        c.create_text(12, hoehe / 2, text=self.variable.get(), fill=FARBE_SCHRIFT,
+        # Aus ist Aus: graue Schrift und grauer Pfeil, damit man sieht, was gilt.
+        schriftfarbe = FARBE_LEISE if self._state == "disabled" else FARBE_SCHRIFT
+        pfeilfarbe = FARBE_RAHMEN if self._state == "disabled" else FARBE_LEISE
+        c.create_text(12, hoehe / 2, text=self.variable.get(), fill=schriftfarbe,
                       anchor="w")
         c.create_polygon(breite - 16, hoehe / 2 - 2, breite - 8, hoehe / 2 - 2,
-                         breite - 12, hoehe / 2 + 3, fill=FARBE_LEISE,
-                         outline=FARBE_LEISE)
+                         breite - 12, hoehe / 2 + 3, fill=pfeilfarbe,
+                         outline=pfeilfarbe)
 
 
 def farbsatz_anwenden(fenster):

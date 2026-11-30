@@ -1,3 +1,22 @@
+# Text schwärzen 2.10.13
+
+## Was 2.10.13 ändert
+
+- **Die Auswahlfelder sind jetzt gerundet und im Farbsatz.** Bis 2.10.12 standen dort
+  Systemfelder (ttk.Combobox): eckig, mit hellem Pfeilkasten und einer WEISSEN Auswahlliste.
+  Julius: „keine abgerundeten felder". Jetzt zeichnet `gestaltung.RundeAuswahl` Fläche,
+  Wert und Pfeil in den Farben des Farbsatzes — die Liste öffnet sich ebenfalls dunkel.
+  Das Feld weiß seinen Zustand: bedienbar = helle Schrift, aus = grau.
+- **Kein eckiger Rahmen mehr um den gewählten Knopf.** Im `RunderKnopf` lag für den Fokus
+  ein `create_line` über die vier Ecken der Fläche — um einen RUNDEN Knopf. Bei Retina sah
+  das aus wie ein kaputter Knopf (Julius' Bild: „Pfeil" mit hellem Kasten). Jetzt zeigt der
+  Fokus nur einen kräftigeren Rahmen; die runde Form bleibt.
+- **Zwei Prüfungen mitgezogen**, damit sie nicht stillschweigend nichts mehr messen:
+  `tests/pruefe_editor_fenster.py` mißt die GEZEICHNETEN Felder (Fläche vorhanden, Schrift
+  in Farbsatz bzw. Grau, Umschalten je Werkzeug) und daß bei Fokus keine Linie auf dem
+  Knopf liegt; `werkzeuge/pruefe_rechner_fassung.py` findet gezeichnete Felder statt nur
+  ttk.Combobox. Gegenprobe mit dem alten Stand: 6 Befunde, darunter „1 Linien" im Fokus.
+
 # Text schwärzen 2.10.12
 
 ## Was 2.10.12 ändert

@@ -160,19 +160,20 @@ class Editor:
         # macOS-App zuerst gefunden, hier nachgezogen).
         ttk.Label(extras, style="Palette.TLabel", text="Verwisch-Stil:").pack(side="left", padx=(0, 4))
         self.stil = tk.StringVar(value="weich")
-        self.feld_stil = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.stil, values=list(STILE.values()),
-                                      width=14, state="readonly")
+        # Gerundete Auswahlfelder statt ttk.Combobox (30.11.2026): Die Systemfelder waren
+        # eckig, hatten einen hellen Pfeilkasten und eine WEISSE Auswahlliste — Julius:
+        # „keine abgerundeten felder". RundeAuswahl zeichnet Fläche, Wert und Pfeil im
+        # Farbsatz und öffnet eine Liste in denselben Farben.
+        self.feld_stil = g.RundeAuswahl(extras, self.stil, *STILE.values(), breite=150)
         self.feld_stil.pack(side="left", padx=(0, 12))
         ttk.Label(extras, style="Palette.TLabel", text="Schriftgröße:").pack(side="left", padx=(0, 4))
         self.groesse = tk.StringVar(value="18")
-        self.feld_groesse = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.groesse,
-                                         values=["12", "16", "18", "24", "32", "48"],
-                                         width=5, state="readonly")
+        self.feld_groesse = g.RundeAuswahl(extras, self.groesse, *["12", "16", "18", "24", "32", "48"],
+                                           breite=74)
         self.feld_groesse.pack(side="left", padx=(0, 12))
         ttk.Label(extras, style="Palette.TLabel", text="Stempel:").pack(side="left", padx=(0, 4))
         self.stempel_wahl = tk.StringVar(value=STEMPEL[0])
-        self.feld_stempel = ttk.Combobox(extras, style="Palette.TCombobox", textvariable=self.stempel_wahl, values=STEMPEL,
-                                         width=14, state="readonly")
+        self.feld_stempel = g.RundeAuswahl(extras, self.stempel_wahl, *STEMPEL, breite=150)
         self.feld_stempel.pack(side="left")
 
         # DRITTE Leiste für Pfeil, Farbe, Dicke, Anzeige (30.11.2026).
@@ -190,21 +191,19 @@ class Editor:
         # Pfeil-Stil (Julius, 27.11.2026: „pfeilstile fehlen") — nur beim Pfeil bedienbar.
         ttk.Label(extras2, style="Palette.TLabel", text="Pfeil:").pack(side="left", padx=(0, 4))
         self.pfeil_stil = tk.StringVar(value=PFEIL_STILE["rechts"])
-        self.feld_pfeil = ttk.Combobox(extras2, style="Palette.TCombobox", textvariable=self.pfeil_stil,
-                                       values=list(PFEIL_STILE.values()), width=13, state="readonly")
+        self.feld_pfeil = g.RundeAuswahl(extras2, self.pfeil_stil, *PFEIL_STILE.values(),
+                                         breite=150)
         self.feld_pfeil.pack(side="left", padx=(0, 18))
 
         ttk.Label(extras2, style="Palette.TLabel", text="Farbe:").pack(side="left", padx=(0, 4))
         self.farbe_wahl = tk.StringVar(value="wie Werkzeug")
-        self.feld_farbe = ttk.Combobox(extras2, style="Palette.TCombobox", textvariable=self.farbe_wahl,
-                                       values=["wie Werkzeug", *list(WAHL_FARBEN.keys())],
-                                       width=14, state="readonly")
+        self.feld_farbe = g.RundeAuswahl(extras2, self.farbe_wahl,
+                                         *["wie Werkzeug", *list(WAHL_FARBEN.keys())], breite=165)
         self.feld_farbe.pack(side="left", padx=(0, 18))
         ttk.Label(extras2, style="Palette.TLabel", text="Dicke:").pack(side="left", padx=(0, 4))
         self.dicke_wahl = tk.StringVar(value="4")
-        self.feld_dicke = ttk.Combobox(extras2, style="Palette.TCombobox", textvariable=self.dicke_wahl,
-                                       values=["2", "4", "8", "12", "20"],
-                                       width=5, state="readonly")
+        self.feld_dicke = g.RundeAuswahl(extras2, self.dicke_wahl, *["2", "4", "8", "12", "20"],
+                                         breite=74)
         self.feld_dicke.pack(side="left", padx=(0, 18))
         ttk.Label(extras2, style="Palette.TLabel", text="Anzeige:").pack(side="left", padx=(0, 4))
         self.zoom_text = tk.StringVar(value="100 %")
