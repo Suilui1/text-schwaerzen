@@ -489,9 +489,6 @@ jobs:
           name: Text-schwaerzen-windows-setup
           path: dist-installer/Text-schwaerzen-windows-setup.exe
           retention-days: 1
-          # Ein Tag genügt: die Veröffentlichung hängt die Dateien an das Release,
-          # dort kosten sie keinen Speicher. 90 Tage füllten das Kontingent.
-          retention-days: 1
 
   pruefen:
     name: Prüfungen (Rechner-Fassung)
