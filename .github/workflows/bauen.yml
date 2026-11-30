@@ -26,7 +26,6 @@ on:
         default: "alle"
 
 jobs:
-jobs:
   planen:
     name: Bauumfang festlegen
     runs-on: ubuntu-latest
