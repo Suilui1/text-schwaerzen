@@ -59,6 +59,10 @@ class MarkierActivity : Activity() {
     private var stempel = "GEPRÜFT"
     private var pfeilRichtung = "rechts"
     private var pfeilDicke = 0.006f
+    // Farbe für Kasten, Markieren, Unter-/Durchstreichen, Linie, Ellipse, Text
+    // (30.11.2026): Julius — »knopf markieren gelb ist sinnlos, da ich
+    // markierungsfarben auswählen kann«. Vorher war die Farbe je Werkzeug fest.
+    private var markierFarbe = android.graphics.Color.BLACK
     private var stempelGroesse = 0.032f
     private var textFarbe = android.graphics.Color.BLACK
     private var pfeilFarbe = android.graphics.Color.BLACK
@@ -76,7 +80,8 @@ class MarkierActivity : Activity() {
         "pfeil" to Texte.t("w_pfeil"),
         "text" to Texte.t("w_text"),
         "stempel" to Texte.t("w_stempel"),
-        "verwischen" to Texte.t("w_verwischen")
+        "verwischen" to Texte.t("w_verwischen"),
+        "farbe" to Texte.t("farbe")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -132,6 +137,7 @@ class MarkierActivity : Activity() {
                 setPadding(24, 18, 24, 18)
                 setOnClickListener {
                     when (wert) {
+                        "farbe" -> farbeWaehlen()
                         "pfeil" -> pfeilWaehlen()
                         "text" -> textStilWaehlen()
                         "stempel" -> stempelWaehlen()
@@ -272,6 +278,24 @@ class MarkierActivity : Activity() {
     }
 
     /** Ein Knopf für den Pfeil: Richtung, Dicke und Farbe in einem Dialog. */
+    /** Farbwahl für alle Markierungen (Kasten, Markieren, Linien, Text). */
+    private fun farbeWaehlen() {
+        val stapel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 16, 24, 8)
+        }
+        farbReihe(stapel, Texte.t("farbe"), markierFarbe) { markierFarbe = it }
+        PalettenDialog(this@MarkierActivity)
+            .setTitle(Texte.t("farbe"))
+            .setView(stapel)
+            .setPositiveButton("OK") { _, _ ->
+                bericht.text = Texte.t("farbe") + ": " +
+                    String.format("#%06X", 0xFFFFFF and markierFarbe)
+            }
+            .setNegativeButton(Texte.t("abbrechen"), null)
+            .show()
+    }
+
     private fun pfeilWaehlen() {
         val richtungen = arrayOf("rechts", "links", "beide", "linie")
         val anzeige = arrayOf(Texte.t("pfeil_rechts"), Texte.t("pfeil_links"),
@@ -868,7 +892,11 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
                         val istPfeil = werkzeug == "pfeil"
                         val formGroesse = if (werkzeug == "stempel") stempelGroesse else 0f
                         val stil = if (werkzeug == "stempel") stempelStil else textStil
-                        val farbe = if (werkzeug == "stempel") stempelFarbe else pfeilFarbe
+                        val farbe = when (werkzeug) {
+                            "stempel" -> stempelFarbe
+                            "pfeil" -> pfeilFarbe
+                            else -> markierFarbe
+                        }
                         val rahmen = if (werkzeug == "stempel") stempelRahmen else farbe
                         if (istPfeil) {
                             formen.add(Form(werkzeug, nx(startX), ny(startY),

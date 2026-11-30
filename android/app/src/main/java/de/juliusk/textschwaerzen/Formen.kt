@@ -184,12 +184,18 @@ object Formen {
             when (f.typ) {
                 "schwaerzen" -> z.drawRect(links, oben, rechts, unten,
                     Paint().apply { color = Color.BLACK })
+                // Farbe aus der Markierung (30.11.2026): Julius — »knopf markieren gelb ist
+                // sinnlos, da ich markierungsfarben auswählen kann«. Vorher war Hervorheben
+                // fest gelb und die Striche fest schwarz; jetzt gilt die gewählte Farbe.
                 "hervorheben" -> z.drawRect(links, oben, rechts, unten,
-                    Paint().apply { color = Color.argb(120, 255, 235, 0) })
+                    Paint().apply {
+                        color = Color.argb(120, Color.red(f.farbe), Color.green(f.farbe),
+                                           Color.blue(f.farbe))
+                    })
                 "unterstreichen" -> z.drawRect(links, unten - dicke * 1.5f, rechts, unten,
-                    Paint().apply { color = Color.BLACK })
+                    Paint().apply { color = f.farbe })
                 "durchstreichen" -> z.drawRect(links, (oben + unten) / 2f - dicke, rechts,
-                    (oben + unten) / 2f + dicke, Paint().apply { color = Color.BLACK })
+                    (oben + unten) / 2f + dicke, Paint().apply { color = f.farbe })
                 "pfeil" -> {
                     // Wichtig: Start- und Endpunkt getrennt behandeln. Vorher wurden die
                     // Koordinaten zu einem Rechteck sortiert — dadurch zeigte der Pfeil
@@ -238,10 +244,19 @@ object Formen {
                         })
                 }
                 "verwischen" -> {
-                    val breite = (rechts - links).toInt().coerceAtLeast(1)
-                    val h = (unten - oben).toInt().coerceAtLeast(1)
-                    if (links >= 0 && oben >= 0 && rechts <= bild.width && unten <= bild.height) {
-                        val ausschnitt = Bitmap.createBitmap(bild, links.toInt(), oben.toInt(), breite, h)
+                    // BEGRENZEN statt überspringen (30.11.2026): Julius — bei einem
+                    // mehrseitigen PDF »versagt« das Verwischen. Ursache: lag der Bereich
+                    // auch nur ein Pixel außerhalb (Rundung am Seitenrand), tat der Code
+                    // NICHTS — ohne Meldung. Jetzt wird der Bereich auf die Seite
+                    // zugeschnitten und dann verwischt.
+                    val l = links.coerceIn(0f, bild.width.toFloat())
+                    val o = oben.coerceIn(0f, bild.height.toFloat())
+                    val r = rechts.coerceIn(0f, bild.width.toFloat())
+                    val u = unten.coerceIn(0f, bild.height.toFloat())
+                    val breite = (r - l).toInt().coerceAtLeast(1)
+                    val h = (u - o).toInt().coerceAtLeast(1)
+                    if (breite > 1 && h > 1) {
+                        val ausschnitt = Bitmap.createBitmap(bild, l.toInt(), o.toInt(), breite, h)
                         // Kräftiger als ein „schöner" Weichzeichner (29.11.2026): Julius meldete
                         // „verwischen geht nicht" — der Text blieb lesbar, weil ein Achtel der
                         // kurzen Seite zu wenig verwischt. Ein Weichzeichner allein ist keine
@@ -256,7 +271,7 @@ object Formen {
                                 weich = weiter
                             }
                         }
-                        z.drawBitmap(weich, null, android.graphics.RectF(links, oben, rechts, unten), null)
+                        z.drawBitmap(weich, null, android.graphics.RectF(l, o, r, u), null)
                         weich.recycle()
                         ausschnitt.recycle()
                     }

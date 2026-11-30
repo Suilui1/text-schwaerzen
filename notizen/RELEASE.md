@@ -1,3 +1,20 @@
+# Text schwärzen 2.10.21
+
+## Was 2.10.21 ändert
+
+- **Sprachvermischung behoben.** Meine Einfügung in `Texte.kt` hatte die Hinweiszeilen
+  vertauscht: `de` bekam Italienisch, `it` Deutsch. Julius sah genau das (deutsche Knöpfe,
+  italienischer Hinweis). Alle acht Sprachen sind jetzt stimmig.
+- **Verwischen auf mehrseitigen PDFs.** Der Bereich wurde stillschweigend übergangen,
+  sobald er auch nur ein Pixel über den Seitenrand ragte (Rundung). Jetzt wird er auf die
+  Seite zugeschnitten und dann verwischt — kein stiller Ausfall mehr.
+- **Farbe für Markierungen wählbar (Android).** Neues Werkzeug „Farbe…": Kasten, Markieren,
+  Unter-/Durchstreichen, Linie, Ellipse und Text tragen die gewählte Farbe. Vorher war sie
+  je Werkzeug fest (Markieren immer gelb).
+- **„(gelb)" und „(schwarz)" sind aus den Namen.** Julius: „knopf markieren gelb ist
+  sinnlos, da ich markierungsfarben auswählen kann" — auf dem Rechner wie auf Android.
+  Die Farbe kommt aus dem Feld „Farbe".
+
 # Text schwärzen 2.10.20
 
 ## Was 2.10.20 ändert (Android)

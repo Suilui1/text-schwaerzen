@@ -28,8 +28,11 @@ STILE = {
 STEMPEL = ["GEPRÜFT", "VERTRAULICH", "KOPIE", "ENTWURF", "UNGÜLTIG", "BEZAHLT", "ERLEDIGT"]
 
 ARTEN = {
-    "kasten": "Kasten (schwarz)",
-    "markieren": "Markieren (gelb)",
+    # Farbe steht NICHT mehr im Namen (30.11.2026): Julius — »knopf markieren gelb ist
+    # sinnlos, da ich markierungsfarben auswählen kann«. Die Farbe kommt aus dem Feld
+    # »Farbe« links neben »Dicke«.
+    "kasten": "Kasten",
+    "markieren": "Markieren",
     "unterstreichen": "Unterstreichen",
     "durchstreichen": "Durchstreichen",
     "linie": "Linie",
