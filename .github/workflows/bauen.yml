@@ -418,6 +418,13 @@ jobs:
         # Anlaß 29.11.2026: Das Editor-Fenster war auf einem 1366x768-Rechner oben und unten
         # abgeschnitten und trug Systemfarben. Die alte Prüfung zählte nur bedienbare Felder.
         run: xvfb-run -s "-screen 0 1366x768x24" python tests/pruefe_editor_fenster.py
+      - name: Endpunkte greifen und drehen (auch bei 7 % Anzeige)
+        # Anlaß 30.11.2026: „pfeil ist nicht mehr drehbar" — die Trefferfläche stand in
+        # Bildpixeln fest; bei 7 % Anzeige war sie kleiner als ein Bildschirmpunkt.
+        run: xvfb-run -a python tests/pruefe_drehen.py
+      - name: Sprachwahl (acht Sprachen, gespeichert)
+        # Anlaß 30.11.2026: Auf dem Rechner gab es keine Sprachwahl, nur die Systemsprache.
+        run: xvfb-run -a python tests/pruefe_sprache.py
 
   android:
     name: android

@@ -20,6 +20,12 @@ from .erkennung import erkenne_worte
 from .masken import schwaeze_datei
 from .pdf import schwaeze_pdf
 
+# Namen der Oberflächensprachen — so, wie sie sich selbst nennen.
+SPRACHNAMEN = {
+    "de": "Deutsch", "en": "English", "fr": "Français", "es": "Español",
+    "it": "Italiano", "pt": "Português", "ja": "日本語", "zh": "中文",
+}
+
 TEXTE = {
     "de": {
     "update_holt": "Neue Fassung %s wird geholt …",
@@ -28,6 +34,7 @@ TEXTE = {
     "update_fehlgeschlagen": "Das Holen ist gescheitert: %s",
     "update_kein_paket": "Für dieses System ist kein Paket dabei.",
     "update_browser": "Seite im Browser",
+    "k_sprache": "Sprache",
     "k_spenden": "Spenden",
     "k_oeffnen": "Öffnen",
     "k_loeschen": "Löschen",
@@ -93,6 +100,7 @@ TEXTE = {
     "update_fehlgeschlagen": "Fetching failed: %s",
     "update_kein_paket": "No package for this system.",
     "update_browser": "Open page in browser",
+    "k_sprache": "Language",
     "k_spenden": "Donate",
 
     "k_oeffnen": "Open",
@@ -161,6 +169,7 @@ TEXTE["fr"] = {
     "update_fehlgeschlagen": "Le téléchargement a échoué : %s",
     "update_kein_paket": "Aucun paquet pour ce système.",
     "update_browser": "Ouvrir la page",
+    "k_sprache": "Langue",
     "k_spenden": "Faire un don",
     "k_oeffnen": "Ouvrir",
     "k_loeschen": "Supprimer",
@@ -227,6 +236,7 @@ TEXTE["es"] = {
     "update_fehlgeschlagen": "La descarga ha fallado: %s",
     "update_kein_paket": "No hay paquete para este sistema.",
     "update_browser": "Abrir la página",
+    "k_sprache": "Idioma",
     "k_spenden": "Donar",
     "k_oeffnen": "Abrir",
     "k_loeschen": "Borrar",
@@ -293,6 +303,7 @@ TEXTE["zh"] = {
     "update_fehlgeschlagen": "获取失败：%s",
     "update_kein_paket": "该系统没有对应的软件包。",
     "update_browser": "在浏览器中打开页面",
+    "k_sprache": "语言",
     "k_spenden": "赞助",
     "k_oeffnen": "打开",
     "k_loeschen": "删除",
@@ -359,6 +370,7 @@ TEXTE["it"] = {
     "update_fehlgeschlagen": "Scaricamento non riuscito: %s",
     "update_kein_paket": "Nessun pacchetto per questo sistema.",
     "update_browser": "Apri la pagina",
+    "k_sprache": "Lingua",
     "k_spenden": "Dona",
     'k_oeffnen': 'Apri',
     'k_loeschen': 'Elimina',
@@ -425,6 +437,7 @@ TEXTE["pt"] = {
     "update_fehlgeschlagen": "O download falhou: %s",
     "update_kein_paket": "Não há pacote para este sistema.",
     "update_browser": "Abrir a página",
+    "k_sprache": "Idioma",
     "k_spenden": "Doar",
     'k_oeffnen': 'Abrir',
     'k_loeschen': 'Excluir',
@@ -491,6 +504,7 @@ TEXTE["ja"] = {
     "update_fehlgeschlagen": "取得に失敗しました: %s",
     "update_kein_paket": "このシステム用のパッケージがありません。",
     "update_browser": "ブラウザーでページを開く",
+"k_sprache": "言語",
     "k_spenden": "寄付",
     'k_oeffnen': '開く',
     'k_loeschen': '削除',
@@ -649,11 +663,19 @@ def sprache_waehlen() -> str:
     Auf macOS lieferte `locale.getlocale()` nichts, deshalb erschien die Oberfläche
     englisch (24.11.2026 gesehen). Jetzt werden Umgebung, Systemsprache und der
     Windows-Name („German_Germany") geprüft.
+
+    Seit 30.11.2026 hat eine GEWÄHLTE Sprache Vorrang (wie in der Android-Fassung):
+    Julius — „die sprachauswahl nicht mehr vorhanden". Auf Android gibt es sie seit dem
+    25.11.; auf dem Rechner fehlte sie ganz, die Oberfläche folgte nur dem System.
     """
     import locale
     import os
     import subprocess
     import sys
+
+    gewaehlt = str(lade_einstellungen().get("sprache", "") or "")
+    if gewaehlt in TEXTE:
+        return gewaehlt
 
     kandidaten = [os.environ.get("LANGUAGE", ""), os.environ.get("LC_ALL", ""),
                   os.environ.get("LANG", "")]
@@ -749,6 +771,20 @@ class App:
         trenner = tk.Frame(leiste, width=1, bg=g.FARBE_RAHMEN, height=24)
         trenner.pack(side="right", padx=(14, 14))
 
+        # Sprachwahl (30.11.2026). Acht Sprachen sind in TEXTE längst übersetzt — bisher
+        # gab es keinen Weg, sie zu wählen; es galt nur die Systemsprache. Die Wahl wird
+        # gespeichert und das Programm startet neu (wie `recreate()` auf Android).
+        # Reihenfolge zählt: bei side="right" steht das ZULETZT gepackte links.
+        # Deshalb erst das Feld, dann die Beschriftung — sonst stand „Deutsch  Sprache".
+        sprach_wahl = g.RundeAuswahl(leiste, tk.StringVar(value=SPRACHNAMEN[self.sprache]),
+                                     *SPRACHNAMEN.values(),
+                                     command=lambda n: self.sprache_wechseln(n),
+                                     breite=140)
+        sprach_wahl.pack(side="right", padx=(0, 6))
+        tk.Label(leiste, text=self.t.get("k_sprache", "Sprache"),
+                 bg=g.FARBE_HINTERGRUND, fg=g.FARBE_LEISE,
+                 font=g.schrift(10)).pack(side="right", padx=(0, 6))
+
         # Funktion (Hauptaktion zuerst)
         # Gleiche Breite für die drei Funktionsknöpfe (29.11.2026): „Zuletzt bearbeitet"
         # war schmaler als die anderen und die Schrift stieß an den Rand — Julius sah das
@@ -806,6 +842,44 @@ class App:
         # nach dem ersten Zeichnen fest. Ohne das blieb „Abbrechen" verdeckt.
         self.wurzel.after(250, self.groesse_nachziehen)
         self.wurzel.after(500, self.update_beim_start)
+
+    def sprache_wechseln(self, name: str) -> None:
+        """Sprache der Oberfläche wählen: speichern und das Programm neu starten.
+
+        Ein Sprachwechsel baut JEDES Wort im Fenster neu — dafür das ganze Fenster
+        abzubauen und neu zu bauen wäre hier der größere Eingriff. Die Android-Fassung
+        macht es genauso (`recreate()`). Die Wahl gilt beim nächsten Start (dann liest
+        `sprache_waehlen` die Einstellung) und wird SOFORT wirksam, weil wir uns selbst
+        neu starten.
+        """
+        code = next((k for k, n in SPRACHNAMEN.items() if n == name), None)
+        if code is None or code == self.sprache:
+            return
+        daten = lade_einstellungen()
+        daten["sprache"] = code
+        speichere_einstellungen(daten)
+        self.neu_starten()
+
+    def neu_starten(self) -> None:
+        """Startet das Programm neu — mit derselben Umgebung wie beim Start.
+
+        Beim fertigen Paket (PyInstaller) ist sys.executable die Programmdatei; im
+        Quellbetrieb starten wir das Modul erneut. Schlägt es fehl, sagt das Fenster
+        wenigstens, was zu tun ist, statt wortlos zu schließen.
+        """
+        import subprocess
+        import sys
+        befehl = [sys.executable] if getattr(sys, "frozen", False) \
+            else [sys.executable, "-m", "textschwaerzen"]
+        try:
+            subprocess.Popen(befehl, cwd=str(Path(__file__).resolve().parents[1]))
+        except Exception as fehler:
+            from tkinter import messagebox
+            messagebox.showerror(self.t.get("k_sprache", "Sprache"),
+                                 "Neustart gescheitert: %s\nBitte das Programm von Hand "
+                                 "neu starten." % fehler)
+            return
+        self.wurzel.destroy()
 
     # ---------------------------------------------------------------- Dialoge im Farbsatz
     def _dialog(self, titel: str):

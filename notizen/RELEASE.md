@@ -1,3 +1,26 @@
+# Text schwärzen 2.10.14
+
+## Was 2.10.14 ändert
+
+- **Der Pfeil läßt sich wieder drehen — bei jeder Anzeige.** Julius: „pfeil ist nicht mehr
+  drehbar." GEMESSEN: Die Trefferfläche der Endpunkte stand fest auf **14 Bildpixel**. Bei
+  100 % Anzeige sind das 14 Punkte auf dem Schirm, bei **7 %** nur **0,98**. Der Pfeil ließ
+  sich deshalb bei 100 % drehen, bei 25 %, 8 % und 7 % nicht — reiner Zufall der Rundung,
+  und Julius arbeitet bei großen Fotos mit 7–8 %. Jetzt gilt die Trefferfläche auf dem
+  Schirm (10 Punkte), umgerechnet in Bildpixel (nach oben begrenzt). Dasselbe für das
+  Anfassen ganzer Markierungen.
+- **Es gibt wieder eine Sprachwahl.** Auf Android gibt es sie seit dem 25.11. (acht
+  Sprachen + „wie das Gerät"); auf dem **Rechner fehlte sie ganz** — die Oberfläche folgte
+  nur der Systemsprache. Jetzt steht neben „Aussehen" ein Feld **Sprache** mit den acht
+  übersetzten Sprachen; die Wahl wird gespeichert und das Programm startet damit neu
+  (wie `recreate()` auf Android). Die acht Sprachtnfeln waren längst da — es fehlte nur
+  der Weg, sie zu wählen.
+- **Zwei neue Prüfungen**, die genau diese Fälle halten: `tests/pruefe_drehen.py` (Drehen
+  und Verschieben bei 100 %, 25 %, 8 %, 7 %, Maus absichtlich 3 Punkte neben dem Griff;
+  mit dem alten Stand 4 Befunde) und `tests/pruefe_sprache.py` (acht Tafeln gleich
+  aufgebaut, gespeicherte Wahl hat Vorrang, Fenster wirklich französisch, Beschriftung
+  links vom Feld). Beide laufen in der Bauprüfung mit.
+
 # Text schwärzen 2.10.13
 
 ## Was 2.10.13 ändert

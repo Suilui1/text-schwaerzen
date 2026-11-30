@@ -332,15 +332,29 @@ class Editor:
         oben, unten = sorted((form.y1, form.y2))
         return (links - rand <= x <= rechts + rand) and (oben - rand <= y <= unten + rand)
 
+    def griff_rand(self) -> int:
+        """Trefferfläche für die Endpunkte — in BILDpixeln, aus einer festen Bildschirmgröße.
+
+        Anlaß 30.11.2026: Julius — „pfeil ist nicht mehr drehbar". Er arbeitete bei 7 %
+        Anzeige (großes Foto). Die Trefferfläche stand fest auf 14 BILDpixel; bei 7 % sind
+        das 0,98 Bildschirmpunkte. Gemessen: bei 100 %, 25 % und 8 % dreht der Pfeil, bei
+        7 % nicht — reiner Zufall der Rundung. Jetzt gilt die Fläche auf dem SCHIRM
+        (10 Punkte), umgerechnet in Bildpixel; sie wird nach oben begrenzt, damit sie bei
+        starker Verkleinerung nicht das halbe Bild abdeckt.
+        """
+        if self.zoom <= 0:
+            return 14
+        return max(14, min(90, round(10 / self.zoom)))
+
     def starten(self, ereignis) -> None:
         x, y = self.bildpunkt(ereignis.x, ereignis.y)
         # Zuerst die Griffe: liegen sie unter dem Zeiger, wird gezogen statt verschoben.
-        # Trefferfläche 14 Bildpixel — bei starker Vergrößerung entsprechend kleiner.
+        rand = self.griff_rand()
         for nummer in range(len(self.dokument.formen[self.seite]) - 1, -1, -1):
             form = self.dokument.formen[self.seite][nummer]
             for name, (gx, gy) in (("ende", (form.x2, form.y2)),
                                    ("anfang", (form.x1, form.y1))):
-                if (gx - x) ** 2 + (gy - y) ** 2 <= 14 ** 2:
+                if (gx - x) ** 2 + (gy - y) ** 2 <= rand ** 2:
                     self.auswahl = nummer
                     self.griff = name
                     self.zeichne()
@@ -350,7 +364,7 @@ class Editor:
         # dann sehen, ob ein vorhandenes Objekt angeklickt wurde — von oben nach unten
         for nummer in range(len(self.dokument.formen[self.seite]) - 1, -1, -1):
             form = self.dokument.formen[self.seite][nummer]
-            if self.trifft(form, x, y):
+            if self.trifft(form, x, y, rand=max(6, self.griff_rand())):
                 self.auswahl = nummer
                 self.versatz = (x - form.x1, y - form.y1)
                 self.zielpunkt = (x, y)

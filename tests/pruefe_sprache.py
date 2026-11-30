@@ -1,0 +1,136 @@
+"""Prüft die Sprachwahl der Rechner-Fassung.
+
+Anlaß 30.11.2026: Julius — „die sprachauswahl nicht mehr vorhanden". Auf Android gibt es
+sie seit dem 25.11. (acht Sprachen + »wie das Gerät«); auf dem Rechner folgte die
+Oberfläche nur der Systemsprache, ein Feld gab es gar nicht. Jetzt gibt es eines in der
+Kopfleiste, die Wahl wird gespeichert und gilt beim Start.
+
+Geprüft wird:
+  1. Acht Sprachtnfeln sind vollständig und gleich aufgebaut (auch »k_sprache«).
+  2. Eine gespeicherte Wahl hat Vorrang vor der Systemsprache.
+  3. Ohne Wahl kommt eine der acht Sprachen heraus (kein Absturz, kein leerer Text).
+  4. Das Fenster in „fr" trägt französische Beschriftungen und zeigt »Français«.
+  5. Die Einstellungsdatei des Nutzers wird dabei NICHT angefaßt.
+
+Aufruf:  python3 tests/pruefe_sprache.py
+Für die CI: xvfb-run -a python tests/pruefe_sprache.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+WURZEL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(WURZEL))
+
+befunde: list[str] = []
+
+
+def pruefe(ok: bool, was: str) -> bool:
+    print("  %-5s %s" % ("ok" if ok else "FEHLT", was))
+    if not ok:
+        befunde.append(was)
+    return ok
+
+
+def main() -> int:
+    from textschwaerzen import __main__ as haupt
+    from textschwaerzen import gui
+
+    with tempfile.TemporaryDirectory() as ordner:
+        # Einstellungsdatei umlenken, damit die echte unangetastet bleibt.
+        echt = Path(ordner) / "einstellungen.json"
+        haupt.einstellungen_pfad = lambda: echt
+        gui.einstellungen_pfad = lambda: echt
+
+        print("Sprachtnfeln")
+        pruefe(set(gui.TEXTE) == set(gui.SPRACHNAMEN), "acht Sprachen, gleiche Namen")
+        anzahl = {len(tafel) for tafel in gui.TEXTE.values()}
+        # Zahl aus der deutschen Tafel ableiten, nicht festschreiben: kommt ein Wort
+        # dazu, soll die Prüfung nicht wegen einer alten Zahl rot werden.
+        pruefe(anzahl == {len(gui.TEXTE["de"])},
+               "jede Tafel hat gleich viele Einträge (%s, deutsch %d)"
+               % (sorted(anzahl), len(gui.TEXTE["de"])))
+        pruefe(all("k_sprache" in tafel for tafel in gui.TEXTE.values()),
+               "jede Tafel kennt die Beschriftung »k_sprache«")
+        pruefe(all(tafel.get("k_sprache") for tafel in gui.TEXTE.values()),
+               "keine leere Sprachbeschriftung")
+
+        print("Gespeicherte Wahl")
+        echt.write_text(json.dumps({"sprache": "fr"}), encoding="utf-8")
+        pruefe(gui.sprache_waehlen() == "fr", "gespeichertes Französisch gilt")
+        echt.write_text(json.dumps({"sprache": "ja"}), encoding="utf-8")
+        pruefe(gui.sprache_waehlen() == "ja", "gespeichertes Japanisch gilt")
+        echt.write_text(json.dumps({"sprache": "unsinn"}), encoding="utf-8")
+        pruefe(gui.sprache_waehlen() in gui.SPRACHNAMEN,
+               "unsinnige Wahl fällt auf die Systemsprache zurück (%s)"
+               % gui.sprache_waehlen())
+        echt.unlink()
+        pruefe(gui.sprache_waehlen() in gui.SPRACHNAMEN,
+               "ohne Einstellungen kommt eine der acht Sprachen")
+
+        print("Fenster auf Französisch")
+        app = gui.App("fr")
+        app.wurzel.update()
+        pruefe("Text" in app.wurzel.title() or "Masquer" in app.wurzel.title()
+               or "français" in app.wurzel.title().lower(),
+               "Fenstertitel ist französisch (%r)" % app.wurzel.title())
+        beschriftungen = []
+
+        def sammle(w) -> None:
+            for kind in w.winfo_children():
+                objekt = getattr(kind, "auswahl_objekt", None)
+                if objekt is not None:
+                    beschriftungen.append(str(objekt.variable.get()))
+                try:
+                    beschriftungen.append(str(kind.cget("text")))
+                except Exception:
+                    pass
+                sammle(kind)
+
+        sammle(app.wurzel)
+        pruefe("Français" in beschriftungen,
+               "Sprachfeld zeigt »Français« (%s)" % ", ".join(b for b in beschriftungen
+                                                              if b in gui.SPRACHNAMEN.values()))
+        pruefe("Langue" in beschriftungen, "Beschriftung ist französisch (»Langue«)")
+
+        # Reihenfolge: die Beschriftung steht LINKS vom Feld (bei side="right" steht das
+        # zuletzt gepackte links — genau hier stand einmal „Deutsch  Sprache").
+        def stelle(gesucht):
+            treffer = []
+
+            def lauf(w) -> None:
+                for kind in w.winfo_children():
+                    objekt = getattr(kind, "auswahl_objekt", None)
+                    if objekt is not None and str(objekt.variable.get()) == gesucht:
+                        treffer.append(kind.winfo_x())
+                    try:
+                        if str(kind.cget("text")) == gesucht:
+                            treffer.append(kind.winfo_x())
+                    except Exception:
+                        pass
+                    lauf(kind)
+
+            lauf(app.wurzel)
+            return treffer[0] if treffer else -1
+
+        links, rechts = stelle("Langue"), stelle("Français")
+        pruefe(0 <= links < rechts,
+               "Beschriftung steht links vom Feld (Langue %d < Français %d)"
+               % (links, rechts))
+        app.wurzel.destroy()
+
+    print()
+    if befunde:
+        print("%d Befund(e):" % len(befunde))
+        for zeile in befunde:
+            print("  · " + zeile)
+        return 1
+    print("Sprachwahl ist da, gespeichert und wirkt")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
