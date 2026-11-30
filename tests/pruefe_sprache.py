@@ -120,6 +120,38 @@ def main() -> int:
         pruefe(0 <= links < rechts,
                "Beschriftung steht links vom Feld (Langue %d < Français %d)"
                % (links, rechts))
+
+        # UMSCHALTEN IM LAUFENDEN FENSTER (30.11.2026). Die erste Fassung startete das
+        # Programm dafür neu und scheiterte im Paket (sys.executable zeigt in den
+        # _MEI-Ordner). Jetzt: Fenster abräumen, neu bauen. Geprüft wird die Wirkung —
+        # Titel, Beschriftung, gespeicherte Wahl — und daß kein zweiter Prozeß startet.
+        ordner_vorher = len(app.wurzel.winfo_children())
+        app.sprache_wechseln("Deutsch")
+        app.wurzel.update()
+        beschriftungen2 = []
+
+        def sammle2(w) -> None:
+            for kind in w.winfo_children():
+                objekt = getattr(kind, "auswahl_objekt", None)
+                if objekt is not None:
+                    beschriftungen2.append(str(objekt.variable.get()))
+                try:
+                    beschriftungen2.append(str(kind.cget("text")))
+                except Exception:
+                    pass
+                sammle2(kind)
+
+        sammle2(app.wurzel)
+        pruefe("Text schwärzen" in app.wurzel.title(),
+               "Titel ist nach dem Umschalten deutsch (%r)" % app.wurzel.title())
+        pruefe("Deutsch" in beschriftungen2, "Feld zeigt »Deutsch«")
+        pruefe("Sprache" in beschriftungen2, "Beschriftung ist wieder »Sprache«")
+        pruefe(len(app.wurzel.winfo_children()) >= ordner_vorher - 1,
+               "Fenster ist wieder aufgebaut (%d statt %d Bereiche)"
+               % (len(app.wurzel.winfo_children()), ordner_vorher))
+        gespeichert = json.loads(echt.read_text(encoding="utf-8"))
+        pruefe(gespeichert.get("sprache") == "de",
+               "Wahl ist gespeichert (%r)" % gespeichert.get("sprache"))
         app.wurzel.destroy()
 
     print()

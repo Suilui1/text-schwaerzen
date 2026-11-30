@@ -1,3 +1,18 @@
+# Text schwärzen 2.10.15
+
+## Was 2.10.15 ändert
+
+- **Der Sprachwechsel stürzte im Paket ab — jetzt wechselt das Fenster ohne Neustart.**
+  Julius: „Neustart gescheitert: [Errno 2] No such file or directory:
+  /private/var/folders/…/_MEI…". Ursache: Die Sprachwahl startete das Programm per
+  `subprocess.Popen(sys.executable)` neu. Im PyInstaller-Paket (eine Datei) zeigt
+  `sys.executable` in den entpackten **temporären Ordner** `_MEI…`, nicht auf die
+  Programmdatei. Jetzt wird das Fenster abgeräumt und mit der neuen Sprache neu gebaut:
+  kein zweiter Prozeß, kein Pfad-Problem — und die Wahl bleibt gespeichert.
+- Die Prüfung `tests/pruefe_sprache.py` schaltet jetzt wirklich um (Französisch → Deutsch)
+  und mißt: Titel, Feldinhalt, Beschriftung, gespeicherte Wahl. Angesehen im Fenster:
+  Titel „Redact text", „Language English", „Appearance Night", Knopf „Quit".
+
 # Text schwärzen 2.10.14
 
 ## Was 2.10.14 ändert

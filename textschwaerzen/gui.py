@@ -724,11 +724,20 @@ class App:
         self.sprache = sprache
         self.t = TEXTE.get(sprache, TEXTE["de"])
         self.wurzel = tk.Tk()
-        self.wurzel.title(self.t["titel"])
-        # Keine feste Höhe: auf Windows wurden die unteren Knöpfe abgeschnitten, weil
-        # Schrift und DPI anders ausfallen (24.11.2026: „Startfenster unten abgeschnitten,
-        # Abbrechen halb verdeckt"). Das Fenster richtet sich nach seinem Inhalt.
         self.wurzel.minsize(440, 0)
+        self._bauen()
+
+    def _bauen(self) -> None:
+        """Baut die ganze Oberfläche neu — für den Sprachwechsel am selben Fenster.
+
+        Anlaß 30.11.2026: Der Sprachwechsel startete das Programm per
+        `subprocess.Popen(sys.executable)` neu. Im PyInstaller-Paket zeigt
+        `sys.executable` aber in den entpackten _MEI-Ordner — Julius sah:
+        »Neustart gescheitert: [Errno 2] No such file or directory:
+        /private/var/folders/…/_MEI…«. Jetzt wird das Fenster abgeräumt und
+        mit der neuen Sprache neu gebaut: kein zweiter Prozeß, kein Pfad-Problem."""
+
+        self.wurzel.title(self.t["titel"])
 
         # Farbsatz aus den Einstellungen („automatisch" = nach der Uhrzeit).
         from . import gestaltung as g
@@ -844,13 +853,14 @@ class App:
         self.wurzel.after(500, self.update_beim_start)
 
     def sprache_wechseln(self, name: str) -> None:
-        """Sprache der Oberfläche wählen: speichern und das Programm neu starten.
+        """Sprache der Oberfläche wählen — gespeichert und SOFORT wirksam.
 
-        Ein Sprachwechsel baut JEDES Wort im Fenster neu — dafür das ganze Fenster
-        abzubauen und neu zu bauen wäre hier der größere Eingriff. Die Android-Fassung
-        macht es genauso (`recreate()`). Die Wahl gilt beim nächsten Start (dann liest
-        `sprache_waehlen` die Einstellung) und wird SOFORT wirksam, weil wir uns selbst
-        neu starten.
+        Anlaß 30.11.2026: Die erste Fassung startete das Programm per
+        `subprocess.Popen(sys.executable)` neu. Im PyInstaller-Paket zeigt
+        `sys.executable` in den entpackten _MEI-Ordner; Julius sah »Neustart
+        gescheitert: [Errno 2] No such file or directory: /private/var/…/_MEI…«.
+        Jetzt wird das Fenster abgeräumt und mit der neuen Sprache neu gebaut:
+        kein zweiter Prozeß, kein Pfad-Problem, gleiche Fensterposition.
         """
         code = next((k for k, n in SPRACHNAMEN.items() if n == name), None)
         if code is None or code == self.sprache:
@@ -858,28 +868,14 @@ class App:
         daten = lade_einstellungen()
         daten["sprache"] = code
         speichere_einstellungen(daten)
-        self.neu_starten()
-
-    def neu_starten(self) -> None:
-        """Startet das Programm neu — mit derselben Umgebung wie beim Start.
-
-        Beim fertigen Paket (PyInstaller) ist sys.executable die Programmdatei; im
-        Quellbetrieb starten wir das Modul erneut. Schlägt es fehl, sagt das Fenster
-        wenigstens, was zu tun ist, statt wortlos zu schließen.
-        """
-        import subprocess
-        import sys
-        befehl = [sys.executable] if getattr(sys, "frozen", False) \
-            else [sys.executable, "-m", "textschwaerzen"]
-        try:
-            subprocess.Popen(befehl, cwd=str(Path(__file__).resolve().parents[1]))
-        except Exception as fehler:
-            from tkinter import messagebox
-            messagebox.showerror(self.t.get("k_sprache", "Sprache"),
-                                 "Neustart gescheitert: %s\nBitte das Programm von Hand "
-                                 "neu starten." % fehler)
-            return
-        self.wurzel.destroy()
+        self.sprache = code
+        self.t = TEXTE.get(code, TEXTE["de"])
+        # Alles im Fenster abräumen und neu bauen (die Farbe kommt aus _bauen).
+        for kind in self.wurzel.winfo_children():
+            kind.destroy()
+        self.wurzel.title(self.t["titel"])
+        self._bauen()
+        self.wurzel.update_idletasks()
 
     # ---------------------------------------------------------------- Dialoge im Farbsatz
     def _dialog(self, titel: str):
