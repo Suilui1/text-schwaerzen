@@ -1,3 +1,24 @@
+# Text schwärzen Plus 2.10.28
+
+## Was 2.10.28 ändert
+
+- **Android: die Liste „Ergebnisse" öffnete fremde Apps.** Sie hatte einen EIGENEN Aufruf,
+  den die Korrektur in 2.10.27 nicht erfaßte — im Emulator gemessen: „Öffnen" startete
+  Google Photos statt den eigenen Editor. Jetzt öffnet sie im Programm.
+- **Android: Titel heißt „Text schwärzen Plus"** in allen acht Sprachen (der Kopf zeigte
+  noch den alten Namen).
+- **Android: Fehler werden protokolliert** (`adb logcat -s Textschwaerzen`) statt nur
+  gemeldet — sonst ist im Fenster ohne Konsole nichts zu sehen.
+
+## Im Emulator gemessen (nicht vermutet)
+
+Neun Farben, je eine Markierung gezogen, Pixel geprüft (Weiß als Untergrund):
+rot (255,135,135) · blau (135,135,255) · grün (135,255,135) · olive (255,255,135) ·
+braun (255,201,135) · lila (195,135,195) · schwarz (135,135,135).
+Hellgrau, grau und weiß sind auf weißem Grund **unsichtbar** — das ist die Eigenart einer
+durchscheinenden Markierung, kein Fehler. Der Knopf „Schwärzen" zeichnet absichtlich
+immer Schwarz.
+
 # Text schwärzen Plus 2.10.27
 
 ## Was 2.10.27 ändert — nach deinen Tests
