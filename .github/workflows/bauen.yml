@@ -683,7 +683,7 @@ jobs:
         run: |
           FASSUNG="${GITHUB_REF_NAME#v}"
           for K in "notizen/release-${FASSUNG}-en.md" "notizen/release-${FASSUNG}.md" "notizen/RELEASE.md"; do
-            if [ -f "$K" ]; then cp "$K" /tmp/release-body.md; echo "Ankündigung: $K"; break; fi
+            if [ -f "$K" ]; then cp "$K" release-body.md; echo "Ankündigung: $K"; ls -l release-body.md; break; fi
           done
 
       - uses: softprops/action-gh-release@v2
@@ -708,7 +708,7 @@ jobs:
             notizen/bilder/beta1-fenster.png
             notizen/bilder/beta1-ergebnis.png
             notizen/bilder/beta1-ablauf.gif
-          body_path: /tmp/release-body.md
+          body_path: release-body.md
 
       # Nach der Veröffentlichung die Zwischenpakete löschen. Sie liegen jetzt am
       # Release (dort kostenlos) — als Artefakte zählen sie gegen das Kontingent.
