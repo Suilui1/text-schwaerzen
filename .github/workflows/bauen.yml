@@ -15,21 +15,11 @@ permissions:
 on:
   push:
     tags: ["v*"]
-  # Auswahl der Systeme (30.11.2026): Eine Korrektur an Android braucht keinen Lauf über
-  # alle vier Systeme. Das ist DIESELBE Bauart, nur eine Auswahl — kein zweiter Bauweg.
-  # Vorgabe bleibt »alle«; vor der Auslieferung immer mit »alle« bauen.
   workflow_dispatch:
-    inputs:
-      systeme:
-        description: "alle | android | windows | macos | linux"
-        required: false
-        default: "alle"
 
 jobs:
   bauen:
     name: ${{ matrix.system }}
-    # Nur bauen, was gewählt wurde (leer = alle).
-    if: github.event_name != 'workflow_dispatch' || inputs.systeme == 'alle' || inputs.systeme == matrix.system
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -547,7 +537,6 @@ jobs:
 
   android:
     name: android
-    if: github.event_name != 'workflow_dispatch' || inputs.systeme == 'alle' || inputs.systeme == 'android'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
