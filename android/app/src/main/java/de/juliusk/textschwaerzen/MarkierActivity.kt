@@ -284,7 +284,10 @@ class MarkierActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 16, 24, 8)
         }
-        farbReihe(stapel, Texte.t("farbe"), markierFarbe) { markierFarbe = it }
+        farbReihe(stapel, Texte.t("farbe"), markierFarbe) {
+            markierFarbe = it
+            ansicht.setzeMarkierFarbe(it)
+        }
         PalettenDialog(this@MarkierActivity)
             .setTitle(Texte.t("farbe"))
             .setView(stapel)
@@ -617,6 +620,8 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
     private var textGroesse = 0.024f
     private var pfeilRichtung = "rechts"
     private var pfeilDicke = 0.006f
+    /** Farbe für Kasten, Markieren, Linien, Text — aus dem Werkzeug »Farbe…«. */
+    private var markierFarbe = android.graphics.Color.BLACK
     private var stempelGroesse = 0.032f
     private var textFarbe = android.graphics.Color.BLACK
     private var pfeilFarbe = android.graphics.Color.BLACK
@@ -639,6 +644,11 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
     }
     fun setzePfeil(richtung: String, dicke: Float, farbe: Int) {
         pfeilRichtung = richtung; pfeilDicke = dicke; pfeilFarbe = farbe
+    }
+
+    /** Farbe für alle Markierungen außer Stempel und Pfeil (30.11.2026). */
+    fun setzeMarkierFarbe(farbe: Int) {
+        markierFarbe = farbe
     }
 
     fun rueckgaengig() {
