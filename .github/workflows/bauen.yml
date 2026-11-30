@@ -524,7 +524,9 @@ jobs:
           $ziel = Join-Path $env:TEMP "probe-install"
           Start-Process -FilePath "dist-installer\Text-schwaerzen-Plus-windows-setup.exe" `
             -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$ziel","/TASKS=desktopicon" -Wait
-          $name = "Text schw" + [char]0xE4 + "rzen.exe"
+          # »Plus« gehört in den Namen (30.11.2026) — die Probe suchte die alte Datei
+          # und meldete deshalb »Programmdatei fehlt nach der Installation«.
+          $name = "Text schw" + [char]0xE4 + "rzen Plus.exe"
           if (-not (Test-Path (Join-Path $ziel $name))) { throw "Programmdatei fehlt nach der Installation: $name" }
           if (-not (Test-Path (Join-Path $ziel "tessdata\deu.traineddata"))) { throw "Sprachdatei fehlt im Installationsordner" }
           Write-Host "Probe: Programm und Sprachdatei installiert"
