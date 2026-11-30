@@ -261,8 +261,15 @@ jobs:
             /usr/libexec/PlistBuddy -c "Set :$schluessel $FASSUNG" "$P" 2>/dev/null \
               || /usr/libexec/PlistBuddy -c "Add :$schluessel string $FASSUNG" "$P"
           done
-          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier de.julius-k.text-schwaerzen" "$P" 2>/dev/null \
-            || /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string de.julius-k.text-schwaerzen" "$P"
+          # Eigene Bündelkennung (30.11.2026). Vorher stand hier dieselbe Kennung wie in der
+          # nativen App (de.julius-k.text-schwaerzen). Folge: Der Installer erkannte eine
+          # „gleiche" App und installierte die Tk-Fassung IN DEN ORDNER DER NATIVEN APP
+          # („Text schwärzen.app") statt in „Text-schwaerzen.app" — die native App war damit
+          # ersetzt, und ihr Symbol verschwand. Gemessen an Julius' Rechner: in
+          # „/Applications/Text schwärzen.app" lag die Tk-Fassung 2.10.10.
+          # Der Name allein genügt also NICHT; die Kennung muß sich unterscheiden.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier de.julius-k.text-schwaerzen-rechner" "$P" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string de.julius-k.text-schwaerzen-rechner" "$P"
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$P"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$P"
 

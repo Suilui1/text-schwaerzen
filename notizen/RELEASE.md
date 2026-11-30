@@ -1,3 +1,20 @@
+# Text schwärzen 2.10.11
+
+## Was 2.10.11 ändert
+
+- **Der Installer hat die native Mac-App ersetzt.** Beide Apps trugen dieselbe
+  Bündelkennung `de.julius-k.text-schwaerzen`. Der Installer sieht daran „das ist dieselbe
+  App" und installiert an die STELLE der schon vorhandenen — also in
+  `/Applications/Text schwärzen.app` (der Name der nativen App) statt in
+  `Text-schwaerzen.app`. Ergebnis bei Julius: die native App war weg, und an ihrem Platz
+  lag die Tk-Fassung; ihr Symbol war deshalb verschwunden. Gemessen am 30.11.2026:
+  in `Text schwärzen.app` stand Fassung 2.10.10 mit der Programmdatei `Text-schwaerzen`.
+- **Jetzt eine eigene Kennung:** `de.julius-k.text-schwaerzen-rechner` — im Bündel und im
+  PKG. Damit sind es für den Installer zwei verschiedene Apps, und der Name bleibt der Name.
+- **Riegel im Paket:** Das `postinstall` löscht am Zielort nur noch, wenn dort dieselbe
+  Kennung liegt. Gehört der Ordner einer anderen App, bricht die Installation mit einer
+  Meldung ab, statt zu löschen. (Der alte Weg hat bei 2.10.7 schon einmal eine App gelöscht.)
+
 # Text schwärzen 2.10.10
 
 ## Was 2.10.10 ändert

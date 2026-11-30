@@ -80,7 +80,20 @@ cat > "$SKRIPTE/postinstall" <<SKRIPT
 # anderer Zielname gewünscht wurde (native App: „Text schwaerzen.app" → „Text schwärzen.app").
 QUELLE="/Applications/$NUTZLAST"
 ZIELNAME="/Applications/$ENDNAME"
+# RIEGEL (30.11.2026): Hier stand bisher nur \`rm -rf "\$ZIELNAME"\`. Wenn am Zielort eine
+# ANDERE App lag, wurde sie damit gelöscht — bei 2.10.7 ist so die native App verschwunden.
+# Jetzt wird die Kennung verglichen; gehört der Zielort einer anderen App, bricht die
+# Installation ab, statt zu löschen.
 if [ "\$QUELLE" != "\$ZIELNAME" ] && [ -d "\$QUELLE" ]; then
+  if [ -d "\$ZIELNAME" ]; then
+    ALT=\$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "\$ZIELNAME/Contents/Info.plist" 2>/dev/null || echo "?")
+    NEU=\$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "\$QUELLE/Contents/Info.plist" 2>/dev/null || echo "?")
+    if [ "\$ALT" != "\$NEU" ] && [ "\$ALT" != "?" ]; then
+      echo "ABBRUCH: \$ZIELNAME gehört einer anderen App (Kennung \$ALT, dieses Paket: \$NEU)."
+      echo "  Es wird nichts gelöscht. Bitte den Ordner von Hand entfernen und neu installieren."
+      exit 1
+    fi
+  fi
   /bin/rm -rf "\$ZIELNAME"
   /bin/mv "\$QUELLE" "\$ZIELNAME"
 fi
@@ -90,7 +103,7 @@ SKRIPT
 chmod 755 "$SKRIPTE/postinstall"
 
 rm -f "$ZIEL/$NAME.pkg"
-pkgbuild --quiet --root "$PKGORDNER" --identifier "de.julius-k.text-schwaerzen" \
+pkgbuild --quiet --root "$PKGORDNER" --identifier "de.julius-k.text-schwaerzen-rechner" \
          --version "$FASSUNG" --install-location "/" --scripts "$SKRIPTE" \
          "$ZIEL/$NAME.pkg"
 rm -rf "$PKGORDNER" "$SKRIPTE"
