@@ -64,23 +64,31 @@ jobs:
           # versucht es dreimal; danach bricht der Schritt mit klarer Meldung ab.
           $ErrorActionPreference = "Stop"
 
-          function Hole-Datei([string]$url, [string]$ziel) {
-            for ($i = 1; $i -le 3; $i++) {
-              try {
-                Invoke-WebRequest -Uri $url -OutFile $ziel -UseBasicParsing -TimeoutSec 300
-                Write-Host "geladen: $url"
-                return
-              } catch {
-                Write-Host "Versuch $i fehlgeschlagen: $($_.Exception.Message)"
-                Start-Sleep -Seconds 5
+          function Hole-Datei([string[]]$quellen, [string]$ziel) {
+            foreach ($url in $quellen) {
+              for ($i = 1; $i -le 2; $i++) {
+                try {
+                  Invoke-WebRequest -Uri $url -OutFile $ziel -UseBasicParsing -TimeoutSec 300
+                  Write-Host "geladen: $url"
+                  return
+                } catch {
+                  Write-Host "Versuch $i fehlgeschlagen ($url): $($_.Exception.Message)"
+                  Start-Sleep -Seconds 3
+                }
               }
             }
-            throw "Download fehlgeschlagen nach drei Versuchen: $url"
+            throw "Download fehlgeschlagen aus allen Quellen: $($quellen -join ' , ')"
           }
 
+          # Zwei Quellen (30.11.2026): Die Uni-Bibliothek Mannheim antwortet Rechenzentren
+          # mit 403 (am Runner gemessen), von hier aus mit 200. Dieselbe Datei liegt als
+          # GitHub-Artefakt des UB-Mannheim-Projekts — die erreicht der Runner sicher.
           $datei = "tesseract-ocr-w64-setup-5.4.0.20240606.exe"
           $setup = Join-Path $env:TEMP $datei
-          Hole-Datei "https://digi.bib.uni-mannheim.de/tesseract/$datei" $setup
+          Hole-Datei @(
+            "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/$datei",
+            "https://digi.bib.uni-mannheim.de/tesseract/$datei"
+          ) $setup
 
           Write-Host "Tesseract wird still installiert ..."
           Start-Process -FilePath $setup -ArgumentList "/S" -Wait
