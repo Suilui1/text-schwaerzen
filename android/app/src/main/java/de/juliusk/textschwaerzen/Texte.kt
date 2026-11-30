@@ -1235,6 +1235,25 @@ object Texte {
     /** Sprachen, die die Oberfläche kennt — für die Auswahl in der App. */
     val SPRACHEN = listOf("de", "en", "fr", "es", "zh", "it", "pt", "ja")
 
+    /** Alle Schlüssel je Sprache — Grundlage der Prüfung, daß keine fehlt.
+     *
+     * Anlaß 30.11.2026: Beim Einfügen neuer Texte wurden die Tafeln vertauscht (de bekam
+     * Italienisch); auffindbar war das nur, weil Julius es sah. Ein reiner JVM-Test
+     * (TexteTest) vergleicht jetzt die Schlüsselmengen.
+     */
+    fun schluesselJeSprache(): Map<String, Set<String>> = kataloge.mapValues { it.value.keys }
+
+    /** Alle Tafeln vollständig — für Prüfungen, die Platzhalter vergleichen. */
+    fun texteJeSprache(): Map<String, Map<String, String>> = kataloge
+
+    /** Schlüssel, die in einer Sprache fehlen (leer = alles vollständig). */
+    fun fehlendeSchluessel(): Map<String, List<String>> {
+        val alle = de.keys
+        return kataloge
+            .filterValues { it.keys != alle }
+            .mapValues { (_, tafel) -> (alle - tafel.keys).sorted() }
+    }
+
     /** Anzeigename einer Sprache, immer in dieser Sprache selbst. */
     fun spracheName(code: String): String = when (code) {
         "de" -> "Deutsch"
