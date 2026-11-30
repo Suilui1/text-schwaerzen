@@ -14,9 +14,9 @@ AppPublisher=Julius Krause
 DefaultDirName={autopf}\Text schwärzen
 DefaultGroupName=Text schwärzen
 DisableProgramGroupPage=yes
-OutputDir=dist-installer
+OutputDir=..\dist-installer
 OutputBaseFilename=Text-schwaerzen-windows-setup
-SetupIconFile=vorlage\icon.ico
+SetupIconFile=..\vorlage\icon.ico
 UninstallDisplayIcon={app}\Text schwärzen.exe
 Compression=lzma2
 SolidCompression=yes
@@ -34,7 +34,7 @@ Name: "desktopicon"; Description: "Eine Verknüpfung auf dem Schreibtisch anlege
     GroupDescription: "Zusätzliche Verknüpfungen"; Flags: checkedonce
 
 [Files]
-Source: "paket\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs
+Source: "..\paket\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Text schwärzen"; Filename: "{app}\Text schwärzen.exe"
