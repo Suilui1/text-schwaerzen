@@ -19,11 +19,11 @@ Zum Ausprobieren gedacht, nicht für den täglichen Gebrauch.
 
 Fenster des Editors (Beispielbild, keine echten Daten):
 
-![Editor](bilder/beta1-fenster.png)
+![Editor](https://github.com/Suilui1/text-schwaerzen/releases/download/v2.10.25-beta1/beta1-fenster.png)
 
 Ergebnis — so sieht die geschwärzte Datei aus:
 
-![Ergebnis](bilder/beta1-ergebnis.png)
+![Ergebnis](https://github.com/Suilui1/text-schwaerzen/releases/download/v2.10.25-beta1/beta1-ergebnis.png)
 
 ## Was noch fehlt
 

@@ -19,11 +19,11 @@ meant for trying out, not for daily use.
 
 Editor window (sample image, no real data):
 
-![Editor](bilder/beta1-fenster.png)
+![Editor](https://github.com/Suilui1/text-schwaerzen/releases/download/v2.10.25-beta1/beta1-fenster.png)
 
 Result — what the redacted file looks like:
 
-![Ergebnis](bilder/beta1-ergebnis.png)
+![Ergebnis](https://github.com/Suilui1/text-schwaerzen/releases/download/v2.10.25-beta1/beta1-ergebnis.png)
 
 ## Still missing
 
