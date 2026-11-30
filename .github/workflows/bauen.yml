@@ -160,10 +160,11 @@ jobs:
           # --icon (30.11.2026): Bis 2.10.11 trug die Windows-Datei PyInstallers
           # Standardsymbol — Julius' Blütenbild fehlte, obwohl Android und die native
           # Mac-App es seit jeher haben.
-          # Name mit Umlaut (30.11.2026): Julius — »name der app ist ohne umlaut«.
-          # Die EXE heißt jetzt »Text schwärzen.exe«; das Fenstersymbol kommt zusätzlich
-          # aus icon.png (--add-data), damit auch Fenster- und Taskleiste das Bild tragen.
-          pyinstaller --noconfirm --onefile --windowed --name "Text schwärzen" `
+          # Der Name bekommt den Umlaut NACH dem Bau (siehe unten): PowerShell 5.1 liest
+          # diese Skriptdatei als Windows-1252, ein »ä« im Befehl käme als »Ã¤« an —
+          # gemessen am Paket vom 30.11.2026. Deshalb hier ASCII und danach [char]0xE4.
+          # Fenstersymbol zusätzlich über --add-data icon.png (Fenster- und Taskleiste).
+          pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen" `
             --icon "vorlage\icon.ico" `
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client `
             --collect-data certifi `
@@ -195,11 +196,14 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path paket | Out-Null
-          # Name mit Umlaut; PowerShell 5.1 übergibt ihn als Unicode an das Dateisystem.
-          if (Test-Path "dist\Text schwärzen.exe") {
-            Copy-Item "dist\Text schwärzen.exe" paket\
+          # Umlaut ohne Literal bilden (PowerShell 5.1 liest die Datei als Windows-1252;
+          # ein geschriebenes »ä« käme als »Ã¤« an). [char]0xE4 ist das ä.
+          $appName = "Text schw" + [char]0xE4 + "rzen.exe"
+          if (Test-Path "dist\Text-schwaerzen.exe") {
+            Copy-Item "dist\Text-schwaerzen.exe" ("paket\" + $appName)
+            Write-Host "App im Paket: $appName"
           } else {
-            Write-Error "Text schwärzen.exe fehlt im dist-Ordner"
+            Write-Error "dist\Text-schwaerzen.exe fehlt"
             exit 1
           }
           Copy-Item -Recurse tessdata paket\tessdata
