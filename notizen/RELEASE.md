@@ -9,9 +9,10 @@
   und Julius arbeitet bei großen Fotos mit 7–8 %. Jetzt gilt die Trefferfläche auf dem
   Schirm (10 Punkte), umgerechnet in Bildpixel (nach oben begrenzt). Dasselbe für das
   Anfassen ganzer Markierungen.
-- **Es gibt wieder eine Sprachwahl.** Auf Android gibt es sie seit dem 25.11. (acht
-  Sprachen + „wie das Gerät"); auf dem **Rechner fehlte sie ganz** — die Oberfläche folgte
-  nur der Systemsprache. Jetzt steht neben „Aussehen" ein Feld **Sprache** mit den acht
+- **Es gibt eine Sprachwahl.** Im **JamMan-Werkzeug** steht sie seit jeher oben rechts im
+  Fenster (acht Sprachen, Auswahl gemerkt); im **Textwerkzeug** fehlte sie — auf Android
+  kam sie am 29.11. dazu, am Rechner erst jetzt. Die Oberfläche folgte dort nur der
+  Systemsprache. Jetzt steht neben „Aussehen" ein Feld **Sprache** mit den acht
   übersetzten Sprachen; die Wahl wird gespeichert und das Programm startet damit neu
   (wie `recreate()` auf Android). Die acht Sprachtnfeln waren längst da — es fehlte nur
   der Weg, sie zu wählen.
