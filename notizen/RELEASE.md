@@ -1,3 +1,17 @@
+# Text schwärzen 2.10.17
+
+## Was 2.10.17 ändert
+
+- **Der helle Rollbalken im Editor ist weg — die App zeichnet ihn selbst.** Gemessen am
+  Fensterbild standen dort `#eeebe7`, `#dcdad5` und `#cfcdc8`: das sind die Farben, mit
+  denen das ttk-Thema »clam« seine Rollbalken von Haus aus malt (`lightcolor`,
+  `darkcolor`). `background` und `troughcolor` im Farbsatz zu setzen half nur halb — die
+  Pfeilfelder blieben hell. Jetzt gibt es `gestaltung.Rolllbalken`: dünne Bahn und
+  abgerundeter Griff in den Farben des Farbsatzes, ohne Theme.
+- Geprüft: im Bild stehen im rechten Streifen **0 helle Punkte**; die Prüfung
+  `tests/pruefe_editor_fenster.py` achtet darauf, daß kein System-Balken mehr im Fenster
+  liegt und der eigene auf dem Hintergrund des Farbsatzes sitzt.
+
 # Text schwärzen 2.10.16
 
 ## Was 2.10.16 ändert — sechs Punkte aus Julius' Prüfung

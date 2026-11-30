@@ -156,6 +156,20 @@ def main() -> int:
                    "ausgeschaltetes Feld ist deutlich grau (%s statt %s)"
                    % (feld_schrift(probeneditor.feld_stil), erwartet_aus))
 
+            # ROLLBALKEN (30.11.2026): Julius sah „einen hellen Streifen". Der ttk-Balken
+            # malte in clam's lightcolor/darkcolor (#eeebe7, #dcdad5), egal was im Style
+            # stand. Geprüft: es gibt KEINEN ttk-Balken mehr, und der eigene zeichnet auf
+            # dem Hintergrund des Farbsatzes.
+            ttk_balken = [k for k in fenster.winfo_children()[3].winfo_children()
+                          if k.winfo_class() == "TScrollbar"] if len(fenster.winfo_children()) > 3 else []
+            pruefe(not ttk_balken, "kein heller System-Rollbalken (%d)" % len(ttk_balken))
+            eigener = getattr(probeneditor, "rollbalken", None)
+            pruefe(eigener is not None, "eigener Rollbalken vorhanden")
+            if eigener is not None:
+                flaeche = str(eigener.leinwand.cget("bg")).lower()
+                pruefe(flaeche == g.FARBE_HINTERGRUND.lower(),
+                       "Rollbalken steht im Farbsatz (%s)" % flaeche)
+
             # FOKUS (30.11.2026): Der gewählte Werkzeugknopf zeigte einen ECKIGEN hellen
             # Rahmen — ein `create_line` über die vier Ecken einer runden Fläche. Julius:
             # „kaputte knöpfe". Jetzt zeigt der Fokus nur einen stärkeren Rahmen; die

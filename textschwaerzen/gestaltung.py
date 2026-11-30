@@ -625,3 +625,110 @@ def farbsatz_anwenden(fenster):
         fenster.configure(bg=FARBE_HINTERGRUND)
     except Exception:                  # bewusst: Toplevel ohne bg
         pass
+
+class Rolllbalken:
+    """Senkrechter Rollbalken im Farbsatz — selbst gezeichnet.
+
+    Anlaß 30.11.2026: Julius — im Editor „ein heller Streifen". GEMESSEN am Fensterbild:
+    der ttk-Balken malte in #eeebe7 / #cfcdc8 (clam's lightcolor/darkcolor) und in
+    #dcdad5, obwohl background und troughcolor längst im Farbsatz standen. Ein Versuch,
+    lightcolor/darkcolor zu setzen, half nur halb — die Pfeilfelder blieben hell
+    (#dcdad5). Deshalb: lieber selbst zeichnen, dann gibt es keine Theme-Überraschung.
+
+    Bildet die Schnittstelle von ttk.Scrollbar nach: pack/grid, `set(first, last)`,
+    `configure(command=…)`, `command`-Rückruf über `yview`.
+    """
+
+    BREITE = 14
+
+    def __init__(self, master, command=None):
+        self.command = command or (lambda *a: None)
+        self._erster = 0.0
+        self._letzter = 1.0
+        self._ziehen = False
+        self._versatz = 0.0
+        self.leinwand = tk.Canvas(master, width=self.BREITE, highlightthickness=0, bd=0,
+                                  bg=FARBE_HINTERGRUND, takefocus=0)
+        self.leinwand.bind("<Configure>", lambda e: self._zeichne())
+        self.leinwand.bind("<ButtonPress-1>", self._druck)
+        self.leinwand.bind("<B1-Motion>", self._bewegung)
+        self.leinwand.bind("<ButtonRelease-1>", lambda e: self._ende())
+        # Mausrad über dem Balken soll scrollen, nicht zoomen.
+        self.leinwand.bind("<MouseWheel>", self._rad)
+
+    # ---- Schnittstelle wie ttk.Scrollbar
+    def pack(self, *a, **k):
+        self.leinwand.pack(*a, **k)
+
+    def grid(self, *a, **k):
+        self.leinwand.grid(*a, **k)
+
+    def set(self, erster, letzter):
+        try:
+            self._erster, self._letzter = float(erster), float(letzter)
+        except (TypeError, ValueError):
+            return
+        self._zeichne()
+
+    def configure(self, **kw):
+        if "command" in kw:
+            self.command = kw["command"]
+        if "yscrollcommand" in kw:
+            pass                      # meldet der Canvas, hier nicht nötig
+
+    config = configure
+
+    def farben_erneuern(self):
+        self.leinwand.configure(bg=FARBE_HINTERGRUND)
+        self._zeichne()
+
+    # ---- Zeichnen
+    def _masse(self):
+        hoehe = max(1, self.leinwand.winfo_height())
+        sichtbar = max(0.02, self._letzter - self._erster)
+        dicke = max(24, int(hoehe * sichtbar))
+        oben = int(self._erster * hoehe)
+        oben = min(oben, hoehe - dicke)
+        return hoehe, oben, dicke
+
+    def _zeichne(self):
+        c = self.leinwand
+        try:
+            if not c.winfo_exists():
+                return
+        except Exception:
+            return
+        c.delete("all")
+        hoehe, oben, dicke = self._masse()
+        if self._letzter - self._erster >= 0.999:
+            return                    # alles sichtbar: kein Balken nötig
+        mitte = self.BREITE / 2
+        # Fläche des Balkens: schmale, abgerundete Bahn
+        c.create_line(mitte, 2, mitte, hoehe - 2, fill=FARBE_RAHMEN, width=2)
+        c.create_line(mitte, oben + 3, mitte, oben + dicke - 3,
+                      fill=FARBE_LEISE, width=6, capstyle="round")
+
+    # ---- Maus
+    def _rad(self, ereignis):
+        self.command("scroll", -1 if ereignis.delta > 0 else 1, "units")
+        return "break"
+
+    def _druck(self, ereignis):
+        hoehe, oben, dicke = self._masse()
+        if oben <= ereignis.y <= oben + dicke:
+            self._ziehen = True
+            self._versatz = ereignis.y - oben
+        else:
+            anteil = ereignis.y / max(1, hoehe)
+            self.command("moveto", max(0.0, min(1.0, anteil - (self._letzter - self._erster) / 2)))
+
+    def _bewegung(self, ereignis):
+        if not self._ziehen:
+            return
+        hoehe = max(1, self.leinwand.winfo_height())
+        oberkante = (ereignis.y - self._versatz) / hoehe
+        self.command("moveto", max(0.0, min(1.0, oberkante)))
+
+    def _ende(self):
+        self._ziehen = False
+

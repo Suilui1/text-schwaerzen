@@ -138,8 +138,16 @@ class Editor:
             stil.layout("Palette.Vertical.TScrollbar", stil.layout("Vertical.TScrollbar"))
         except Exception:
             pass
-        stil.configure("Palette.Vertical.TScrollbar", background=g.FARBE_KNOPF,
-                       troughcolor=g.FARBE_HINTERGRUND, arrowcolor=g.FARBE_SCHRIFT)
+        # Rollbalken im Farbsatz (30.11.2026). Julius sah „einen hellen Streifen". GEMESSEN
+        # am Fensterbild: der Balken malte in #cfcdc8 und #a8a49c — das sind clam's
+        # LIGHTCOLOR/DARKCOLOR, die von Haus aus hellgrau sind. Sie wurden nie gesetzt;
+        # background und troughcolor allein genügen dem clam-Layout nicht.
+        # gripcount=0 nimmt die drei Punkte in der Mitte weg (sehen wie ein Griff aus).
+        stil.configure("Palette.Vertical.TScrollbar",
+                       background=g.FARBE_KNOPF, troughcolor=g.FARBE_HINTERGRUND,
+                       bordercolor=g.FARBE_RAHMEN, arrowcolor=g.FARBE_SCHRIFT,
+                       lightcolor=g.FARBE_KNOPF, darkcolor=g.FARBE_KNOPF,
+                       gripcount=0)
 
         # Werkzeugleiste, zwei Reihen
         leiste = ttk.Frame(self.fenster, padding=6, style="Palette.TFrame")
@@ -242,9 +250,13 @@ class Editor:
         self.leinwand.bind("<MouseWheel>", self.rad_zoomen)
         self.leinwand.bind("<Button-4>", lambda e: self.zoome(1.25))   # type: ignore[misc]
         self.leinwand.bind("<Button-5>", lambda e: self.zoome(1 / 1.25))
-        balken = ttk.Scrollbar(rahmen, orient="vertical", style="Palette.Vertical.TScrollbar", command=self.leinwand.yview)
+        # Eigener Balken statt ttk (30.11.2026): Der System-Balken blieb hell, egal welche
+        # Farben im Style standen (gemessen: #eeebe7, #dcdad5). Jetzt zeichnet die App ihn
+        # selbst im Farbsatz.
+        balken = g.Rolllbalken(rahmen, command=self.leinwand.yview)
         balken.pack(side="right", fill="y")
         self.leinwand.configure(yscrollcommand=balken.set)
+        self.rollbalken = balken
 
         self.leinwand.bind("<ButtonPress-1>", self.starten)
         self.leinwand.bind("<B1-Motion>", self.ziehen)
