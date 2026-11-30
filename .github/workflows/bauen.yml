@@ -456,7 +456,7 @@ jobs:
               Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/$datei" `
                 -OutFile $setup -UseBasicParsing -TimeoutSec 300
               $ok = $true; break
-            } catch { Write-Host "Versuch $i: $($_.Exception.Message)"; Start-Sleep 3 }
+            } catch { Write-Host "Versuch ${i}: $($_.Exception.Message)"; Start-Sleep 3 }
           }
           if (-not $ok) { throw "Inno Setup nicht herunterladbar" }
           Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
