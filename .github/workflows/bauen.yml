@@ -409,8 +409,11 @@ jobs:
           # Auf dem Mac ist das DMG die gewohnte Form — App hineinziehen, fertig.
           # Beim ersten Versuch brach hdiutil mit „No space left on device" ab; die
           # Zwischendatei liegt standardmäßig in einem kleinen temporären Bereich.
-          cd paket && zip -r "../${{ matrix.paket }}" . >/dev/null
-          cd "$GITHUB_WORKSPACE"
+          # ZIP mit tools/zip_utf8.py (30.11.2026): das macOS-»zip« schrieb den Umlaut in
+          # »Text schwärzen.app« als UTF-8-Bytes OHNE UTF-8-Kennzeichen — im Paket stand
+          # »Text schw├ñrzen.app«, beim Entpacken also wieder kaputt. Dieselbe Lehre wie
+          # beim Windows-ZIP (Compress-Archive).
+          python3 tools/zip_utf8.py paket "${{ matrix.paket }}"
           # DMG und PKG aus dem BEWÄHRTEN Skript (29.11.2026): Es gab schon eines
           # (werkzeuge/baue_mac_installer.sh, 26.11.2026) mit „Programme"-Verknüpfung,
           # „So installieren.txt" und der Umlaut-Lösung im PKG. Ich hatte es beim Neubau

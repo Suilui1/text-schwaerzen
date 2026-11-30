@@ -1,3 +1,11 @@
+# Text schwärzen 2.10.25
+
+## Was 2.10.25 ändert
+
+- **Der Mac-Name im ZIP ist jetzt richtig kodiert.** Das macOS-`zip` schrieb „Text schwärzen.app"
+  als UTF-8-Bytes ohne UTF-8-Kennzeichen; gemessen stand im Paket „Text schw├ñrzen.app".
+  Jetzt packt `tools/zip_utf8.py` (dieselbe Lehre wie beim Windows-ZIP).
+
 # Text schwärzen 2.10.24
 
 ## Was 2.10.24 ändert
