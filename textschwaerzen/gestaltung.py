@@ -419,6 +419,27 @@ class RundesFeld:
         self._lege()
         self.leinwand.after(80, self._zeichne)
 
+    # --- kleiner Text-Zugang (30.11.2026) -------------------------------------------
+    # Anlaß: Im PDF-Editor stand `self.suchfeld.get()`, aber RundesFeld hatte KEIN get().
+    # Der Klick auf »Finden« warf still eine Ausnahme — im Fenster ohne Konsole unsichtbar.
+    # Julius sah nur: »suchen findet in pdf nichts«. Gefunden hat es die neue Prüfung
+    # tests/pruefe_pdf_editor.py.
+    def get(self) -> str:
+        return self.variable.get()
+
+    def set(self, wert: str) -> None:
+        self.variable.set(wert)
+
+    def setze(self, wert: str) -> None:
+        """Dasselbe wie set — deutscher Name wie in den übrigen Werkzeugen."""
+        self.variable.set(wert)
+
+    def fokus(self) -> None:
+        try:
+            self.eingabe.focus_set()
+        except Exception:
+            pass
+
     def _lege(self):
         try:
             breite = self.leinwand.winfo_width() or self._breite
