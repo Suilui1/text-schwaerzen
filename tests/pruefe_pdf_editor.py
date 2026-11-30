@@ -51,6 +51,13 @@ def main() -> int:
         baue_pdf(pfad)
 
         # Editor ohne blockierendes Warten bauen
+        # Meldungen NICHT anzeigen: »Finden« öffnet eine messagebox, und die wartet im
+        # Test ewig (der Lauf hing 15 Minuten an dieser Stelle). Statt dessen mitschreiben.
+        import textschwaerzen.editor as _ed
+        meldungen: list[str] = []
+        _ed.messagebox.showinfo = lambda titel, text, **k: meldungen.append(str(text))
+        _ed.messagebox.showerror = lambda titel, text, **k: meldungen.append(str(text))
+        _ed.messagebox.askyesno = lambda titel, text, **k: True
         echt = tk.Toplevel.wait_window
         tk.Toplevel.wait_window = lambda self, *a, **k: None   # type: ignore[assignment]
         try:
@@ -111,6 +118,8 @@ def main() -> int:
             s.fenster.update()
             if sum(len(x) for x in s.dokument.formen) != 0:
                 fehler.append("Scan-PDF: es wurden Kästen gesetzt, obwohl kein Text da ist")
+            if not meldungen or "Nicht gefunden" not in meldungen[-1]:
+                fehler.append("Scan-PDF: Meldung lautet %r" % (meldungen[-1:],))
             s.fenster.destroy()
         finally:
             tk.Toplevel.wait_window = echt                     # type: ignore[assignment]

@@ -570,7 +570,9 @@ jobs:
       - name: "PDF-Editor: Seiten, Blättern, Suchen"
         # Anlaß 30.11.2026: »suchen findet in pdf nichts«, »mehrseitiges pdf wird nicht
         # vollständig geöffnet«. Braucht PyMuPDF — in der Bauprüfung vorhanden.
-        run: xvfb-run -s "-screen 0 1366x768x24" python tests/pruefe_pdf_editor.py
+        # Zeitbegrenzung: der Lauf hing einmal 15 Minuten an einer Meldung, die niemand
+        # wegklickt. Lieber nach 3 Minuten abbrechen als den Lauf blockieren.
+        run: timeout 180 xvfb-run -s "-screen 0 1366x768x24" python tests/pruefe_pdf_editor.py
 
       - name: Text-Ansicht mit Suche
         # Anlaß 30.11.2026: Julius — »txt … kein betrachten und suchen im text möglich«.
