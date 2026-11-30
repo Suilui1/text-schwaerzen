@@ -15,33 +15,70 @@ permissions:
 on:
   push:
     tags: ["v*"]
+  # Auswahl des Bauumfangs (30.11.2026, Julius: »zur frage 2. scheint sinnvoll«).
+  # DIESELBE Bauart, nur ein Umfang — kein zweiter Bauweg. Vorgabe »alle«;
+  # vor einer Auslieferung (Kennzeichen/Tag) wird ohnehin alles gebaut.
   workflow_dispatch:
+    inputs:
+      systeme:
+        description: "alle | android | windows | macos | linux"
+        required: false
+        default: "alle"
 
 jobs:
+jobs:
+  planen:
+    name: Bauumfang festlegen
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      mit_bauen: ${{ steps.plan.outputs.mit_bauen }}
+      mit_android: ${{ steps.plan.outputs.mit_android }}
+    steps:
+      - name: Auswahl in eine Matrix übersetzen
+        id: plan
+        shell: bash
+        run: |
+          A="${{ inputs.systeme }}"
+          [ -z "$A" ] && A="alle"
+          echo "Bauumfang: $A"
+          MAC='{"system":"macos","runner":"macos-latest","paket":"Text-schwaerzen-macos-rechner.zip"}'
+          WIN='{"system":"windows","runner":"windows-latest","paket":"Text-schwaerzen-windows.zip"}'
+          LIN='{"system":"linux","runner":"ubuntu-latest","paket":"Text-schwaerzen-linux.tar.gz"}'
+          LISTE=""
+          for S in macos windows linux; do
+            if [ "$A" = "alle" ] || [ "$A" = "$S" ]; then
+              case "$S" in
+                macos) E="$MAC";; windows) E="$WIN";; linux) E="$LIN";;
+              esac
+              LISTE="${LISTE}${LISTE:+,}$E"
+            fi
+          done
+          if [ -z "$LISTE" ]; then
+            echo "mit_bauen=nein" >> "$GITHUB_OUTPUT"
+            echo "matrix={\"include\":[]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "mit_bauen=ja" >> "$GITHUB_OUTPUT"
+            echo "matrix={\"include\":[$LISTE]}" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$A" = "alle" ] || [ "$A" = "android" ]; then
+            echo "mit_android=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "mit_android=nein" >> "$GITHUB_OUTPUT"
+          fi
+
   bauen:
     name: ${{ matrix.system }}
-    # macOS-Runner sind knapp (dreimal heute nach 15 Minuten Warteschlange abgebrochen).
-    # Bei einem ausdrücklichen Start darf ein fehlender macOS-Runner den Lauf deshalb nicht
-    # rot machen — die Pakete der anderen Systeme sind gültig. Bei einem Kennzeichen (Tag)
-    # bleibt es streng: dort muß macOS dabei sein.
+    needs: planen
+    if: needs.planen.outputs.mit_bauen == 'ja'
+    # macOS-Runner sind knapp (heute dreimal nach 15 Minuten Warteschlange abgebrochen).
+    # Bei einem ausdrücklichen Start darf das den Lauf nicht rot machen; bei einem
+    # Kennzeichen (Tag) bleibt es streng.
     continue-on-error: ${{ matrix.system == 'macos' && github.event_name == 'workflow_dispatch' }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - system: windows
-            runner: windows-latest
-            paket: Text-schwaerzen-windows.zip
-          - system: linux
-            runner: ubuntu-latest
-            paket: Text-schwaerzen-linux.tar.gz
-          - system: macos
-            runner: macos-latest
-            # Eindeutig (25.11.2026, Julius): „…-macos.zip" war nicht zu unterscheiden von
-            # der Mac-App (-macos-app.zip). Die Rechner-Fassung heißt jetzt „-rechner".
-            paket: Text-schwaerzen-macos-rechner.zip
-
+      matrix: ${{ fromJSON(needs.planen.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -542,6 +579,8 @@ jobs:
 
   android:
     name: android
+    needs: planen
+    if: needs.planen.outputs.mit_android == 'ja'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

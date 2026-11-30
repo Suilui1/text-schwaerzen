@@ -1,3 +1,17 @@
+# Text schwärzen 2.10.23
+
+## Was 2.10.23 ändert
+
+- **„Suchen" arbeitet über das ganze Dokument.** Julius: „welchen sinn hat suchen wenn ich
+  txt nicht vollständig bearbeiten kann". Das Feld schwärzt jeden Treffer — bisher aber nur
+  auf der **angezeigten Seite**; bei einer 38-Seiten-Anleitung war das fast nichts. Jetzt
+  wird jede Seite durchsucht, auf jeder Trefferseite ein Kasten gesetzt, und die Meldung
+  nennt die Treffer je Seite („12 Treffer geschwärzt (S. 3: 4, S. 17: 8)").
+- **Der Bauumfang läßt sich wählen.** Beim Start: `alle | android | windows | macos | linux`.
+  Ein neuer Auftrag „Bauumfang festlegen" übersetzt die Auswahl in die Matrix — dieselbe
+  Bauart, kein zweiter Weg. Vorgabe bleibt `alle`; mit einem Kennzeichen (Tag) wird immer
+  alles gebaut.
+
 # Text schwärzen 2.10.22
 
 ## Was 2.10.22 ändert (Android)

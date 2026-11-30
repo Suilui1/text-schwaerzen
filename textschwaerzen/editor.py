@@ -539,23 +539,39 @@ class Editor:
             import pymupdf as fitz
         except ImportError:
             import fitz
+        # ALLE Seiten durchsuchen (30.11.2026). Julius: »welchen sinn hat suchen wenn ich
+        # txt nicht vollständig bearbeiten kann«. Zuvor suchte es NUR auf der angezeigten
+        # Seite und schwärzte dort — bei einem 38-Seiten-Dokument also fast nichts.
+        # Jetzt wird jede Seite durchsucht, auf jeder Trefferseite ein Kasten gesetzt und
+        # das Ergebnis je Seite gemeldet.
+        gefunden: dict[int, int] = {}
         try:
             with fitz.open(self.dokument.pfad) as dokument:
-                seite = dokument[self.seite]
-                treffer = seite.search_for(begriff)
+                for nummer, seite in enumerate(dokument):
+                    if nummer >= len(self.dokument.formen):
+                        break
+                    treffer = seite.search_for(begriff)
+                    for kasten in treffer:
+                        self.dokument.formen[nummer].append(
+                            Form("kasten", int(kasten.x0 * SKALIERUNG),
+                                 int(kasten.y0 * SKALIERUNG),
+                                 int(kasten.x1 * SKALIERUNG),
+                                 int(kasten.y1 * SKALIERUNG)))
+                    if treffer:
+                        gefunden[nummer + 1] = len(treffer)
         except Exception as fehler:
             messagebox.showerror("Suchen", str(fehler), parent=self.fenster)
             return
-        if not treffer:
-            messagebox.showinfo("Suchen", "Nicht gefunden auf dieser Seite: " + begriff,
+        if not gefunden:
+            messagebox.showinfo("Suchen", "Nicht gefunden: " + begriff,
                                parent=self.fenster)
             return
-        for kasten in treffer:
-            self.dokument.formen[self.seite].append(
-                Form("kasten", int(kasten.x0 * SKALIERUNG), int(kasten.y0 * SKALIERUNG),
-                     int(kasten.x1 * SKALIERUNG), int(kasten.y1 * SKALIERUNG)))
         self.zeichne()
-        messagebox.showinfo("Suchen", "%d Treffer geschwärzt." % len(treffer), parent=self.fenster)
+        gesamt = sum(gefunden.values())
+        je_seite = ", ".join("S. %d: %d" % (s, n) for s, n in sorted(gefunden.items()))
+        messagebox.showinfo("Suchen",
+                            "%d Treffer geschwärzt (%s)." % (gesamt, je_seite),
+                            parent=self.fenster)
 
     # ---------------------------------------------------------------- Anzeige
 
