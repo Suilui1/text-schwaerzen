@@ -605,6 +605,11 @@ jobs:
         # niemand den Knopf mit gefülltem Feld gedrückt hat. Diese Prüfung drückt jeden.
         run: timeout 180 xvfb-run -a python tests/pruefe_alle_knoepfe.py
 
+      - name: Android-Texte ohne Ersatzschreibweise
+        # Anlaß 1.12.2026: »Text geschwaerzt« und »Woerter erkannt« standen fest im
+        # Kotlin-Code. Gegengeprüft: mit dem Fehler schlägt die Prüfung an.
+        run: python tests/pruefe_android_texte.py
+
       - name: "PDF-Editor: Seiten, Blättern, Suchen"
         # Anlaß 30.11.2026: »suchen findet in pdf nichts«, »mehrseitiges pdf wird nicht
         # vollständig geöffnet«. Braucht PyMuPDF — in der Bauprüfung vorhanden.
