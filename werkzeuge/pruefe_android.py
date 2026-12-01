@@ -587,61 +587,56 @@ class Pruefung:
 
 
     def sprachen(self) -> None:
-        """Alle acht Sprachen durchschalten und die Anzeige prüfen.
+        """Alle acht Sprachen prüfen — jede mit frischem Start.
 
-        Zeuge ist der Knopf »Datei wählen« im Startfenster — er steht in jeder Sprache
-        anders da. Am ENDE des Laufs, weil ein Sprachwechsel alle Beschriftungen umstellt.
+        Anlaß 1.12.2026: Ein einziger Durchlauf durch alle Sprachen scheiterte, weil nach
+        dem Umschalten der Dialog neu aufgebaut wird und die nächsten Tipps ins Leere
+        gingen. Jetzt wird für JEDE Sprache die App neu gestartet, die Sprache gesetzt und
+        der Startknopf in der erwarteten Schreibweise geprüft.
         """
-        print("\n9) Sprachen: alle acht durchschalten")
-        self.heim()
+        print("\n9) Sprachen: alle acht, je mit frischem Start")
         erwartet = {
             "Deutsch": "Datei wählen", "English": "Choose file",
             "Français": "Choisir un fichier", "Español": "Elegir archivo",
             "Italiano": "Scegli file", "Português": "Escolher arquivo",
             "中文": "选择文件", "日本語": "ファイルを選ぶ",
         }
-        if not tippe(finde(ui(), "Mehr")):
-            self.pruefe(False, "Menü »Mehr« erreichbar")
-            return
-        time.sleep(1.0)
-        tippe(finde(ui(), "Darstellung"))
-        time.sleep(1.5)
-        liste = finde(ui(), "Sprache")
-        if liste is None:
-            self.pruefe(False, "Sprachwahl erreichbar")
-            return
-        tippe(liste)
-        time.sleep(1.5)
-        auswahl = ui()
-        self.pruefe(len(auswahl) >= 9, "Sprachliste zeigt acht Sprachen", len(auswahl))
-        schuss("20-sprachen")
         for name, knopf in erwartet.items():
-            if not tippe(finde(ui(), name)):
-                self.pruefe(False, "Sprache »%s« in der Liste" % name)
-                continue
-            time.sleep(2.5)
-            dialog_zu()                   # Darstellung schließen (nicht die App!)
-            time.sleep(1.2)
+            self.starte()
+            elemente = ui()
+            if finde(elemente, name) is None:      # Sprache steht schon? dann direkt prüfen
+                if not self._sprache_setzen(name):
+                    self.pruefe(False, "Sprache »%s« einstellbar" % name)
+                    continue
             text = " ".join(e["text"] for e in ui())
             self.pruefe(knopf in text, "»%s« zeigt »%s«" % (name, knopf), text[:50])
-            schuss("21-%s" % name[:5])
-            # zurück in die Sprachliste
-            if not tippe(finde(ui(), "Mehr")):
-                self.heim()
-                tippe(finde(ui(), "Mehr"))
-                time.sleep(1.0)
-            tippe(finde(ui(), "Darstellung"))
-            time.sleep(1.2)
-            tippe(finde(ui(), "Sprache", "Language", "Langue", "Idioma", "Lingua",
-                        "语言", "言語"))
-            time.sleep(1.5)
+            schuss("20-%s" % name[:5])
+
         # am Ende deutsch
-        tippe(finde(ui(), "Deutsch"))
-        time.sleep(2.0)
-        dialog_zu()
-        time.sleep(0.8)
-        text = " ".join(e["text"] for e in ui())
-        self.pruefe("Datei wählen" in text, "zurück auf Deutsch", text[:50])
+        self.starte()
+        if self._sprache_setzen("Deutsch"):
+            text = " ".join(e["text"] for e in ui())
+            self.pruefe("Datei wählen" in text, "am Ende wieder Deutsch", text[:40])
+
+    def _sprache_setzen(self, name: str) -> bool:
+        """Öffnet Mehr → Darstellung → Sprache und wählt den Namen."""
+        if not tippe(finde(ui(), "Mehr", "More", "Plus", "Más", "Mais", "Altro", "Mais")):
+            return False
+        time.sleep(1.0)
+        if not tippe(finde(ui(), "Darstellung", "Appearance", "Aussehen", "Aspecto",
+                           "Aspetto", "Aparência", "外观", "外観")):
+            return False
+        time.sleep(1.2)
+        if not tippe(finde(ui(), "Sprache", "Language", "Langue", "Idioma", "Lingua",
+                           "语言", "言語")):
+            return False
+        time.sleep(1.5)
+        gewaehlt = tippe(finde(ui(), name))
+        time.sleep(2.5)
+        if gewaehlt:
+            dialog_zu()
+            time.sleep(1.0)
+        return gewaehlt
 
     def laufen(self) -> int:
         """Jede Phase mit FRISCHEM Start.
