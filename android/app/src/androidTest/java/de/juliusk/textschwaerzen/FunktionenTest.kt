@@ -308,12 +308,16 @@ class FunktionenTest {
         val werkzeuge = arrayOf("Farbe", "Schwärzen", "Markieren", "Pfeil", "Text",
                                 "Stempel", "Verwischen")
         for (werkzeug in werkzeuge) {
-            // Werkzeugleiste rollt waagerecht — notfalls wischen
+            // Werkzeugleiste rollt waagerecht — MEHRFACH wischen. Auf dem Bau-Emulator
+            // (kleinerer Bildschirm) lag »Stempel« weiter draußen als ein Wisch reichte
+            // (1.12.2026: »Werkzeug fehlt: Stempel« im Bau).
             var gefunden = geraet.findObject(By.textContains(werkzeug))
-            if (gefunden == null) {
-                geraet.swipe(900, 190, 150, 190, 20)
+            var versuche = 0
+            while (gefunden == null && versuche < 4) {
+                geraet.swipe(900, 190, 120, 190, 15)
                 geraet.waitForIdle()
                 gefunden = geraet.findObject(By.textContains(werkzeug))
+                versuche++
             }
             assertNotNull("Werkzeug fehlt: $werkzeug", gefunden)
             println("  ok    Werkzeug vorhanden: $werkzeug")
