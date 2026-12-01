@@ -864,40 +864,13 @@ jobs:
   # Dieser Auftrag stößt den zweiten Anlauf SELBST an: Er läuft nur, wenn »bauen« nicht
   # durchkam, und wiederholt die gescheiterten Aufträge. Höchstens zweimal, damit ein
   # echter Fehler keine endlose Schleife erzeugt (run_attempt 1, 2 → 3 = Schluß).
-  nachlauf:
-    needs: [bauen]
-    # !success() statt == 'failure'/'cancelled' (1.12.2026 gemessen): Bei einem
-    # MATRIX-Auftrag meldet GitHub für die Gesamtheit nicht zuverlässig »cancelled«, wenn
-    # nur ein Zweig aus der Warteschlange fliegt — der Nachlauf wurde deshalb
-    # übersprungen, obwohl macOS abgebrochen war. !success() deckt beides ab.
-    if: >-
-      always()
-      && !success()
-      && github.run_attempt < 3
-      && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: write
-    steps:
-      - name: Zweiten Anlauf starten
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "Versuch ${{ github.run_attempt }}: gescheitert (${{ needs.bauen.result }})"
-          # WARTEN, bis der Lauf abgeschlossen ist (1.12.2026): »gh run rerun« verweigert
-          # mit »cannot be rerun; This workflow is already running«, solange noch ein
-          # Auftrag offen ist — der Nachlauf selbst war der letzte offene.
-          for i in $(seq 1 80); do
-            stand=$(gh run view "${{ github.run_id }}" --repo "${{ github.repository }}" \
-                      --json status --jq .status)
-            [ "$stand" = "completed" ] && break
-            sleep 15
-          done
-          echo "Lauf ist $stand — jetzt wiederholen"
-          gh run rerun "${{ github.run_id }}" --failed --repo "${{ github.repository }}"
+  # NACHTRAG 1.12.2026: Ein eigener »Nachlauf«-Auftrag wurde wieder entfernt.
+  # Er wartete auf das Ende des Laufs, das er selbst offenhielt — eine
+  # Selbstblockade. Der Weg, der nachweislich funktioniert: den abgebrochenen
+  # macOS-Zweig von Hand wiederholen
+  #     gh run rerun <lauf-id> --repo Suilui1/<repo> --failed
+  # und danach wird die Veröffentlichung nachgeholt (viermal so geschehen).
 
-  # Eine Veröffentlichung, wenn ein Kennzeichen (Tag v*) gesetzt ist.
   veroeffentlichen:
     needs: [bauen, android]
     if: startsWith(github.ref, 'refs/tags/v')
