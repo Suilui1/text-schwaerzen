@@ -747,14 +747,18 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
                 color = Color.argb(160, 0, 160, 255); strokeWidth = 3f
                 style = Paint.Style.STROKE
             })
-            // Umriß der gewählten Form: zeigt auch bei »Verwischen«, was gerade gewählt ist
-            // (Julius: »verwischen nicht sichtbare auswahl in pdf«).
-            val r = RectF(minOf(x0, x1), minOf(y0, y1), maxOf(x0, x1), maxOf(y0, y1))
-            r.inset(-6f, -6f)
-            canvas.drawRect(r, Paint().apply {
-                color = Color.argb(200, 0, 220, 120); strokeWidth = 3f
-                style = Paint.Style.STROKE
-            })
+            // Grüner Umriß NUR beim Verwischen (1.12.2026): Er war eingeführt worden, weil
+            // man beim Verwischen nicht sieht, wo die Form liegt. Bei Pfeil, Text und
+            // Stempel ist die Form selbst sichtbar — dort störte der Rahmen (Julius:
+            // »beim pfeil bewegen hat es immer einen gruenen rahmen«).
+            if (f.typ == "verwischen") {
+                val r = RectF(minOf(x0, x1), minOf(y0, y1), maxOf(x0, x1), maxOf(y0, y1))
+                r.inset(-6f, -6f)
+                canvas.drawRect(r, Paint().apply {
+                    color = Color.argb(200, 0, 220, 120); strokeWidth = 3f
+                    style = Paint.Style.STROKE
+                })
+            }
         }
     }
 
@@ -779,7 +783,11 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
                 Paint().apply { color = f.farbe })
             "durchstreichen" -> canvas.drawRect(links, (oben + unten) / 2f - dicke, rechts,
                 (oben + unten) / 2f + dicke, Paint().apply { color = f.farbe })
-            "verwischen" -> Formen.verwischenZeichnen(canvas, bild, links, oben, rechts, unten)
+            "verwischen" -> Formen.verwischenZeichnen(
+                canvas, bild,
+                f.x0 * bild.width, f.y0 * bild.height,
+                f.x1 * bild.width, f.y1 * bild.height,
+                android.graphics.RectF(links, oben, rechts, unten))
             "pfeil" -> {
                 val sx = z.left + f.x0 * z.width()
                 val sy = z.top + f.y0 * z.height()

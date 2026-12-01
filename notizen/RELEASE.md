@@ -1,3 +1,23 @@
+# Text schwärzen Plus 2.10.45
+
+## Was 2.10.45 ändert — das Verwischen sitzt jetzt, wo der Rahmen ist
+
+Julius (Android 2.10.44): **„ich sehe nur den verwischen auswahlrahmen aber nicht die
+verwischung als vorschau"** und **„beim pfeil bewegen hat es immer einen grünen rahmen"**.
+
+**1. Das Verwischen lag woanders.** Gemessene Ursache: Die Vorschau übergab dem
+Weichzeichner **Anzeige-Koordinaten** (das Bild steht verkleinert im Fenster), geschnitten
+wurde aber aus dem **vollen Bild**. Bei einem 4000 × 3000-Foto lag die Wirkung dadurch weit
+neben der Marke — oft auf leerem Papier, also unsichtbar.
+
+Jetzt bekommt die Funktion **Bildkoordinaten** und ein **Ziel-Rechteck**; geschnitten wird
+am markierten Fleck, gezeichnet an der Anzeige-Stelle. Vorher/nachher im Bild zu sehen:
+Der graue Block liegt jetzt genau über den Textzeilen.
+
+**2. Der grüne Rahmen erscheint nur noch beim Verwischen.** Er war eingeführt worden, weil
+man beim Verwischen nicht sieht, wo die Form liegt. Bei Pfeil, Text und Stempel ist die Form
+selbst sichtbar — dort störte er.
+
 # Text schwärzen Plus 2.10.44
 
 ## Was 2.10.44 ändert — das Verwischen ist in der Vorschau sichtbar

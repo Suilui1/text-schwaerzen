@@ -153,7 +153,8 @@ class VerwischenFoto {
 
         // Über Text ziehen (Bereich der ersten Textzeilen)
         // Über den TEXTBLOCK der Seite 2 ziehen (rechte Hälfte, Zeilen „Vorwort …")
-        geraet.swipe(700, 1150, 1030, 1500, 30)
+        // Über den TEXT des selbst gebauten PDFs ziehen (er steht oben links auf der Seite)
+        geraet.swipe(110, 560, 520, 900, 30)
         geraet.waitForIdle()
         Thread.sleep(1500)
         foto("nach-dem-ziehen")

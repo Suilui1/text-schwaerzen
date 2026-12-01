@@ -182,7 +182,13 @@ object Formen {
      * wirkungslos. Jetzt benutzen beide dieselbe Funktion.
      */
     fun verwischenZeichnen(canvas: Canvas, bild: Bitmap,
-                           links: Float, oben: Float, rechts: Float, unten: Float) {
+                           links: Float, oben: Float, rechts: Float, unten: Float,
+                           ziel: android.graphics.RectF? = null) {
+        // WICHTIG (1.12.2026): links/oben/rechts/unten sind PUNKTE IM BILD. Gezeichnet
+        // wird in »ziel« (Anzeige-Rechteck) — oder, wenn nicht angegeben, an derselben
+        // Stelle. Vorher bekam die Vorschau ANZEIGE-Koordinaten und schnitt damit aus dem
+        // vollen Bild: das Verwischen lag woanders, als der Rahmen zeigte. Julius:
+        // »ich sehe nur den verwischen auswahlrahmen aber nicht die verwischung«.
         val l = links.coerceIn(0f, bild.width.toFloat())
         val o = oben.coerceIn(0f, bild.height.toFloat())
         val r = rechts.coerceIn(0f, bild.width.toFloat())
@@ -219,7 +225,8 @@ object Formen {
         val block = Bitmap.createScaledBitmap(weich, blockB, blockH, true)
         // Zurück auf die Zielgröße — ohne Glättung, damit die Blöcke sichtbar bleiben.
         val grob = Bitmap.createScaledBitmap(block, breite, h, false)
-        canvas.drawBitmap(grob, null, android.graphics.RectF(l, o, r, u), null)
+        val zielRect = ziel ?: android.graphics.RectF(l, o, r, u)
+        canvas.drawBitmap(grob, null, zielRect, null)
         if (block !== weich) block.recycle()
         if (grob !== block) grob.recycle()
         weich.recycle()
