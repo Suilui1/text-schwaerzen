@@ -663,6 +663,10 @@ class Editor:
 
     def _frage_schliessen(self, offen: int) -> bool:
         """Deutsche Rückfrage: schließen oder weiterarbeiten."""
+        # Der Import stand nur in __init__ — hier fehlte er. Gefunden hat es der neue
+        # Knopf-/Dialogdurchlauf (tests/pruefe_alle_knoepfe.py): »Schließen« warf
+        # NameError, und der Dialog erschien nie.
+        from . import gestaltung as g
         fenster = tk.Toplevel(self.fenster)
         fenster.title("Schließen")
         fenster.transient(self.fenster)

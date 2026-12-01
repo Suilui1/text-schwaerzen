@@ -46,6 +46,96 @@ def sammle_knopfe(widget, tiefe: int = 0):
         yield from sammle_knopfe(kind, tiefe + 1)
 
 
+def dialoge_ueber_einstiege(app, probe, protokoll: list[str]) -> int:
+    """Öffnet JEDEN Dialog über seinen Einstieg und drückt jeden Knopf darin.
+
+    Der reine Knopf-Durchlauf findet keine Dialoge, weil die Einstiege Dateidialoge und
+    Rückfragen benutzen (beides stillgelegt). Deshalb werden die Dialoge hier über ihre
+    Methoden geöffnet — das ist die vollständige Liste aus gui.py.
+    """
+    zaehler = 0
+    fenster_basis = app.wurzel
+
+    einstiege = [
+        ("Info", lambda: app.info_zeigen()),
+        ("Frage Knöpfe", lambda: app.frage_knopf("Probe", [("a", "A"), ("b", "B")], "probe.png")),
+        ("Vorgehen (Bild)", lambda: app.frage_modus(False, "probe.png")),
+        ("Vorgehen (PDF)", lambda: app.frage_modus(True, "probe.pdf")),
+        ("Textdatei", lambda: app.frage_modus_text(str(probe))),
+        ("Text ansehen", lambda: app.text_ansehen(str(probe))),
+    ]
+    for name, oeffnen in einstiege:
+        vorher = set(fenster_basis.winfo_children())
+        try:
+            oeffnen()
+        except Exception as fehler:
+            protokoll.append("Dialog %r ließ sich nicht öffnen: %s: %s"
+                             % (name, fehler.__class__.__name__, fehler))
+            continue
+        try:
+            app.wurzel.update()
+        except Exception:
+            pass
+        neue = [k for k in fenster_basis.winfo_children() if k not in vorher]
+        if not neue:
+            protokoll.append("Dialog %r hat sich nicht geöffnet" % name)
+            continue
+        for dialog in neue:
+            zaehler += 1
+            for inner in list(sammle_knopfe(dialog)):
+                try:
+                    (inner._command or (lambda: None))()
+                    app.wurzel.update()
+                except Exception as fehler:
+                    protokoll.append("Dialog %r · Knopf %r → %s: %s"
+                                     % (name, knopf_text(inner),
+                                        fehler.__class__.__name__, fehler))
+                    break
+            try:
+                dialog.destroy()
+            except Exception:
+                pass
+    return zaehler
+
+
+def dialoge_druecken(app, protokoll: list[str], fenster=None) -> int:
+    """Öffnet über jeden Knopf einen Dialog, drückt dessen Knöpfe, schließt ihn."""
+    zaehler = 0
+    basis = fenster if fenster is not None else app.wurzel
+    for knopf in list(sammle_knopfe(basis)):
+        vorher = set(basis.winfo_children())
+        try:
+            (knopf._command or (lambda: None))()
+        except Exception as fehler:
+            protokoll.append("Dialog-Öffner %r → %s: %s"
+                             % (knopf_text(knopf), fehler.__class__.__name__, fehler))
+            continue
+        try:
+            app.wurzel.update()
+        except Exception:
+            pass
+        neu = [k for k in basis.winfo_children() if k not in vorher]
+        for dialog in neu:
+            zaehler += 1
+            for inner in list(sammle_knopfe(dialog)):
+                try:
+                    (inner._command or (lambda: None))()
+                except Exception as fehler:
+                    protokoll.append("Dialog %r · Knopf %r → %s: %s"
+                                     % (getattr(dialog, "title", lambda: "?")(),
+                                        knopf_text(inner), fehler.__class__.__name__, fehler))
+                    break
+            try:
+                dialog.destroy()
+            except Exception:
+                pass
+        try:
+            app.wurzel.update()
+        except Exception:
+            pass
+    return zaehler
+
+
 def fuellen(widget, tiefe: int = 0) -> None:
     """Schreibt »Probe« in jedes Textfeld (RundesFeld und Entry)."""
     if tiefe > 12:
@@ -141,11 +231,53 @@ def main() -> int:
             tk.Toplevel.wait_window = echt                          # type: ignore[assignment]
         app.wurzel.destroy()
 
+    # ---------------------------------------------------------------- Dialoge
+    # Jeder Dialog wird geöffnet, jeder Knopf darin gedrückt und der Dialog wieder
+    # geschlossen. Anlaß 1.12.2026 (Julius): »jeder Knopf und jeder Dialog«.
+    with tempfile.TemporaryDirectory() as ordner2:
+        probe = Path(ordner2) / "dialog.png"
+        Image.new("RGB", (600, 400), "white").save(probe)
+
+        app = gui.App()
+        app.wurzel.update()
+        fuellen(app.wurzel)
+        # WARTEN STILLLEGEN (1.12.2026): frage_knopf/_dialog rufen wait_window auf der
+        # WURZEL auf (tk.Misc), nicht nur auf Toplevel. Ohne diesen Riegel blockierte der
+        # erste Dialog den ganzen Durchlauf — der Test lief 120 s und endete ohne Ausgabe.
+        echtes_misc_warten = tk.Misc.wait_window
+        tk.Misc.wait_window = lambda self, *a, **k: None        # type: ignore[assignment]
+        try:
+            anzahl = dialoge_ueber_einstiege(app, probe, protokoll)
+        finally:
+            tk.Misc.wait_window = echtes_misc_warten             # type: ignore[assignment]
+        app.wurzel.destroy()
+
+        from textschwaerzen import editor as ed
+        ed.messagebox.showinfo = lambda *a, **k: None
+        echtes_warten = tk.Toplevel.wait_window
+        tk.Toplevel.wait_window = lambda self, *a, **k: None   # type: ignore[assignment]
+        echtes_misc = tk.Misc.wait_window
+        tk.Misc.wait_window = lambda self, *a, **k: None        # type: ignore[assignment]
+        try:
+            e = ed.Editor(probe, "de")
+            e.fenster.update()
+            fuellen(e.fenster)
+            anzahl += dialoge_druecken(e, protokoll, fenster=e.fenster)
+            # Schließen-Rückfrage (eigener Dialog seit 30.11.2026)
+            antwort = e._frage_schliessen(3)
+            print("  Editor: Schließen-Dialog beantwortet:", antwort)
+            e.fenster.destroy()
+        finally:
+            tk.Toplevel.wait_window = echtes_warten                # type: ignore[assignment]
+            tk.Misc.wait_window = echtes_misc                      # type: ignore[assignment]
+
+        print("  geprüft: %d Dialoge" % anzahl)
+
     if protokoll:
         for zeile in protokoll:
             print("  FEHLER:", zeile)
         return 1
-    print("  ok    alle Knöpfe von Startfenster und Editor ohne Ausnahme gedrückt")
+    print("  ok    alle Knöpfe und Dialoge ohne Ausnahme gedrückt")
     return 0
 
 
