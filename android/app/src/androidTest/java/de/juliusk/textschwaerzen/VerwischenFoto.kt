@@ -82,9 +82,13 @@ class VerwischenFoto {
         }
         if (pdf == geliehen) {
             // Eine Seite vorblättern (Seite 2 von 38), wie in Julius' Bild
-            Thread.sleep(1500)
-            geraet.findObject(androidx.test.uiautomator.By.textContains("▶"))?.click()
             Thread.sleep(2500)
+            // Genau EINE Seite vor (Seite 2 von 38) — wie in Julius' Aufnahme.
+            geraet.findObject(androidx.test.uiautomator.By.textContains("▶"))?.click()
+            Thread.sleep(3000)
+            println("Seitenanzeige: " + (geraet.findObject(
+                androidx.test.uiautomator.By.textContains("Seite"))?.text
+                ?: geraet.findObject(androidx.test.uiautomator.By.textContains("Page"))?.text))
             foto("seite2")
         } else {
         val dokument = android.graphics.pdf.PdfDocument()
@@ -148,7 +152,8 @@ class VerwischenFoto {
         foto("werkzeug-gewaehlt")
 
         // Über Text ziehen (Bereich der ersten Textzeilen)
-        geraet.swipe(700, 1250, 1000, 1400, 25)
+        // Über den TEXTBLOCK der Seite 2 ziehen (rechte Hälfte, Zeilen „Vorwort …")
+        geraet.swipe(700, 1150, 1030, 1500, 30)
         geraet.waitForIdle()
         Thread.sleep(1500)
         foto("nach-dem-ziehen")
