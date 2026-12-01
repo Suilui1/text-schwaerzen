@@ -45,6 +45,22 @@ def pruefe(ok: bool, was: str) -> bool:
     return ok
 
 
+
+def fertig_zeichnen(fenster, runden: int = 8) -> None:
+    """Wartet, bis Tk die Anordnung wirklich gerechnet hat.
+
+    Anlaß 1.12.2026 (Windows): Die Prüfungen maßen sofort nach dem Aufbau. Auf Windows war
+    das Fenster da noch nicht angeordnet — alle Elemente meldeten Breite 0 und galten als
+    »zusammengedrückt«. Mit Warten nachgemessen: 0 von 10 Elementen gedrückt, Beschriftung
+    links vom Feld wie gewollt. Es war also ein MEßFEHLER des Tests, kein Fehler der App.
+    """
+    for _ in range(runden):
+        try:
+            fenster.update()
+            fenster.update_idletasks()
+        except Exception:
+            return
+
 def main() -> int:
     from textschwaerzen import __main__ as haupt
     from textschwaerzen import gui
@@ -83,7 +99,7 @@ def main() -> int:
 
         print("Fenster auf Französisch")
         app = gui.App("fr")
-        app.wurzel.update()
+        fertig_zeichnen(app.wurzel)
         pruefe("Text" in app.wurzel.title() or "Masquer" in app.wurzel.title()
                or "français" in app.wurzel.title().lower(),
                "Fenstertitel ist französisch (%r)" % app.wurzel.title())
@@ -137,7 +153,7 @@ def main() -> int:
         # Titel, Beschriftung, gespeicherte Wahl — und daß kein zweiter Prozeß startet.
         ordner_vorher = len(app.wurzel.winfo_children())
         app.sprache_wechseln("Deutsch")
-        app.wurzel.update()
+        fertig_zeichnen(app.wurzel)
         beschriftungen2 = []
 
         def sammle2(w) -> None:

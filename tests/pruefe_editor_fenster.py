@@ -42,6 +42,22 @@ def pruefe(ok: bool, was: str) -> bool:
     return ok
 
 
+
+def fertig_zeichnen(fenster, runden: int = 8) -> None:
+    """Wartet, bis Tk die Anordnung wirklich gerechnet hat.
+
+    Anlaß 1.12.2026 (Windows): Die Prüfungen maßen sofort nach dem Aufbau. Auf Windows war
+    das Fenster da noch nicht angeordnet — alle Elemente meldeten Breite 0 und galten als
+    »zusammengedrückt«. Mit Warten nachgemessen: 0 von 10 Elementen gedrückt, Beschriftung
+    links vom Feld wie gewollt. Es war also ein MEßFEHLER des Tests, kein Fehler der App.
+    """
+    for _ in range(runden):
+        try:
+            fenster.update()
+            fenster.update_idletasks()
+        except Exception:
+            return
+
 def main() -> int:
     import tempfile
     import tkinter as tk
@@ -61,8 +77,7 @@ def main() -> int:
         try:
             probeneditor = ed.Editor(bild, "de")
             fenster = probeneditor.fenster
-            fenster.update()
-
+            fertig_zeichnen(fenster)
             schirm_b = fenster.winfo_screenwidth()
             schirm_h = fenster.winfo_screenheight()
             breite = fenster.winfo_width()
@@ -142,12 +157,11 @@ def main() -> int:
                    "Auswahlfelder sind gezeichnete, runde Flächen")
             pruefe(all(feld_hat_flaeche(f) for f in felder),
                    "jedes Feld hat eine gezeichnete Fläche")
-            fenster.update()
-
+            fertig_zeichnen(fenster)
             # Werkzeug »pfeil«: Dicke und Pfeil-Stil bedienbar (helle Schrift),
             # Stil fürs Verwischen aus (Leise-Farbe).
             probeneditor.setze_werkzeug("pfeil")
-            fenster.update()
+            fertig_zeichnen(fenster)
             pruefe(str(probeneditor.feld_pfeil.cget("state")) == "readonly",
                    "Pfeil-Auswahl ist beim Werkzeug Pfeil bedienbar")
             pruefe(len(probeneditor.feld_pfeil.cget("values")) >= 4,
@@ -189,7 +203,7 @@ def main() -> int:
                 pruefe(False, "runder Knopf zum Prüfen des Fokus fehlt")
             else:
                 knopf.leinwand.focus_set()
-            fenster.update()
+            fertig_zeichnen(fenster)
             if knopf is not None:
                 linien = [i for i in knopf.leinwand.find_all()
                           if knopf.leinwand.type(i) == "line"]
@@ -200,7 +214,7 @@ def main() -> int:
 
             # Gegenprobe: Werkzeug »verwischen« — Stil an, Dicke und Pfeil-Stil aus.
             probeneditor.setze_werkzeug("verwischen")
-            fenster.update()
+            fertig_zeichnen(fenster)
             pruefe(str(probeneditor.feld_stil.cget("state")) == "readonly",
                    "Verwisch-Stil ist beim Verwischen bedienbar")
             pruefe(str(probeneditor.feld_dicke.cget("state")) == "disabled",
