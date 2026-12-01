@@ -775,6 +775,37 @@ jobs:
           path: Text-schwaerzen-android.apk
           retention-days: 1
 
+  # ZWEITER ANLAUF (1.12.2026)
+  #
+  # Anlaß: Der macOS-Auftrag wird auf den GitHub-Läufern regelmäßig aus der Warteschlange
+  # geworfen — nach genau 15 Minuten, ohne einen einzigen Schritt. Dann entfällt der
+  # Auftrag »veroeffentlichen«, weil er auf »bauen« wartet; die Fassung erscheint gar nicht.
+  # Genau so geschah es bei v2.10.38 (»macos: cancelled · veroeffentlichen: skipped«) —
+  # erst ein von Hand angestoßener zweiter Anlauf brachte die Veröffentlichung.
+  #
+  # Dieser Auftrag stößt den zweiten Anlauf SELBST an: Er läuft nur, wenn »bauen« nicht
+  # durchkam, und wiederholt die gescheiterten Aufträge. Höchstens zweimal, damit ein
+  # echter Fehler keine endlose Schleife erzeugt (run_attempt 1, 2 → 3 = Schluß).
+  nachlauf:
+    needs: [bauen]
+    if: >-
+      always()
+      && (needs.bauen.result == 'failure' || needs.bauen.result == 'cancelled')
+      && github.run_attempt < 3
+      && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - name: Zweiten Anlauf starten
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Versuch ${{ github.run_attempt }}: »bauen« endete mit ${{ needs.bauen.result }}."
+          echo "Die gescheiterten Aufträge werden wiederholt; danach läuft »veroeffentlichen«."
+          gh run rerun "${{ github.run_id }}" --failed --repo "${{ github.repository }}"
+
   # Eine Veröffentlichung, wenn ein Kennzeichen (Tag v*) gesetzt ist.
   veroeffentlichen:
     needs: [bauen, android]
