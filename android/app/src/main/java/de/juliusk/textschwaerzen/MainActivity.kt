@@ -1150,13 +1150,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun oeffneLetzte() {
         val uri = letzteDatei ?: return
+        // IM PROGRAMM ÖFFNEN (1.12.2026, im Emulator gemessen): Der Knopf »ÖFFNEN« im
+        // Erfolgs-Dialog schickte PDFs an Google Drive und Bilder an die Galerie — das war
+        // der DRITTE Weg, den ich übersehen hatte (nach »Letzte Dateien« und »Ergebnisse«).
         try {
-            val absicht = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, letzterTyp)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            when {
+                letzterTyp == "application/pdf" -> oeffneImEditor(uri, "pdf")
+                letzterTyp?.startsWith("text/") == true -> textGewaehlt(uri)
+                else -> oeffneImEditor(uri, "bild")
             }
-            startActivity(absicht)
         } catch (fehler: Exception) {
             Toast.makeText(this, Texte.t("keine_app") + ": " + uri, Toast.LENGTH_LONG).show()
         }
