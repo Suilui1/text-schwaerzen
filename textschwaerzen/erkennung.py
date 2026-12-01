@@ -70,9 +70,14 @@ def tesseract_pfad() -> str:
                 os.environ.setdefault("TESSDATA_PREFIX", str(tessdata))
             return str(kandidat)
 
-    vorhandene = next((k for k in mitgeliefert if k.exists()), None)
-    if vorhandene is not None:
-        os.environ.setdefault("TESSDATA_PREFIX", str(vorhandene))
+    # HIER NICHT TESSDATA_PREFIX SETZEN (1.12.2026). Das war die Ursache: Im Bündel
+    # liegt ein tessdata-Ordner mit NUR deu.traineddata. Wurde TESSDATA_PREFIX darauf
+    # gesetzt, während das SYSTEM-Tesseract benutzt wird, fand tesseract seine übrigen
+    # Dateien (eng, configs) nicht mehr und brach ab — die App schwärzte NICHTS und
+    # meldete »nichts Sensibles gefunden«. GEMESSEN: Mac-Bündel 2.10.28, 0 veränderte
+    # Bildpunkte; dieselbe Quelle mit System-Tesseract ohne diesen Eingriff: 153.561.
+    # Nur wenn ein MITGELIEFERTES tesseract benutzt wird, darf der Pfad gesetzt werden
+    # (das geschieht oben in der Kandidaten-Schleife).
     pfad = shutil.which("tesseract")
     if not pfad:
         raise TesseractFehlt(

@@ -361,7 +361,10 @@ jobs:
         # Automatik nichts schwärzte. Jetzt läuft es und wird gemessen.
         run: |
           $ErrorActionPreference = "Stop"
-          $exe = (Get-ChildItem "dist" -Filter *.exe | Select-Object -First 1).FullName
+          # AUS DEM PAKET laufen lassen: nur dort liegt der Ordner »tesseract« daneben.
+          # Mit dist\*.exe schlug der Lauf fehl (»Tesseract wurde nicht gefunden«) — und
+          # genau das war der Fund, den die neue Messung sichtbar gemacht hat.
+          $exe = (Get-ChildItem "paket" -Filter *.exe | Select-Object -First 1).FullName
           Write-Host "Prüflauf mit: $exe"
           & $exe --bild vorlage\test.png --modus alles --aus "$env:TEMP\win-alles.png"
           if ($LASTEXITCODE -ne 0) { throw "Lauf gescheitert (Rückgabe $LASTEXITCODE)" }
@@ -453,6 +456,8 @@ jobs:
             --aus /tmp/pruef-gezielt.png --bericht /tmp/linux-gezielt.txt || true
           cat /tmp/linux-gezielt.txt || true
           echo "=== Gegenprobe: alles ==="
+          echo "=== Herkunft der Erkennung ==="
+          ls -l paket/tesseract 2>/dev/null | head -3 || echo "  (Linux nutzt das System-Tesseract)"
           ./dist/Text-schwaerzen-Plus --bild vorlage/test.png --modus alles \
             --aus /tmp/pruef-alles.png --bericht /tmp/linux-alles.txt || true
           cat /tmp/linux-alles.txt || true

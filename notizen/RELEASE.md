@@ -1,3 +1,31 @@
+# Text schwärzen Plus 2.10.29
+
+## Der schwerste Fehler dieser Nacht — gefunden, weil ich es auf dem Mac WIRKLICH laufen ließ
+
+**Die Automatik schwärzte auf dem Mac NICHTS.** Das gebaute Bündel 2.10.28 meldete
+„nichts Sensibles gefunden" und schrieb ein unverändertes Bild — gemessen: **0 veränderte
+Bildpunkte**.
+
+Ursache: Das Bündel setzte `TESSDATA_PREFIX` auf seinen mitgelieferten `tessdata`-Ordner,
+in dem nur `deu.traineddata` liegt. Damit fand das **System-Tesseract** seine übrigen
+Dateien (eng, Konfigurationen) nicht mehr und brach ab — und die Erkennung gab bei einem
+Fehler **still eine leere Liste** zurück. Im Fenster ohne Konsole war davon nichts zu sehen.
+
+Behoben:
+- `TESSDATA_PREFIX` wird nur noch gesetzt, wenn ein **mitgeliefertes** Tesseract benutzt wird.
+- Scheitert Tesseract, wird der Grund **gemeldet** statt still nichts zu tun.
+- Neu: `tools/pruefe_schwaerzung.py` vergleicht Bildpunkte von Quelle und Ergebnis und
+  bricht ab, wenn nichts verändert wurde. Am kaputten Bündel gegengeprüft: 0 Punkte →
+  Fehler; mit der Behebung: 153.561 Punkte → grün.
+- Der Bau prüft das jetzt auf **allen drei** Systemen; Windows wird im Bau **überhaupt
+  erst gestartet** (bisher galt es als „gebaut", ohne je gelaufen zu sein).
+
+## Nebenbefund
+
+Der Windows-Prüflauf startete zuerst `dist\*.exe` — dort liegt der mitgelieferte
+`tesseract`-Ordner nicht daneben. Jetzt läuft die Prüfung **aus dem Paket**, so wie beim
+Nutzer.
+
 # Text schwärzen Plus 2.10.28
 
 ## Was 2.10.28 ändert
