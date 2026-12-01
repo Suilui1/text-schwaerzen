@@ -1,3 +1,29 @@
+# Text schwärzen Plus 2.10.43
+
+## Was 2.10.43 ändert — die Installation ist jetzt Schritt für Schritt beschrieben
+
+Julius: **„das install prozedere ist nicht sauber beschrieben"** (DMG-Anleitung). Die alte
+Fassung sagte nur „Rechtsklick → Öffnen → noch einmal Öffnen" — das gilt seit macOS 15
+nicht mehr.
+
+Neu steht in der DMG, in zwei getrennten Wegen:
+
+**A) Das .pkg (einfacher Weg)**
+1. Doppelklick auf das `.pkg`.
+2. macOS meldet „… kann nicht geöffnet werden" — Knöpfe **„In den Papierkorb"** und
+   **„Fertig"** → **Fertig** wählen.
+3. **Systemeinstellungen → Datenschutz & Sicherheit** → Abschnitt „Sicherheit" →
+   **„Dennoch öffnen"** (der Knopf steht dort etwa **eine Stunde** lang).
+4. Ein **zweiter** Dialog erscheint, diesmal vom Installationsprogramm → auch dort
+   **„Dennoch öffnen"**.
+5. Paßwort/Touch ID → die Installation läuft.
+6. Programm liegt in „Programme", startet per Doppelklick.
+
+**B) Das .dmg (zum Ziehen)** — ziehen, dann dieselbe Freigabe ab Schritt 2.
+
+Dazu ein Abschnitt „Warum das so ist" (kein Entwicklerkonto) und „Wenn etwas nicht
+klappt".
+
 # Text schwärzen Plus 2.10.42
 
 ## Was 2.10.42 ändert — Verwischen wirkt jetzt wirklich, und der Info-Text ist ganz da

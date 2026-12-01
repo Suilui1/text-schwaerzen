@@ -31,30 +31,52 @@ trap 'rm -rf "$DMGORDNER"' EXIT
 cp -R "$APP" "$DMGORDNER/"
 ln -s /Applications "$DMGORDNER/Programme"
 cat > "$DMGORDNER/So installieren.txt" <<TEXT
-Text schwärzen — Fassung $FASSUNG
+Text schwärzen — Fassung $FASSUNG — so installieren
+=====================================================
 
-1. Das Symbol „$APPNAME" auf den Ordner „Programme" ziehen.
-2. Das Fenster schließen (das DMG wird ausgeworfen).
+Zwei Wege. Das .pkg ist der einfachere.
 
-3. Beim ERSTEN Start — ab macOS 15, also auch macOS 26 und 27:
-   Doppelklick auf „$APPNAME". macOS meldet: »… kann nicht geöffnet werden, weil
-   Apple nicht prüfen kann, ob sie Schadsoftware enthält.«
 
-   Dann:
-     a) Apfelmenü → Systemeinstellungen
-     b) Datenschutz & Sicherheit → Abschnitt „Sicherheit"
-     c) Dort steht die Meldung zu „$APPNAME" mit dem Knopf „Dennoch öffnen"
-     d) „Dennoch öffnen" → mit Touch ID oder Paßwort bestätigen
-     e) Das Programm noch einmal starten — ab jetzt mit Doppelklick.
+A) Das .pkg — der einfache Weg
+------------------------------
+1. Doppelklick auf Text-schwaerzen-macos.pkg.
+2. macOS meldet: »… kann nicht geöffnet werden, weil Apple nicht prüfen kann, ob sie
+   Schadsoftware enthält.« Darunter zwei Knöpfe: »In den Papierkorb« und »Fertig«.
+   → »Fertig« wählen. (NICHT »In den Papierkorb« — der löscht das Paket.)
+3. Apfelmenü → Systemeinstellungen → »Datenschutz & Sicherheit«.
+   Nach unten scrollen bis zum Abschnitt »Sicherheit«.
+   Dort steht die Meldung zum Paket mit dem Knopf »Dennoch öffnen«.
+   → »Dennoch öffnen« drücken.
+   (Der Knopf erscheint dort etwa eine Stunde lang nach dem Doppelklick.)
+4. Jetzt erscheint ein ZWEITER Dialog — diesmal vom Installationsprogramm selbst.
+   Auch dort »Dennoch öffnen« drücken.
+5. Paßwort eingeben oder mit Touch ID bestätigen. Die Installation läuft durch.
+6. Fertig: "$APPNAME" liegt in »Programme« und startet per Doppelklick.
 
-   Warum nicht der Rechtsklick? Bis macOS 14 half: rechte Maustaste → „Öffnen" →
-   im Dialog noch einmal „Öffnen". Seit macOS 15 fehlt dieser zweite Knopf; der Weg
-   führt über die Systemeinstellungen. Beides ist dasselbe: eine einmalige Freigabe.
 
-   Grund: Das Programm ist nicht bei Apple angemeldet (kein Entwicklerkonto).
-   Nach der Freigabe fragt macOS nicht wieder.
+B) Das .dmg — zum Ziehen
+------------------------
+1. Doppelklick auf das .dmg, das Fenster öffnet sich.
+2. "$APPNAME" auf den Ordner »Programme« ziehen, Fenster schließen.
+3. Beim ersten Start dasselbe wie oben ab Schritt 2: Doppelklick auf das Programm,
+   »Fertig«, dann Systemeinstellungen → »Datenschutz & Sicherheit« → »Dennoch öffnen«,
+   und im zweiten Dialog (vom Programm selbst) noch einmal »Dennoch öffnen«.
+4. Ab jetzt startet es per Doppelklick.
 
-Das Programm rechnet auf dem Gerät; nur die Update-Prüfung geht auf Klick ins Netz.
+
+Warum das so ist
+----------------
+Das Programm ist nicht bei Apple angemeldet (kein Entwicklerkonto, das kostet jährlich).
+macOS fragt deshalb EINMAL nach einer Freigabe. Danach fragt es nicht wieder.
+
+
+Wenn etwas nicht klappt
+-----------------------
+· Kein »Dennoch öffnen« zu sehen: den Doppelklick wiederholen und sofort in die
+  Systemeinstellungen gehen — der Knopf bleibt nur etwa eine Stunde stehen.
+· Das Programm startet, zeigt aber kein Fenster: im Terminal
+  »"$APPNAME"« von Hand starten und die Meldung an den Entwickler schicken.
+
 TEXT
 xattr -cr "$DMGORDNER" 2>/dev/null || true
 
