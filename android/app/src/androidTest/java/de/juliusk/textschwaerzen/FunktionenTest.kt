@@ -73,6 +73,14 @@ class FunktionenTest {
 
     private fun starteApp() {
         setzeDeutsch()
+        // Die AKTIVITÄT beenden, nicht den Prozeß: ein force-stop würde den Test selbst
+        // töten (er läuft in diesem Prozeß). Zurück-Taste auf dem Startfenster beendet
+        // die Aktivität — der nächste Start liest die Einstellung neu.
+        repeat(6) {
+            if (geraet.findObject(By.pkg(paket).depth(0)) == null) return@repeat
+            geraet.pressBack()
+            Thread.sleep(300)
+        }
         // KEIN am force-stop! (1.12.2026, gemessen): Der Instrumentierungstest läuft IM
         // Prozeß der App. Ein force-stop auf das Paket beendet damit den Test selbst —
         // die App meldete »Crash of app … running instrumentation«, das Protokoll blieb leer.
@@ -113,14 +121,32 @@ class FunktionenTest {
     }
 
     private fun schuss(name: String): Bitmap {
-        // UiDevice.takeScreenshot gibt es nur MIT Datei (Rückgabe Boolean) — gefunden
-        // beim lokalen Bau am 1.12.2026. Also schreiben und wieder einlesen.
-        val ziel = File(ApplicationProvider.getApplicationContext<android.content.Context>()
-                            .getExternalFilesDir(null), "pruefung-$name.png")
-        ziel.parentFile?.mkdirs()
-        geraet.takeScreenshot(ziel)
-        return android.graphics.BitmapFactory.decodeFile(ziel.absolutePath)
-            ?: throw AssertionError("Bildschirmfoto $name nicht lesbar")
+        // Bildschirmfotos nach »Downloads« legen, nicht in den App-Ordner: Gradle
+        // DEINSTALLIERT die App nach dem Lauf, danach ist der interne Ordner weg
+        // (1.12.2026 gemessen — die Bilder waren nicht mehr zu holen).
+        val kontext = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val dateiname = "pruefung-$name.png"
+        val werte = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, dateiname)
+            put(android.provider.MediaStore.Downloads.MIME_TYPE, "image/png")
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                put(android.provider.MediaStore.Downloads.RELATIVE_PATH,
+                    android.os.Environment.DIRECTORY_DOWNLOADS)
+            }
+        }
+        val adresse = kontext.contentResolver.insert(
+            android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, werte)
+        if (adresse != null) {
+            kontext.contentResolver.openOutputStream(adresse)?.use { strom ->
+                // takeScreenshot liefert nur über eine Datei; Zwischenschritt über cacheDir
+                val zwischen = File(kontext.cacheDir, dateiname)
+                geraet.takeScreenshot(zwischen)
+                zwischen.inputStream().use { it.copyTo(strom) }
+                return android.graphics.BitmapFactory.decodeFile(zwischen.absolutePath)
+                    ?: throw AssertionError("Bildschirmfoto $name nicht lesbar")
+            }
+        }
+        throw AssertionError("Bildschirmfoto $name ließ sich nicht ablegen")
     }
 
     private fun gleich(a: Bitmap, b: Bitmap): Boolean =
@@ -133,16 +159,19 @@ class FunktionenTest {
     private fun legeProbebildAn(): String {
         val kontext = ApplicationProvider.getApplicationContext<android.content.Context>()
         val name = "pruefung-probe.png"
+        // BILD gehört in die Bilder-Ablage (MediaStore.Images), nicht in Downloads —
+        // sonst meldet Android: »Primary directory Pictures not allowed for
+        // content://media/external/downloads« (1.12.2026 gemessen).
         val werte = android.content.ContentValues().apply {
-            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
-            put(android.provider.MediaStore.Downloads.MIME_TYPE, "image/png")
+            put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
+            put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                put(android.provider.MediaStore.Downloads.RELATIVE_PATH,
-                    android.os.Environment.DIRECTORY_DOWNLOADS)
+                put(android.provider.MediaStore.Images.Media.RELATIVE_PATH,
+                    android.os.Environment.DIRECTORY_PICTURES)
             }
         }
         val adresse = kontext.contentResolver.insert(
-            android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, werte)
+            android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, werte)
             ?: throw AssertionError("Probebild ließ sich nicht anlegen")
         kontext.contentResolver.openOutputStream(adresse)?.use { strom ->
             val bild = Bitmap.createBitmap(900, 320, Bitmap.Config.ARGB_8888)
@@ -164,22 +193,21 @@ class FunktionenTest {
     private fun oeffneEditorMitProbebild() {
         val name = legeProbebildAn()
         assertTrue("Dateiauswahl öffnet nicht", tippe(*dateiNamen))
-        // Der Systemwähler zeigt »Zuletzt« — in den Ordner Downloads wechseln
+        // Auf das Wähler-Fenster warten — OHNE Paketnamen: das Systemfenster heißt je nach
+        // Gerät com.android.documentsui oder com.google.android.documentsui (1.12.2026:
+        // die Paketprüfung ließ beide Editor-Prüfungen scheitern, obwohl der Wähler offen
+        // war). Gewartet wird auf das Probebild.
+        var datei = geraet.wait(Until.findObject(By.textContains("pruefung-probe")), 10_000)
+        if (datei == null) {
+            tippe("Images", "Bilder", "Download", "Downloads", "Show roots")
+            Thread.sleep(1500)
+            datei = geraet.wait(Until.findObject(By.textContains("pruefung-probe")), 5000)
+        }
+        assertNotNull("Probebild im Wähler nicht gefunden", datei)
+        datei!!.click()
+        geraet.waitForIdle()
         Thread.sleep(2000)
-        var gewaehlt = tippe(name, "pruefung-probe")
-        if (!gewaehlt) {
-            val datei = geraet.wait(Until.findObject(By.textContains(".png")), 3000)
-            if (datei != null) { datei.click(); geraet.waitForIdle(); gewaehlt = true }
-        }
-        if (!gewaehlt) {
-            tippe("Show roots", "Öffnen von", "Open from", "Wurzeln")
-            Thread.sleep(1200)
-            tippe("Downloads")
-            Thread.sleep(2000)
-            gewaehlt = tippe(name, "pruefung-probe", ".png")
-        }
-        assertTrue("Probebild im Wähler nicht gefunden", gewaehlt)
-        Thread.sleep(2500)
+
         assertTrue("Rückfrage nach der Stärke fehlt", tippe("Alles", "Everything"))
         var meldung = geraet.wait(Until.findObject(By.textContains("geschwärzt")), 30_000)
         if (meldung == null) meldung = geraet.findObject(By.textContains("bearbeitet"))
@@ -212,28 +240,38 @@ class FunktionenTest {
     @Test
     fun alleSechsFarbsaetze() {
         starteApp()
-        assertTrue("Menü »Mehr« fehlt", tippe(*mehrNamen))
-        assertTrue("»Darstellung« fehlt", tippe(*darstellungNamen))
-        assertTrue("»Farbsatz« fehlt", tippe("Farbsatz", "Colour set", "Palette"))
-        // Über den ANGEZEIGTEN Text prüfen: »Farbsatz: Tag« usw. Ein Bildvergleich
-        // scheiterte, weil der Dialog das Fenster verdeckt — die Änderung liegt dahinter.
         val saetze = arrayOf("Tag", "Abend", "Nacht", "Kunstlicht neutral", "Kunstlicht warm")
         var gewechselt = 0
         for (satz in saetze) {
-            tippe("Farbsatz", "Colour set", "Palette")
-            if (!tippe(satz)) {
-                println("  --    $satz nicht gefunden")
-                continue
+            // Jede Runde beginnt am Startfenster: Mehr → Darstellung → Farbsatz
+            if (!tippe(*mehrNamen)) { println("  --    Mehr fehlt"); break }
+            Thread.sleep(800)
+            if (!tippe("Darstellung", "Appearance")) { println("  --    Darstellung fehlt"); break }
+            Thread.sleep(800)
+            if (!tippe("Farbsatz", "Colour set", "Palette")) {
+                println("  --    Farbsatz-Zeile fehlt"); break
             }
             Thread.sleep(900)
-            if (geraet.wait(Until.findObject(By.textContains(satz)), 4000) != null) {
-                gewechselt++
-                println("  ok    Farbsatz »$satz« angenommen")
+            if (!tippe(satz)) { println("  --    $satz nicht in der Liste"); schliesseDialog(); continue }
+            Thread.sleep(1200)
+            // Der Dialog schließt sich mit der Wahl; neu öffnen und den Wert lesen
+            if (tippe(*mehrNamen)) {
+                Thread.sleep(700)
+                if (tippe("Darstellung", "Appearance")) {
+                    Thread.sleep(700)
+                    if (geraet.findObject(By.textContains(satz)) != null) {
+                        gewechselt++
+                        println("  ok    Farbsatz »$satz« gespeichert")
+                    } else {
+                        println("  --    $satz nicht bestätigt")
+                    }
+                }
             }
+            schliesseDialog()
             schuss("farbsatz-$satz")
+            starteApp()
         }
         assertTrue("Kein Farbsatz wurde angenommen ($gewechselt)", gewechselt >= 4)
-        schliesseDialog()
     }
 
     @Test
