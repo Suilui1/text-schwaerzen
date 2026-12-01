@@ -885,6 +885,32 @@ jobs:
           cd pakete
           ls -l
           zip -r "Text-schwaerzen-alle-systeme.zip" .
+      - name: Alte Veröffentlichungen aufräumen
+        # Regel (1.12.2026, Julius: »und immer release aufräumen, nur wichtiges behalten«):
+        # Bleiben die neueste und die Meilensteine aus .github/meilensteine.txt; alles
+        # andere wird gelöscht. Die KENNZEICHNUNGEN (Tags) bleiben immer erhalten.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NEUESTE="${GITHUB_REF_NAME}"
+          BEHALTEN="$NEUESTE"
+          if [ -f .github/meilensteine.txt ]; then
+            while read -r zeile; do
+              [ -z "$zeile" ] && continue
+              case "$zeile" in \#*) continue ;; esac
+              BEHALTEN="$BEHALTEN,$zeile"
+            done < .github/meilensteine.txt
+          fi
+          echo "Behalten: $BEHALTEN"
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 \
+              --json tagName,isLatest --jq '.[] | .tagName' | while read -r tag; do
+            fall=${BEHALTEN}
+            if ! echo ",${fall}," | grep -q ",${tag},"; then
+              echo "lösche Veröffentlichung $tag (Kennzeichnung bleibt)"
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag=false || true
+            fi
+          done
+
       - name: Ankündigung wählen
         # Je Fassung eine eigene Ankündigung (englisch zuerst, wie in AGENTS.md §7);
         # fehlt sie, gilt die Sammeldatei. Anlaß 30.11.2026: Für eine Vorab-Fassung
