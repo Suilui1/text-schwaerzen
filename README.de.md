@@ -1,0 +1,85 @@
+# Text schwärzen Plus
+
+[English](README.md) · Deutsch · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [中文](README.zh.md)
+
+Schwärzt **Text** in Bildern, PDFs und Textdateien — auf Windows, Linux, macOS und Android.
+Alles geschieht auf dem Gerät: kein Netz, kein Konto, nichts wird verschickt.
+Der Name sagt, was es tut: geschwärzt wird der *Text* im Bild, nicht das Bild.
+
+![Text schwärzen Plus](notizen/bilder/social-preview-1280x640.png)
+
+## Herunterladen
+
+| System | Datei |
+|---|---|
+| Windows | `Text-schwaerzen-Plus-windows-setup.exe` (Installer: Startmenü, Verknüpfung, Deinstallation) oder `.zip` ohne Installation |
+| macOS | `.pkg` (installiert »Text schwärzen Plus.app«), `.dmg` oder `-macos-rechner.zip` |
+| Linux | `.deb`, `.tar.gz` oder `-linux-installer.tar.gz` (nutzt das Python des Systems) |
+| Android | `.apk` — nicht im Play Store; das Gerät fragt einmal nach der Erlaubnis |
+
+**Alle Fassungen:** https://github.com/Suilui1/text-schwaerzen-plus/releases/latest — jede Datei entsteht in einem Bauweg für alle vier Systeme.
+
+## Was es kann
+
+- **Automatisch gezielt:** Adressen, Telefonnummern, IBANs, Schlüssel, Kopfzeilen, Grußzeilen, Namen, Codes und Kundennummern
+- **Alles:** jede erkannte Textzeile
+- **Wortauswahl:** die erkannten Wörter als Liste mit Kästchen; angekreuzte Wörter werden geschwärzt — im Bild an genau ihrer Stelle, im PDF auf allen Seiten
+- **Markieren von Hand:** Kasten, Markieren, Unterstreichen, Durchstreichen, Linie, Pfeil, Ellipse, Text, Stempel, Verwischen — Farbe und Dicke wählbar, Objekte verschieben und am Griff drehen
+- **Suchen im PDF:** findet ein Wort auf **allen** Seiten und schwärzt jeden Treffer
+- **Textdateien ansehen und durchsuchen:** eigenes Fenster, Treffer markiert und gezählt
+- **Acht Sprachen** in der Oberfläche (de, en, fr, es, it, pt, ja, zh)
+
+## Warum das bei PDF sicher ist
+
+Kästen über den Text zu malen sieht gut aus, aber der Text steht weiter darunter und läßt sich markieren und kopieren. Diese App schreibt jede Seite als Bild neu. Das Ergebnis ist nicht mehr durchsuchbar — das ist der Preis für Sicherheit, und es ist Absicht.
+
+## Grenzen, offen benannt
+
+- Ein Blick auf das Ergebnis bleibt nötig: Namen ohne Adresse oder Nummer erkennt die Automatik nicht sicher.
+- Die Android-Fassung hat noch nicht alle Werkzeuge der Rechner-Fassung.
+- Die Mac-Fassung ist nicht signiert und nicht notarisiert (kein Entwicklerkonto) — beim ersten Start Rechtsklick → Öffnen.
+
+## Bauen und prüfen
+
+```
+pip install pillow pymupdf pytesseract
+# dazu Tesseract mit deutscher Sprachdatei (deu.traineddata)
+```
+Die Windows- und Linux-Pakete bringen Tesseract mit; dort ist nichts zu installieren.
+Ein Bauweg für alle vier Systeme: `.github/workflows/bauen.yml`.
+
+## Wie geprüft wurde
+
+Jede Prüfung nennt sich selbst und bricht ab — keine druckt nur.
+- Rechner (macOS, Windows 10, Ubuntu 26.04): zwölf Prüfreihen grün — jeder Knopf, jeder Dialog, PDF-Suche über alle Seiten, Textansicht mit Suche, acht Sprachen, Drehen bei 100/25/8/7 %, Farbsätze, byte- und pixelgleiche Ergebnisse über alle Systeme.
+- Android: fünf Gerätetests (UIAutomator) auf einem Emulator — Startfenster und Menü, sechs Farbsätze, alle acht Sprachen, alle sieben Werkzeuge, Zeichnen, Rückgängig und Fertig.
+
+## Aufbau
+
+| Datei | Zweck |
+|---|---|
+| `textschwaerzen/erkennung.py` | Texterkennung mit Tesseract, Wort für Wort mit Lage |
+| `textschwaerzen/regeln.py` | was geschwärzt wird (Adressen, Namen, Codes …) |
+| `textschwaerzen/masken.py` | die Kästen füllen |
+| `textschwaerzen/pdf.py` | PDF-Seiten rastern und neu schreiben |
+| `textschwaerzen/gui.py` | Fenster: Auswahl, Wortliste, Rahmen, Fortschritt, Textansicht |
+| `textschwaerzen/editor.py` | Markier-Editor: Werkzeuge, Zoom, Drehen, Suchen |
+| `textschwaerzen/markieren.py` | die Marken und wie sie ins Bild kommen |
+| `textschwaerzen/textdatei.py` | Textdateien zeilenweise schwärzen |
+| `android/` | Android-Fassung (Kotlin) |
+| `.github/workflows/bauen.yml` | der eine Bauweg für alle vier Systeme |
+
+## Befehlszeile (zum Prüfen)
+
+```
+python -m textschwaerzen --bild foto.png --modus gezielt
+python -m textschwaerzen --pdf vertrag.pdf --modus alles
+python -m textschwaerzen --text protokoll.txt --modus alles
+```
+
+Das Ergebnis liegt neben dem Original und heißt `<name>-bearbeitet.<endung>`
+(englische Oberfläche: `<name>-edited.<endung>`).
+
+## Quelltext und Lizenz
+
+Quelltext: https://github.com/Suilui1/text-schwaerzen-plus · Lizenz: siehe [LICENSE](LICENSE) · Rückmeldung: [Issues](https://github.com/Suilui1/text-schwaerzen-plus/issues)

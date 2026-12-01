@@ -1,94 +1,85 @@
 # Text schwärzen Plus
 
-Schwärzt **Text** in Bildern, PDFs und Textdateien — auf Windows, Linux, macOS und Android.
-Alles geschieht auf dem Gerät: kein Netz, kein Konto, nichts wird verschickt.
+English · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
-Der Name sagt, was es tut: geschwärzt wird der Text im Bild, nicht das Bild.
+Redacts **text** in images, PDFs and plain text files — on Windows, Linux, macOS and Android.
+Everything happens on the device: no network, no account, nothing is sent anywhere.
+The name says what it does: what gets redacted is the *text* inside the picture, not the picture.
 
 ![Text schwärzen Plus](notizen/bilder/social-preview-1280x640.png)
 
-**Vorab-Fassung:** [Text schwärzen Plus 2.10.26 — beta1](https://github.com/Suilui1/text-schwaerzen-plus/releases/tag/v2.10.26-beta1)
+## Download
 
-| System | Datei |
+| System | File |
 |---|---|
-| Windows | `Text-schwaerzen-Plus-windows-setup.exe` (Installer: Startmenü, Verknüpfung, Deinstallation) oder `.zip` ohne Installation |
-| macOS | `.pkg` (installiert „Text schwärzen Plus.app"), `.dmg` oder `.zip` |
-| Linux | `.deb`, `.tar.gz` oder `-linux-installer.tar.gz` (nutzt das Python des Systems) |
-| Android | `.apk` — nicht im Play Store; das Gerät fragt einmal nach der Erlaubnis |
+| Windows | `Text-schwaerzen-Plus-windows-setup.exe` (installer: start menu, shortcut, uninstall) or `.zip` without installation |
+| macOS | `.pkg` (installs "Text schwärzen Plus.app"), `.dmg` or `-macos-rechner.zip` |
+| Linux | `.deb`, `.tar.gz` or `-linux-installer.tar.gz` (uses the system's Python) |
+| Android | `.apk` — not in the Play Store; the device asks once for permission |
 
-## Was es kann
+**All versions:** https://github.com/Suilui1/text-schwaerzen-plus/releases/latest — every file is built by one workflow for all four systems.
 
-- **Automatisch gezielt:** Adressen, Telefonnummern, IBANs, Schlüssel, Kopfzeilen,
-  Grußzeilen, Namen, Codes und Kundennummern
-- **Alles:** jede erkannte Textzeile
-- **Wortauswahl:** die erkannten Wörter als Liste mit Kästchen, angekreuzte Wörter werden
-  geschwärzt — im Bild an genau ihrer Stelle, im PDF auf allen Seiten
-- **Markieren von Hand:** Kasten, Markieren, Unterstreichen, Durchstreichen, Linie, Pfeil,
-  Ellipse, Text, Stempel, Verwischen — Farbe und Dicke wählbar, Objekte verschieben und
-  am Griff drehen
-- **Suchen im PDF:** findet ein Wort auf **allen** Seiten und schwärzt jeden Treffer
-- **Textdateien ansehen und durchsuchen:** eigenes Fenster, Treffer markiert und gezählt
-- **Acht Sprachen** in der Oberfläche (de, en, fr, es, it, pt, ja, zh)
+## What it can do
 
-![Ablauf: Kästchen, Pfeil, Stempel](notizen/bilder/beta1-ablauf.gif)
+- **Targeted:** addresses, phone numbers, IBANs, keys, header lines, salutations, names, codes and customer numbers
+- **Everything:** every recognised line of text
+- **Word selection:** recognised words as a list with checkboxes; ticked words are redacted — at their exact spot in an image, on every page of a PDF
+- **Marking by hand:** box, highlight, underline, strike-through, line, arrow, ellipse, text, stamp, blur — colour and width selectable, objects movable and rotatable by a handle
+- **Search in a PDF:** finds a word on **all** pages and redacts every hit
+- **Viewing and searching text files:** its own window, hits marked and counted
+- **Eight languages** in the interface (de, en, fr, es, it, pt, ja, zh)
 
-So sieht das Ergebnis aus:
+## Why this is safe with PDFs
 
-![Geschwärzte Datei](notizen/bilder/beta1-ergebnis.png)
+Painting boxes over text looks fine, but the text is still underneath and can be selected and copied. This app rewrites every page as an image. The result is no longer searchable — that is the price of safety, and it is intended.
 
-## Warum das bei PDF sicher ist
+## Limits, named openly
 
-Kästen über den Text zu malen sieht gut aus, aber der Text steht weiter darunter und läßt
-sich markieren und kopieren. Diese App schreibt jede Seite als Bild neu. Das Ergebnis ist
-nicht mehr durchsuchbar — das ist der Preis für Sicherheit, und es ist Absicht.
+- Always look at the result: names without an address or a number are not reliably detected.
+- The Android version does not yet have every tool of the desktop version.
+- The macOS build is neither signed nor notarised (no developer account) — right-click → Open on first start.
 
-## Aufbau
-
-| Datei | Zweck |
-|---|---|
-| `textschwaerzen/erkennung.py` | Texterkennung mit Tesseract, Wort für Wort mit Lage |
-| `textschwaerzen/regeln.py` | was geschwärzt wird (Adressen, Namen, Codes …) |
-| `textschwaerzen/masken.py` | die Kästen füllen |
-| `textschwaerzen/pdf.py` | PDF-Seiten rastern und neu schreiben |
-| `textschwaerzen/gui.py` | Fenster: Auswahl, Wortliste, Rahmen, Fortschritt, Textansicht |
-| `textschwaerzen/editor.py` | Markier-Editor: Werkzeuge, Zoom, Drehen, Suchen |
-| `textschwaerzen/markieren.py` | die Marken und wie sie ins Bild kommen |
-| `textschwaerzen/gestaltung.py` | eigene Knöpfe, Felder, Rollbalken |
-| `textschwaerzen/textdatei.py` | Textdateien zeilenweise schwärzen |
-| `textschwaerzen/__main__.py` | Start und Befehlszeile |
-| `android/` | Android-Fassung (Kotlin) |
-| `.github/workflows/bauen.yml` | der eine Bauweg für alle vier Systeme |
-
-## Abhängigkeiten
+## Build and test
 
 ```
 pip install pillow pymupdf pytesseract
+# plus Tesseract with the German language file (deu.traineddata)
+```
+Windows and Linux packages ship Tesseract; nothing to install there.
+One build path for all four systems: `.github/workflows/bauen.yml`.
+
+## How it was tested
+
+Every check names itself and fails loudly — none of them just prints.
+- Desktop (macOS, Windows 10, Ubuntu 26.04): twelve suites, all green — every button, every dialog, PDF search across pages, text viewer with search, eight languages, rotation at 100/25/8/7 %, colour sets, byte- and pixel-identical results across systems.
+- Android: five instrumented tests (UIAutomator) on an emulator — start window and menu, six colour sets, all eight languages, all seven tools, drawing, undo and done.
+
+## Layout
+
+| File | Purpose |
+|---|---|
+| `textschwaerzen/erkennung.py` | text recognition with Tesseract, word by word with position |
+| `textschwaerzen/regeln.py` | what gets redacted (addresses, names, codes …) |
+| `textschwaerzen/masken.py` | filling the boxes |
+| `textschwaerzen/pdf.py` | rasterising PDF pages and rewriting them |
+| `textschwaerzen/gui.py` | windows: choice, word list, box, progress, text view |
+| `textschwaerzen/editor.py` | marking editor: tools, zoom, rotation, search |
+| `textschwaerzen/markieren.py` | the marks and how they reach the image |
+| `textschwaerzen/textdatei.py` | redacting text files line by line |
+| `android/` | Android version (Kotlin) |
+| `.github/workflows/bauen.yml` | the one build path for all four systems |
+
+## Command line (for checking)
+
+```
+python -m textschwaerzen --bild photo.png --modus gezielt
+python -m textschwaerzen --pdf contract.pdf --modus alles
+python -m textschwaerzen --text minutes.txt --modus alles
 ```
 
-Dazu **Tesseract** mit deutscher Sprachdatei:
+The result appears next to the original and is named `<name>-bearbeitet.<ext>`
+(German interface; English interface: `<name>-edited.<ext>`).
 
-- macOS: `brew install tesseract` und `deu.traineddata` nach `$(brew --prefix)/share/tessdata/`
-- Windows: Tesseract-Installation (UB Mannheim), `deu.traineddata` ins `tessdata`-Verzeichnis
-- Linux: `apt install tesseract-ocr tesseract-ocr-deu`
+## Source and licence
 
-Die Windows- und Linux-Pakete bringen Tesseract mit; dort ist nichts zu installieren.
-
-## Befehlszeile (zum Prüfen)
-
-```
-python -m textschwaerzen --bild foto.png --modus gezielt
-python -m textschwaerzen --bild foto.png --modus worte --worte "Krause,921525957"
-python -m textschwaerzen --pdf vertrag.pdf --modus worte --worte "Krause"
-python -m textschwaerzen --bild foto.png --modus bereich --behalten 100,100,800,500
-```
-
-Ergebnis: `<name>-geschwaerzt.png` bzw. `<name>-geschwaerzt.pdf` neben dem Original,
-oder im gewählten Ablageordner.
-
-## Stand
-
-2.10.26 als Vorab-Fassung (beta1) für Windows, Linux, macOS und Android, gebaut am
-30.11.2026. Signiert und notarisiert ist die Mac-Fassung nicht — beim ersten Start
-„Öffnen" im Dialog noch einmal bestätigen. Grenzen, offen benannt: die Android-Fassung hat
-noch nicht alle Werkzeuge der Rechner-Fassung, und ein Blick auf das Ergebnis bleibt nötig —
-Namen ohne Adresse oder Nummer erkennt die Automatik nicht sicher.
+Source: https://github.com/Suilui1/text-schwaerzen-plus · Licence: see [LICENSE](LICENSE) · Feedback: [issues](https://github.com/Suilui1/text-schwaerzen-plus/issues)
