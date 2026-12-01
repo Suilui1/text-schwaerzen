@@ -1,3 +1,28 @@
+# Text schwärzen Plus 2.10.42
+
+## Was 2.10.42 ändert — Verwischen wirkt jetzt wirklich, und der Info-Text ist ganz da
+
+Zwei Meldungen von Julius, beide gemessen:
+
+**1. „verwischen von mehrseitigen pdf ist immer noch nicht sichtbar" (Android).**
+Zwei Ursachen:
+- Die Vorschau rechnete mit einem **Drittel** der kurzen Seite und zwei Durchgängen, das
+  Ergebnis mit der **doppelten** kurzen Seite, sieben Durchgängen und Verblocken. Wer
+  zeichnete, sah fast nichts — und hielt das Werkzeug für wirkungslos.
+- Jetzt gibt es **eine** Funktion (`Formen.verwischenZeichnen`), die Vorschau und Ergebnis
+  gemeinsam benutzen. Gemessen auf einer PDF-Seite mit 2000 Pixeln Breite:
+  **Kontrast 255 → 0** — die Schrift ist vollständig verschwunden.
+  Neuer Gerätetest: `verwischenAufPdfSeite`.
+
+**2. „es kommt noch mehr" — der Info-Dialog war abgeschnitten.**
+Das Textfeld war fest 18 Zeilen hoch und hatte **keinen Rollbalken**; alles darunter war
+nicht erreichbar. Jetzt ist es so hoch wie der Text (höchstens 28 Zeilen) und hat einen
+Rollbalken.
+
+Dazu auf dem Rechner: Die Verwisch-Stärke war fest 12 Pixel. In der Vorschau (verkleinert)
+wirkte das kräftig, im gespeicherten PDF (volle Auflösung) kaum. Sie richtet sich jetzt
+nach der Größe des Bereichs — halbe kurze Seite. Gemessen: **Kontrast 255 → 13**.
+
 # Text schwärzen Plus 2.10.41
 
 ## Was 2.10.41 ändert — Anleitung für macOS 26 und 27

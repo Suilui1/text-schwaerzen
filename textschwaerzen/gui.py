@@ -975,12 +975,24 @@ class App:
         # der sprachauswahl?« Ja: hier stand self.t["titel"] (auf Spanisch »Ocultar texto«),
         # während Fenster und Ordner längst »Text schwärzen« heißen.
         self._klein(rahmen, "Text schwärzen Plus · " + str(fassung), gross=True).pack(anchor="w")
-        text = tk.Text(rahmen, wrap="word", width=64, height=18, relief="flat", bd=0,
+        # HÖHE NACH INHALT UND ROLLBALKEN (1.12.2026): Julius — »es kommt noch mehr«.
+        # Das Feld war fest 18 Zeilen hoch und hatte keinen Rollbalken; alles darunter war
+        # nicht erreichbar. Jetzt so hoch wie der Text (höchstens 28 Zeilen) und mit
+        # Rollbalken, damit nichts verborgen bleibt.
+        inhalt = self.t.get("info_text", "")
+        zeilen = inhalt.count("\n") + 1
+        hoehe = max(10, min(28, zeilen + 1))
+        feld = tk.Frame(rahmen, bg=g.FARBE_LISTE, highlightthickness=0, bd=0)
+        feld.pack(fill="both", expand=True, pady=(8, 8))
+        text = tk.Text(feld, wrap="word", width=64, height=hoehe, relief="flat", bd=0,
                        bg=g.FARBE_LISTE, fg=g.FARBE_SCHRIFT, insertbackground=g.FARBE_SCHRIFT,
                        highlightthickness=0, font=g.schrift(11))
-        text.insert("1.0", self.t.get("info_text", ""))
+        rollbalken = ttk.Scrollbar(feld, orient="vertical", command=text.yview)
+        text.configure(yscrollcommand=rollbalken.set)
+        rollbalken.pack(side="right", fill="y")
+        text.insert("1.0", inhalt)
         text.configure(state="disabled")
-        text.pack(fill="both", expand=True, pady=(8, 8))
+        text.pack(side="left", fill="both", expand=True)
         knoepfe = tk.Frame(rahmen, bg=g.FARBE_HINTERGRUND)
         knoepfe.pack(fill="x", pady=(4, 0))
         # Julius am 26.11.2026: „die win 10 version hat keine update funktion".

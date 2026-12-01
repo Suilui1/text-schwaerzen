@@ -325,6 +325,51 @@ class FunktionenTest {
         schliesseDialog()
     }
 
+    /**
+     * Verwischen auf einer PDF-Seite (2000 px breit, wie PdfVerarbeitung rendert).
+     *
+     * Anlaß 1.12.2026: Julius — »verwischen von mehrseitigen pdf ist immer noch nicht
+     * sichtbar«. Der Test mißt den Kontrast im Bereich vorher und nachher; die Schrift
+     * muß verschwinden (Kontrast unter 40), nicht nur weicher werden.
+     */
+    @Test
+    fun verwischenAufPdfSeite() {
+        val breite = 2000
+        val hoehe = 2800
+        val bild = Bitmap.createBitmap(breite, hoehe, Bitmap.Config.ARGB_8888)
+        val stift = android.graphics.Canvas(bild)
+        stift.drawColor(android.graphics.Color.WHITE)
+        val maler = android.graphics.Paint().apply {
+            color = android.graphics.Color.BLACK
+            textSize = 48f
+            isAntiAlias = true
+        }
+        for (i in 0 until 8) {
+            stift.drawText("Musterweg 1, 12345 Musterstadt — Zeile $i", 120f, 400f + i * 70f, maler)
+        }
+        fun kontrast(): Int {
+            val ausschnitt = Bitmap.createBitmap(bild, 100, 340, 1500, 380)
+            val farben = IntArray(ausschnitt.width * ausschnitt.height)
+            ausschnitt.getPixels(farben, 0, ausschnitt.width, 0, 0, ausschnitt.width, ausschnitt.height)
+            var hell = 0
+            var dunkel = 255
+            for (p in farben) {
+                val g = ((p shr 16 and 0xFF) * 299 + (p shr 8 and 0xFF) * 587 + (p and 0xFF) * 114) / 1000
+                if (g > hell) hell = g
+                if (g < dunkel) dunkel = g
+            }
+            ausschnitt.recycle()
+            return hell - dunkel
+        }
+        val vorher = kontrast()
+        // normalized wie im Editor: x0=0.05 y0=0.12 x1=0.80 y1=0.26
+        Formen.zeichne(bild, listOf(Form("verwischen", 0.05f, 0.12f, 0.80f, 0.26f)))
+        val nachher = kontrast()
+        println("  Verwischen (PDF-Seite): Kontrast $vorher → $nachher")
+        assertTrue("Kontrast vorher zu klein (Testaufbau): $vorher", vorher > 150)
+        assertTrue("Verwischen wirkt auf der PDF-Seite nicht ($nachher)", nachher < 40)
+    }
+
     @Test
     fun zeichnenRueckgaengigUndFertig() {
         oeffneEditorMitProbebild()

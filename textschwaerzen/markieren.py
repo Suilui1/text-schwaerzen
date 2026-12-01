@@ -108,7 +108,15 @@ def _verwischen(bild: Image.Image, form: Form) -> Image.Image:
     if kasten[2] <= kasten[0] or kasten[3] <= kasten[1]:
         return bild
     stil = form.feld.get("stil", "weich")
-    staerke = max(2, int(form.feld.get("staerke", 12)))
+    # STÄRKE AUS DER GRÖSSE, NICHT FEST (1.12.2026): Julius — »das verwischen von
+    # mehrseitigen pdf ist immer noch nicht sichtbar«. Ursache gemessen: die Stärke war
+    # fest 12 Pixel. In der VORSCHAU (Seite auf 19 % verkleinert) wirkt das kräftig, im
+    # GESPEICHERTEN PDF (volle Auflösung, 1240 × 1755) verwischt es die Schrift kaum.
+    # Jetzt richtet sich die Stärke nach dem Bereich: halbe kurze Seite, mindestens 8.
+    breite_kasten = kasten[2] - kasten[0]
+    hoehe_kasten = kasten[3] - kasten[1]
+    gewuenscht = int(form.feld.get("staerke", 0) or 0)
+    staerke = gewuenscht if gewuenscht >= 2 else max(8, min(breite_kasten, hoehe_kasten) // 2)
     ausschnitt = bild.crop(kasten)
 
     if stil == "mosaik":

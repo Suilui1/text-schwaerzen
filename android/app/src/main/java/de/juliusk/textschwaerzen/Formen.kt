@@ -172,6 +172,46 @@ object Formen {
     }
 
     /** Zeichnet alle Formen auf das Bild (verändert die übergebene Kopie). */
+    /**
+     * Zeichnet einen verwischten Bereich — EINE Stelle für Vorschau und Ergebnis.
+     *
+     * Anlaß 1.12.2026: Julius — »verwischen von mehrseitigen pdf ist immer noch nicht
+     * sichtbar«. Ursache gemessen: Die VORSCHAU rechnete mit einem Drittel der kurzen
+     * Seite und zwei Durchgängen, das ERGEBNIS mit der doppelten kurzen Seite, sieben
+     * Durchgängen und Verblocken. Wer zeichnete, sah also fast nichts — und hielt es für
+     * wirkungslos. Jetzt benutzen beide dieselbe Funktion.
+     */
+    fun verwischenZeichnen(canvas: Canvas, bild: Bitmap,
+                           links: Float, oben: Float, rechts: Float, unten: Float) {
+        val l = links.coerceIn(0f, bild.width.toFloat())
+        val o = oben.coerceIn(0f, bild.height.toFloat())
+        val r = rechts.coerceIn(0f, bild.width.toFloat())
+        val u = unten.coerceIn(0f, bild.height.toFloat())
+        val breite = (r - l).toInt().coerceAtLeast(1)
+        val h = (u - o).toInt().coerceAtLeast(1)
+        if (breite <= 1 || h <= 1) return
+        val ausschnitt = Bitmap.createBitmap(bild, l.toInt(), o.toInt(), breite, h)
+        val radius = maxOf(24, 2 * minOf(breite, h))
+        var weich = weichzeichnen(ausschnitt, radius)
+        repeat(7) {
+            val weiter = weichzeichnen(weich, radius)
+            if (weiter !== weich) {
+                weich.recycle()
+                weich = weiter
+            }
+        }
+        // Verblocken: ein Weichzeichner allein läßt große Zeichen erkennbar.
+        val blockB = maxOf(1, breite / 14)
+        val blockH = maxOf(1, h / 14)
+        val klein = Bitmap.createScaledBitmap(weich, blockB, blockH, true)
+        val grob = Bitmap.createScaledBitmap(klein, breite, h, false)
+        canvas.drawBitmap(grob, null, android.graphics.RectF(l, o, r, u), null)
+        if (grob !== klein) grob.recycle()
+        klein.recycle()
+        weich.recycle()
+        ausschnitt.recycle()
+    }
+
     fun zeichne(bild: Bitmap, formen: List<Form>) {
         val z = Canvas(bild)
         val hoehe = bild.height.toFloat()
@@ -246,60 +286,7 @@ object Formen {
                             typeface = schrift(f.stil)
                         })
                 }
-                "verwischen" -> {
-                    // BEGRENZEN statt überspringen (30.11.2026): Julius — bei einem
-                    // mehrseitigen PDF »versagt« das Verwischen. Ursache: lag der Bereich
-                    // auch nur ein Pixel außerhalb (Rundung am Seitenrand), tat der Code
-                    // NICHTS — ohne Meldung. Jetzt wird der Bereich auf die Seite
-                    // zugeschnitten und dann verwischt.
-                    val l = links.coerceIn(0f, bild.width.toFloat())
-                    val o = oben.coerceIn(0f, bild.height.toFloat())
-                    val r = rechts.coerceIn(0f, bild.width.toFloat())
-                    val u = unten.coerceIn(0f, bild.height.toFloat())
-                    val breite = (r - l).toInt().coerceAtLeast(1)
-                    val h = (u - o).toInt().coerceAtLeast(1)
-                    if (breite > 1 && h > 1) {
-                        val ausschnitt = Bitmap.createBitmap(bild, l.toInt(), o.toInt(), breite, h)
-                        // Kräftiger als ein „schöner" Weichzeichner (29.11.2026): Julius meldete
-                        // „verwischen geht nicht" — der Text blieb lesbar, weil ein Achtel der
-                        // kurzen Seite zu wenig verwischt. Ein Weichzeichner allein ist keine
-                        // Schwärzung; er muß die Zeichen zerstören: ein Drittel der kurzen Seite,
-                        // mindestens 12 Punkte, und drei Durchgänge.
-                        // VERSTÄRKT (1.12.2026): Der Selbsttest der App maß nach dem
-                        // Verwischen noch Kontrast 64 (Schwelle 40) — die Zeichen waren
-                        // also noch zu erkennen. Jetzt halbe kurze Seite als Radius (statt
-                        // Drittel) und vier Durchgänge statt drei.
-                        // So stark, daß die Zeichen WIRKLICH verschwinden: Radius = ganze
-                        // kurze Seite, sechs Durchgänge. Der Selbsttest der App mißt den
-                        // Kontrast nachher; mit halbem Radius blieben 59 stehen (Schwelle 40).
-                        val radius = maxOf(24, 2 * minOf(breite, h))
-                        var weich = weichzeichnen(ausschnitt, radius)
-                        repeat(7) {
-                            val weiter = weichzeichnen(weich, radius)
-                            if (weiter !== weich) {
-                                weich.recycle()
-                                weich = weiter
-                            }
-                        }
-                        // VERBLOCKEN (1.12.2026): Ein Weichzeichner allein läßt große
-                        // Zeichen erkennbar — der Selbsttest maß noch Kontrast 59 bei
-                        // Schwelle 40. Deshalb zusätzlich stark verkleinern und ohne
-                        // Glättung zurückvergrößern: die Zeichen werden zu Blöcken, wie
-                        // beim »Mosaik« der Rechner-Fassung.
-                        val blockB = maxOf(1, breite / 14)
-                        val blockH = maxOf(1, h / 14)
-                        val klein = Bitmap.createScaledBitmap(weich, blockB, blockH, true)
-                        val grob = Bitmap.createScaledBitmap(klein, breite, h, false)
-                        z.drawBitmap(grob, null, android.graphics.RectF(l, o, r, u), null)
-                        if (grob !== klein) grob.recycle()
-                        klein.recycle()
-                        // NUR das verblockte Bild zeichnen — vorher wurde es gleich wieder
-                        // mit dem weichen Bild übermalt (Fehler vom 1.12.2026, im Selbsttest
-                        // an unverändertem Kontrast 59 erkennbar).
-                        weich.recycle()
-                        ausschnitt.recycle()
-                    }
-                }
+                "verwischen" -> verwischenZeichnen(z, bild, links, oben, rechts, unten)
             }
         }
     }

@@ -779,33 +779,7 @@ class MarkierAnsicht(kontext: android.content.Context, bild: Bitmap) : View(kont
                 Paint().apply { color = f.farbe })
             "durchstreichen" -> canvas.drawRect(links, (oben + unten) / 2f - dicke, rechts,
                 (oben + unten) / 2f + dicke, Paint().apply { color = f.farbe })
-            "verwischen" -> {
-                // Denselben Weichzeichner wie im Ergebnis anwenden — nur auf dem
-                // Ausschnitt, damit die Vorschau flüssig bleibt.
-                val l = links.coerceIn(0f, bild.width.toFloat())
-                val o = oben.coerceIn(0f, bild.height.toFloat())
-                val r = rechts.coerceIn(0f, bild.width.toFloat())
-                val u = unten.coerceIn(0f, bild.height.toFloat())
-                val b = (r - l).toInt()
-                val h = (u - o).toInt()
-                if (b > 1 && h > 1) {
-                    try {
-                        val ausschnitt = Bitmap.createBitmap(bild, l.toInt(), o.toInt(), b, h)
-                        val radius = maxOf(12, minOf(b, h) / 3)
-                        var weich = Formen.weichzeichnen(ausschnitt, radius)
-                        repeat(2) {
-                            val weiter = Formen.weichzeichnen(weich, radius)
-                            if (weiter !== weich) { weich.recycle(); weich = weiter }
-                        }
-                        canvas.drawBitmap(weich, null, android.graphics.RectF(l, o, r, u), null)
-                        weich.recycle()
-                        ausschnitt.recycle()
-                    } catch (fehler: Throwable) {
-                        canvas.drawRect(links, oben, rechts, unten,
-                            Paint().apply { color = Color.argb(90, 120, 120, 120) })
-                    }
-                }
-            }
+            "verwischen" -> Formen.verwischenZeichnen(canvas, bild, links, oben, rechts, unten)
             "pfeil" -> {
                 val sx = z.left + f.x0 * z.width()
                 val sy = z.top + f.y0 * z.height()
