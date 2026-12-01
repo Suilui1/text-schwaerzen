@@ -92,7 +92,18 @@ class Editor:
         self.versatz: tuple[int, int] = (0, 0)
         self.zielpunkt: tuple[int, int] | None = None
 
-        self.fenster = tk.Toplevel()
+        # ELTERNFENSTER ANGEBEN (1.12.2026). Hier stand `tk.Toplevel()` ohne Meister.
+        # Tk legt dann ein STILLES Wurzelfenster an — auf Windows war es als leeres
+        # Fenster »tk« (200×230) zu sehen, und die Zeichenfläche blieb schwarz, weil das
+        # Editorfenster an diesem Schatten-Wurzelfenster hing. Auf macOS blieb der Fehler
+        # unsichtbar. GEMESSEN an Julius' Windows-Rechner (Bildschirmfoto 02:12).
+        _wurzel = tk._default_root                      # type: ignore[attr-defined]
+        self._eigene_wurzel = None
+        if _wurzel is None:
+            self._eigene_wurzel = tk.Tk()
+            self._eigene_wurzel.withdraw()              # unsichtbar, nur als Meister
+            _wurzel = self._eigene_wurzel
+        self.fenster = tk.Toplevel(_wurzel)
         self.fenster.title("Markieren — " + pfad.name + " · Text schwärzen Plus")
         # Maße aus dem BILDSCHIRM, nicht fest (29.11.2026): „1100x760" paßte auf einem
         # 1366x768-Rechner nicht — die oberen Knopfreihen und die untere Zeile waren
@@ -646,6 +657,9 @@ class Editor:
         if offen and not self._frage_schliessen(offen):
             return
         self.fenster.destroy()
+        if getattr(self, "_eigene_wurzel", None) is not None:
+            self._eigene_wurzel.destroy()
+            self._eigene_wurzel = None
 
     def _frage_schliessen(self, offen: int) -> bool:
         """Deutsche Rückfrage: schließen oder weiterarbeiten."""

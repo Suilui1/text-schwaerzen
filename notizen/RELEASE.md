@@ -1,3 +1,14 @@
+# Text schwärzen Plus 2.10.31
+
+## Was 2.10.31 ändert
+
+- **Windows: leeres Fenster „tk" und schwarze Zeichenfläche.** Julius' Bildschirmfoto vom
+  Windows-Rechner zeigte beides. Ursache: Der Editor erzeugte sein Fenster mit
+  `tk.Toplevel()` **ohne Elternfenster**. Tk legt dann ein stilles Wurzelfenster an — auf
+  Windows sichtbar als leeres Fenster „tk", und die Zeichenfläche in diesem Fenster blieb
+  schwarz. Auf macOS war der Fehler unsichtbar. Jetzt bekommt der Editor ein eigenes,
+  unsichtbares Wurzelfenster als Meister; beim Schließen wird es mit entfernt.
+
 # Text schwärzen Plus 2.10.30
 
 ## Was 2.10.30 ändert
