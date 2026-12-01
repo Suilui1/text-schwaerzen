@@ -105,7 +105,10 @@ def baue(quelle: Path, ziel: Path) -> int:
         strom.write(packages.encode("utf-8"))
 
     # Release mit Größen und Prüfsummen — apt prüft damit die Listen
+    # Date: gehört in die Release-Datei, sonst warnt apt (»Ungültiger Date-Eintrag«).
+    from email.utils import formatdate
     kopf = ["Origin: Text schwärzen Plus", "Label: Text schwärzen Plus",
+            "Date: " + formatdate(usegmt=True),
             "Suite: stable", "Codename: stable",
             "Architectures: all amd64 arm64", "Components: main",
             "Description: Paketquelle für Text schwärzen Plus"]
