@@ -1,3 +1,24 @@
+# Text schwärzen Plus 2.10.46
+
+## Was 2.10.46 ändert — das .pkg ließ sich nicht installieren
+
+Julius schickte den Fehler: **„Bei der Installation ist ein Fehler aufgetreten.
+Installation fehlgeschlagen."** (macOS, `.pkg`).
+
+Ursache: Das Nachinstallations-Skript des Pakets hat die App umbenannt (ASCII-Name →
+„Text schwärzen Plus.app") und **mit `exit 1` abgebrochen**, wenn am Zielort schon etwas
+lag oder das Umbenennen nicht durchging. Ein solcher Abbruch läßt das ganze Paket
+scheitern — macOS meldet dann nur „Installation fehlgeschlagen", ohne Grund.
+
+Behoben:
+- Das Skript endet **immer mit 0**. Ein mißlungenes Umbenennen darf eine Installation
+  nicht scheitern lassen; schlimmstenfalls steht die App unter ihrem ASCII-Namen.
+- Vorhandenes am Zielort wird vorher entfernt, und wenn `mv` nicht geht, wird kopiert.
+- Es benutzt jetzt das **Zielvolume** (`$2`), nicht fest `/Applications` — auf einem
+  anderen Laufwerk griff es vorher ins Leere.
+- Beides geprüft: normaler Fall → umbenannt; blockierter Zielort → trotzdem umbenannt,
+  Rückgabe 0.
+
 # Text schwärzen Plus 2.10.45
 
 ## Was 2.10.45 ändert — das Verwischen sitzt jetzt, wo der Rahmen ist

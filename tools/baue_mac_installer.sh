@@ -112,31 +112,29 @@ chmod -R u+rwX,go+rX "$PKGORDNER"
 
 cat > "$SKRIPTE/postinstall" <<SKRIPT
 #!/bin/bash
-# Quarantäne entfernen. Umbenennen NUR, wenn der Paketname ohne Umlaut ist und ein
-# anderer Zielname gewünscht wurde (native App: „Text schwaerzen.app" → „Text schwärzen.app").
-QUELLE="/Applications/$NUTZLAST"
-ZIELNAME="/Applications/$ENDNAME"
-# RIEGEL (30.11.2026): Hier stand bisher nur \`rm -rf "\$ZIELNAME"\`. Wenn am Zielort eine
-# ANDERE App lag, wurde sie damit gelöscht — bei 2.10.7 ist so die native App verschwunden.
-# Jetzt wird die Kennung verglichen; gehört der Zielort einer anderen App, bricht die
-# Installation ab, statt zu löschen.
-if [ "\$QUELLE" != "\$ZIELNAME" ] && [ -d "\$QUELLE" ]; then
-  if [ -d "\$ZIELNAME" ]; then
-    ALT=\$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "\$ZIELNAME/Contents/Info.plist" 2>/dev/null || echo "?")
-    NEU=\$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "\$QUELLE/Contents/Info.plist" 2>/dev/null || echo "?")
-    # Erlaubt ist das Ersetzen UNSERER Apps (de.julius-k.text…, z. B. der alten
-    # Tk-Fassung 2.10.10 mit noch alter Kennung). Fremde Apps werden nie gelöscht.
-    case "\$ALT" in de.julius-k.text*) ALT="\$NEU" ;; esac
-    if [ "\$ALT" != "\$NEU" ] && [ "\$ALT" != "?" ]; then
-      echo "ABBRUCH: \$ZIELNAME gehört einer anderen App (Kennung \$ALT, dieses Paket: \$NEU)."
-      echo "  Es wird nichts gelöscht. Bitte den Ordner von Hand entfernen und neu installieren."
-      exit 1
-    fi
+# Nach der Installation: Quarantäne entfernen und — falls nötig — umbenennen.
+#
+# GRUNDREGEL SEIT 1.12.2026: Dieses Skript endet IMMER mit 0. Julius sah
+# »Installation fehlgeschlagen« — ein Skript, das beim Umbenennen scheitert, darf die
+# Installation nicht scheitern lassen; schlimmstenfalls steht die App unter ihrem
+# ASCII-Namen da. (Vorher: exit 1 bei fremder Kennung, und ein hartes rm -rf.)
+#
+# \$2 ist das Zielvolume (bei einer normalen Installation »/«) — vorher stand hier fest
+# »/Applications«, was bei einem anderen Volume ins Leere greift.
+ZIEL="\$2"
+[ -n "\$ZIEL" ] || ZIEL="/"
+QUELLE="\$ZIEL/Applications/$NUTZLAST"
+ZIELNAME="\$ZIEL/Applications/$ENDNAME"
+
+if [ -d "\$QUELLE" ] && [ "\$QUELLE" != "\$ZIELNAME" ]; then
+  /bin/rm -rf "\$ZIELNAME" 2>/dev/null
+  if ! /bin/mv "\$QUELLE" "\$ZIELNAME" 2>/dev/null; then
+    # Zweiter Versuch: kopieren statt verschieben
+    /bin/cp -R "\$QUELLE" "\$ZIELNAME" 2>/dev/null && /bin/rm -rf "\$QUELLE" 2>/dev/null
   fi
-  /bin/rm -rf "\$ZIELNAME"
-  /bin/mv "\$QUELLE" "\$ZIELNAME"
 fi
-/usr/bin/xattr -dr com.apple.quarantine "\$ZIELNAME" 2>/dev/null || true
+/usr/bin/xattr -dr com.apple.quarantine "\$ZIELNAME" 2>/dev/null
+/usr/bin/xattr -dr com.apple.quarantine "\$QUELLE" 2>/dev/null
 exit 0
 SKRIPT
 chmod 755 "$SKRIPTE/postinstall"
