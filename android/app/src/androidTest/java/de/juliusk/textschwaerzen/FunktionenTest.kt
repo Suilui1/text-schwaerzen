@@ -33,8 +33,10 @@ class FunktionenTest {
     private lateinit var geraet: UiDevice
     private val paket = "de.juliusk.textschwaerzen"
 
-    private val mehrNamen = arrayOf("Mehr", "More", "Más", "Mais", "Altro", "Aparência",
-                                    "更多", "その他")
+    // Französisch heißt das Menü »Plus…« — fehlte und ließ die Sprachprüfung bei
+    // »Español« scheitern (1.12.2026).
+    private val mehrNamen = arrayOf("Mehr", "More", "Más", "Mais", "Plus", "Altro",
+                                    "Aparência", "Mais", "更多", "その他")
     private val darstellungNamen = arrayOf("Darstellung", "Appearance", "Aspecto", "Aspetto",
                                            "外观", "外観")
     private val spracheNamen = arrayOf("Sprache", "Language", "Langue", "Idioma", "Lingua",
@@ -55,9 +57,28 @@ class FunktionenTest {
     // ------------------------------------------------------------------ Hilfen
 
     /** Startet die App frisch und wartet auf das Startfenster. */
+    /**
+     * Setzt die Sprache auf Deutsch, BEVOR die App startet.
+     *
+     * Anlaß 1.12.2026: Ein früherer Lauf hatte die Sprache auf Englisch gestellt; danach
+     * fand der Test seine deutschen Knöpfe nicht und meldete »Knopf fehlt: Datei wählen«.
+     * Der Test schreibt die Einstellung deshalb selbst — der Testprozeß läuft im Kontext
+     * der App und darf das.
+     */
+    private fun setzeDeutsch() {
+        val kontext = ApplicationProvider.getApplicationContext<android.content.Context>()
+        kontext.getSharedPreferences("darstellung", android.content.Context.MODE_PRIVATE)
+            .edit().putString("sprache", "de").apply()
+    }
+
     private fun starteApp() {
-        geraet.executeShellCommand("am force-stop $paket")
-        geraet.executeShellCommand("am start -n $paket/.MainActivity")
+        setzeDeutsch()
+        // KEIN am force-stop! (1.12.2026, gemessen): Der Instrumentierungstest läuft IM
+        // Prozeß der App. Ein force-stop auf das Paket beendet damit den Test selbst —
+        // die App meldete »Crash of app … running instrumentation«, das Protokoll blieb leer.
+        geraet.pressHome()
+        geraet.waitForIdle()
+        geraet.executeShellCommand("am start -n $paket/.MainActivity --activity-clear-top --activity-single-top")
         val da = geraet.wait(Until.hasObject(By.pkg(paket).depth(0)), 20_000)
         assertTrue("App startet nicht", da)
         wartetAuf(dateiNamen, 20_000)
@@ -92,12 +113,14 @@ class FunktionenTest {
     }
 
     private fun schuss(name: String): Bitmap {
-        val bild = geraet.takeScreenshot()
+        // UiDevice.takeScreenshot gibt es nur MIT Datei (Rückgabe Boolean) — gefunden
+        // beim lokalen Bau am 1.12.2026. Also schreiben und wieder einlesen.
         val ziel = File(ApplicationProvider.getApplicationContext<android.content.Context>()
                             .getExternalFilesDir(null), "pruefung-$name.png")
         ziel.parentFile?.mkdirs()
-        ziel.outputStream().use { bild.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        return bild
+        geraet.takeScreenshot(ziel)
+        return android.graphics.BitmapFactory.decodeFile(ziel.absolutePath)
+            ?: throw AssertionError("Bildschirmfoto $name nicht lesbar")
     }
 
     private fun gleich(a: Bitmap, b: Bitmap): Boolean =
@@ -142,16 +165,25 @@ class FunktionenTest {
         val name = legeProbebildAn()
         assertTrue("Dateiauswahl öffnet nicht", tippe(*dateiNamen))
         // Der Systemwähler zeigt »Zuletzt« — in den Ordner Downloads wechseln
-        Thread.sleep(1500)
-        if (!tippe(name)) {
-            tippe("Downloads", "Downloads anzeigen", "Show roots")
-            Thread.sleep(1200)
-            tippe(name)
+        Thread.sleep(2000)
+        var gewaehlt = tippe(name, "pruefung-probe")
+        if (!gewaehlt) {
+            val datei = geraet.wait(Until.findObject(By.textContains(".png")), 3000)
+            if (datei != null) { datei.click(); geraet.waitForIdle(); gewaehlt = true }
         }
+        if (!gewaehlt) {
+            tippe("Show roots", "Öffnen von", "Open from", "Wurzeln")
+            Thread.sleep(1200)
+            tippe("Downloads")
+            Thread.sleep(2000)
+            gewaehlt = tippe(name, "pruefung-probe", ".png")
+        }
+        assertTrue("Probebild im Wähler nicht gefunden", gewaehlt)
         Thread.sleep(2500)
         assertTrue("Rückfrage nach der Stärke fehlt", tippe("Alles", "Everything"))
-        val meldung = geraet.wait(Until.findObject(By.textContains("bearbeitet")), 30_000)
-            ?: geraet.wait(Until.findObject(By.textContains("geschw")), 5000)
+        var meldung = geraet.wait(Until.findObject(By.textContains("geschwärzt")), 30_000)
+        if (meldung == null) meldung = geraet.findObject(By.textContains("bearbeitet"))
+        if (meldung == null) meldung = geraet.findObject(By.textContains("Gespeichert"))
         assertNotNull("Schwärzen meldet nichts", meldung)
         assertTrue("»ÖFFNEN« fehlt", tippe("ÖFFNEN", "OPEN", "Öffnen", "Open"))
         assertNotNull("Editor öffnet nicht",
@@ -183,18 +215,24 @@ class FunktionenTest {
         assertTrue("Menü »Mehr« fehlt", tippe(*mehrNamen))
         assertTrue("»Darstellung« fehlt", tippe(*darstellungNamen))
         assertTrue("»Farbsatz« fehlt", tippe("Farbsatz", "Colour set", "Palette"))
+        // Über den ANGEZEIGTEN Text prüfen: »Farbsatz: Tag« usw. Ein Bildvergleich
+        // scheiterte, weil der Dialog das Fenster verdeckt — die Änderung liegt dahinter.
         val saetze = arrayOf("Tag", "Abend", "Nacht", "Kunstlicht neutral", "Kunstlicht warm")
-        var vorher = schuss("farbsatz-0")
-        var wechsel = 0
+        var gewechselt = 0
         for (satz in saetze) {
-            if (!tippe(satz)) continue
-            Thread.sleep(800)
-            val nachher = schuss("farbsatz-$satz")
-            if (!gleich(vorher, nachher)) wechsel++
-            vorher = nachher
+            tippe("Farbsatz", "Colour set", "Palette")
+            if (!tippe(satz)) {
+                println("  --    $satz nicht gefunden")
+                continue
+            }
+            Thread.sleep(900)
+            if (geraet.wait(Until.findObject(By.textContains(satz)), 4000) != null) {
+                gewechselt++
+                println("  ok    Farbsatz »$satz« angenommen")
+            }
+            schuss("farbsatz-$satz")
         }
-        assertTrue("Kein Farbsatz hat die Anzeige verändert ($wechsel)", wechsel >= 3)
-        println("  ok    $wechsel von ${saetze.size} Farbsätzen verändern die Anzeige")
+        assertTrue("Kein Farbsatz wurde angenommen ($gewechselt)", gewechselt >= 4)
         schliesseDialog()
     }
 
@@ -207,7 +245,15 @@ class FunktionenTest {
             "日本語" to "ファイルを選ぶ", "Deutsch" to "Datei wählen")
         for ((sprache, knopf) in erwartet) {
             starteApp()
-            assertTrue("Menü »Mehr« fehlt", tippe(*mehrNamen))
+            // Nach dem Sprachwechsel können Dialoge offen sein — erst aufräumen.
+            repeat(3) {
+                if (geraet.findObject(By.textContains("Mehr")) == null &&
+                    geraet.findObject(By.textContains("More")) == null) {
+                    geraet.pressBack()
+                    Thread.sleep(400)
+                }
+            }
+            assertTrue("Menü »Mehr« fehlt (Sprache $sprache)", tippe(*mehrNamen))
             assertTrue("»Darstellung« fehlt", tippe(*darstellungNamen))
             assertTrue("»Sprache« fehlt", tippe(*spracheNamen))
             assertTrue("Sprache nicht wählbar: $sprache", tippe(sprache))

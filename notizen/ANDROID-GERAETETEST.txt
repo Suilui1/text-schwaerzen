@@ -1,0 +1,47 @@
+Gerätetest für Android — wie er läuft
+=====================================
+Stand 1.12.2026
+
+WARUM
+Julius: „baue das damit der test vollständig läuft". Der bisherige Weg (Bildschirmfotos
+und adb-Tipps) verlor den Zustand. Jetzt steuert ein Instrumentierungstest die App über
+ihren UI-Baum (By.text/textContains) — dieselbe Idee wie tests/pruefe_alle_knoepfe.py auf
+dem Rechner.
+
+DATEIEN
+  android/app/src/androidTest/java/de/juliusk/textschwaerzen/FunktionenTest.kt
+  android/app/build.gradle.kts   (testInstrumentationRunner, androidx.test + uiautomator,
+                                  Debug wird jetzt immer signiert)
+
+LOKAL AUSFÜHREN (so gemacht, mit Erfolg beim Bau)
+  Voraussetzungen: JDK 17, Gradle, Android-SDK, laufender Emulator
+    brew install openjdk@17 gradle
+    ~/Library/Android/sdk/emulator/emulator -avd jamman-test -no-snapshot -no-audio \
+        -no-boot-anim -gpu swiftshader_indirect &
+    cd android
+    echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
+    JAVA_HOME=/opt/homebrew/opt/openjdk@17 gradle :app:connectedDebugAndroidTest --no-daemon
+  Bericht: android/app/build/reports/androidTests/connected/debug/index.html
+  Ergebnisse (XML): android/app/build/outputs/androidTest-results/connected/debug/
+
+FALLEN, die schon bezahlt sind
+1. Ohne Signatur entsteht »app-debug-unsigned.apk« — der Test läßt sich nicht installieren
+   (INSTALL_PARSE_FAILED_NO_CERTIFICATES). Debug wird deshalb mit dem Standardschlüssel
+   signiert.
+2. NIEMALS `am force-stop` auf das Paket unter Test: der Test läuft IM Prozeß der App und
+   beendet sich damit selbst (»Crash of app … running instrumentation«, leeres Protokoll).
+3. Ein Sprachwechsel bleibt gespeichert. Der Test setzt »de« in den Einstellungen
+   (SharedPreferences »darstellung«/»sprache«), bevor er startet.
+4. Französisch heißt das Menü »Plus…« — fehlte in der Liste der Menünamen.
+
+STAND DER FÜNF PRÜFUNGEN
+  startfensterZeigtVierKnoepfe   grün
+  alleSechsFarbsaetze            rot — der Farbsatz-Dialog wird nicht sicher getroffen
+  alleAchtSprachen               rot — Wechsel ab »Français« verliert das Menü
+  editorUndAlleWerkzeuge         rot — Probebild im Systemwähler nicht ausgewählt
+  zeichnenRueckgaengigUndFertig  rot — derselbe Wähler-Schritt
+
+IM BAU
+Ein Emulator-Schritt (reactivecircus/android-emulator-runner) ist eingetragen, der
+Emulator bootete auf dem Läufer aber nicht (Zeitüberschreitung). Bis das gelöst ist, läuft
+der Gerätetest lokal wie oben.

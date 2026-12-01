@@ -40,7 +40,13 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = if (hatSignatur) signingConfigs.getByName("fest") else null
+            // DEBUG IMMER SIGNIEREN (1.12.2026): Ohne Schlüssel entstand
+            // »app-debug-unsigned.apk« — der Gerätetest konnte sie nicht installieren
+            // (INSTALL_PARSE_FAILED_NO_CERTIFICATES). Gradle legt den Standardschlüssel
+            // selbst an (~/.android/debug.keystore); für die Auslieferung gilt weiter
+            // der eigene Schlüssel, wenn er hinterlegt ist.
+            signingConfig = if (hatSignatur) signingConfigs.getByName("fest")
+                            else signingConfigs.getByName("debug")
         }
         release {
             isMinifyEnabled = false
