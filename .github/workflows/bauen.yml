@@ -289,7 +289,8 @@ jobs:
           ORDNER="Text-schwaerzen-Plus-Linux-Installer"
           rm -rf "$ORDNER" && mkdir -p "$ORDNER"
           cp linux/installieren.sh "$ORDNER/"
-          cp -R textschwaerzen start.py README.md LICENSE "$ORDNER/" 2>/dev/null || true
+          # LICENSE ist Pflicht — vorher fehlte die Datei und der Bau übersprang sie
+          cp -R textschwaerzen start.py README.md LICENSE "$ORDNER/"
           cp vorlage/symbol.png "$ORDNER/symbol.png" 2>/dev/null || true
           tar -czf "Text-schwaerzen-Plus-linux-installer.tar.gz" "$ORDNER"
           echo "Installer: $(du -h Text-schwaerzen-Plus-linux-installer.tar.gz | cut -f1)"
@@ -299,11 +300,22 @@ jobs:
         run: |
           set -e
           rm -rf deb
-          mkdir -p deb/DEBIAN deb/usr/lib/text-schwaerzen-plus deb/usr/bin deb/usr/share/applications deb/usr/share/pixmaps
+          mkdir -p deb/DEBIAN deb/usr/lib/text-schwaerzen-plus deb/usr/bin deb/usr/share/applications deb/usr/share/pixmaps deb/usr/share/metainfo
           # Symbol in das Paket (30.11.2026): Julius — »app zeigt kein symbol«. Die
           # Menüdatei hatte gar kein Icon=, und es lag auch kein Bild im Paket.
           cp vorlage/icon.png deb/usr/share/pixmaps/text-schwaerzen-plus.png
-          cp -R textschwaerzen start.py README.md LICENSE deb/usr/lib/text-schwaerzen-plus/ 2>/dev/null || true
+          # KEIN »|| true« mehr (1.12.2026): Es gab gar keine LICENSE-Datei, und der Bau
+          # übersprang sie still — im .deb stand deshalb »Lizenz: Unbekannt«.
+          cp -R textschwaerzen start.py README.md LICENSE deb/usr/lib/text-schwaerzen-plus/
+          # AppStream-Angaben: Name, Kurzbeschreibung, Entwickler und Lizenz kommen in
+          # Ubuntu nicht aus dem .deb, sondern aus dieser Datei (Julius' Bildschirmfoto
+          # zeigte »Unbekannter Autor« und »Lizenz: Unbekannt«).
+          cp tools/appstream/de.juliusk.textschwaerzen.metainfo.xml deb/usr/share/metainfo/
+          if command -v appstreamcli >/dev/null 2>&1; then
+            appstreamcli validate --no-net deb/usr/share/metainfo/de.juliusk.textschwaerzen.metainfo.xml
+          else
+            echo "appstreamcli fehlt - Metadaten ungeprueft"
+          fi
           cat > deb/usr/bin/text-schwaerzen-plus <<'START'
           #!/bin/sh
           cd /usr/lib/text-schwaerzen-plus || exit 1

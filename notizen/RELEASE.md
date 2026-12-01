@@ -1,3 +1,25 @@
+# Text schwärzen Plus 2.10.38
+
+## Was 2.10.38 ändert — Autor und Lizenz standen nirgends
+
+Julius schickte den Installationsdialog von Ubuntu (Debian-Paket):
+
+```
+Unbekannter Autor          Lizenz: Unbekannt
+```
+
+Zwei Lücken, beide geschlossen:
+
+- **Es gab keine LICENSE-Datei.** Die MIT-Lizenz steht jetzt im Repository und wandert ins
+  Paket. Der Bau hatte sie bisher mit `|| true` **still übersprungen** — dieser Fehler ist
+  entfernt, ein fehlendes LICENSE bricht den Bau jetzt ab.
+- **Es gab keine AppStream-Angaben.** Name, Kurzbeschreibung, Entwickler und Lizenz liest
+  Ubuntu nicht aus dem `.deb`, sondern aus `de.juliusk.textschwaerzen.metainfo.xml`. Die
+  Datei liegt jetzt in `tools/appstream/` und wird nach `/usr/share/metainfo/` gepackt;
+  der Bau prüft sie mit `appstreamcli validate`.
+
+Die Zeile „Voller Zugriff" bleibt: Ein `.deb` installiert nach `/usr`, das ist systemweit.
+Eine Fassung ohne diese Berechtigung wäre ein Flatpak — ein eigener Schritt, kein Fehler.
 # Text schwärzen Plus 2.10.37
 
 ## Was 2.10.37 ändert — ein Name für alles

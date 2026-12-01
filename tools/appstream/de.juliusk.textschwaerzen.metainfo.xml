@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AppStream-Angaben (1.12.2026).
+
+  Anlaß: Julius schickte den Installationsdialog von Ubuntu — dort stand
+  »Unbekannter Autor« und »Lizenz: Unbekannt«. Ohne diese Datei kennt die
+  Anwendungsverwaltung nur den Paketnamen; Name, Kurzbeschreibung, Entwickler und
+  Lizenz kommen aus den Metadaten, nicht aus dem .deb-Feld »Maintainer«.
+-->
+<component type="desktop-application">
+  <id>de.juliusk.textschwaerzen</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Text schwärzen Plus</name>
+  <summary>Text in Bildern, PDFs und Textdateien unkenntlich machen</summary>
+
+  <description>
+    <p>
+      Schwärzt erkannten Text auf dem Gerät — ohne Netz, ohne Konto. Ein Foto vom Brief,
+      ein Bildschirmfoto, eine Rechnung als PDF oder ein Protokoll als Textdatei: was
+      persönlich ist, wird zu einem Balken, der Rest bleibt lesbar.
+    </p>
+    <p>Erkennen und Schwärzen:</p>
+    <ul>
+      <li>Gezielt nach Regeln: Adressen, Telefonnummern, IBANs, Schlüssel, Namen, Codes</li>
+      <li>Alles: jede erkannte Zeile</li>
+      <li>Wortauswahl: erkannte Wörter ankreuzen</li>
+      <li>Von Hand: Kasten, Markieren, Unterstreichen, Durchstreichen, Linie, Pfeil,
+          Ellipse, Text, Stempel, Verwischen</li>
+      <li>Suchen im PDF über alle Seiten</li>
+      <li>Acht Sprachen in der Oberfläche</li>
+    </ul>
+    <p>
+      Bei PDFs wird jede Seite als Bild neu geschrieben. Danach ist der Text nicht mehr
+      markierbar oder kopierbar — das ist der Preis dafür, daß wirklich nichts mehr
+      darunter steht.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">text-schwaerzen-plus.desktop</launchable>
+
+  <url type="homepage">https://www.julius-k.de/text/</url>
+  <url type="bugtracker">https://github.com/Suilui1/text-schwaerzen-plus/issues</url>
+
+  <developer id="de.juliusk">
+    <name>Julius Krause</name>
+  </developer>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="2.10.38" date="2026-12-01">
+      <description>
+        <p>Autor, Lizenz und Kurzbeschreibung stehen jetzt in den Metadaten des Pakets.</p>
+      </description>
+    </release>
+  </releases>
+
+  <categories>
+    <category>Utility</category>
+    <category>Graphics</category>
+  </categories>
+
+  <keywords>
+    <keyword>schwärzen</keyword>
+    <keyword>redact</keyword>
+    <keyword>PDF</keyword>
+    <keyword>Datenschutz</keyword>
+  </keywords>
+</component>
