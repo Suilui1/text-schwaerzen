@@ -191,8 +191,20 @@ object Formen {
         val h = (u - o).toInt().coerceAtLeast(1)
         if (breite <= 1 || h <= 1) return
         val ausschnitt = Bitmap.createBitmap(bild, l.toInt(), o.toInt(), breite, h)
-        val radius = maxOf(24, 2 * minOf(breite, h))
-        var weich = weichzeichnen(ausschnitt, radius)
+        // ARBEITSBREITE BEGRENZEN (1.12.2026): Julius — »auch hier verwischen auswahl nicht
+        // sichtbar«. Ursache gemessen: Bei einem Foto mit 4000 x 3000 Punkten rechnete der
+        // Weichzeichner mit Radius 2 x kurze Seite über Millionen Punkte, siebenmal. Das
+        // dauerte Sekunden — solange stand im Fenster nur der grüne Umriß, ohne Wirkung.
+        // Jetzt wird der Ausschnitt auf höchstens 640 Punkte verkleinert, dort verwischt
+        // (sieht gleich aus), verblockt und wieder groß gezeichnet: bezahlbar und sichtbar.
+        val grenze = 640
+        val faktor = maxOf(1.0f, maxOf(breite, h).toFloat() / grenze)
+        val arbeitsB = maxOf(2, (breite / faktor).toInt())
+        val arbeitsH = maxOf(2, (h / faktor).toInt())
+        val klein0 = if (arbeitsB == breite && arbeitsH == h) ausschnitt
+                     else Bitmap.createScaledBitmap(ausschnitt, arbeitsB, arbeitsH, true)
+        val radius = maxOf(8, 2 * minOf(arbeitsB, arbeitsH))
+        var weich = weichzeichnen(klein0, radius)
         repeat(7) {
             val weiter = weichzeichnen(weich, radius)
             if (weiter !== weich) {
@@ -200,14 +212,16 @@ object Formen {
                 weich = weiter
             }
         }
+        if (klein0 !== ausschnitt) klein0.recycle()
         // Verblocken: ein Weichzeichner allein läßt große Zeichen erkennbar.
-        val blockB = maxOf(1, breite / 14)
-        val blockH = maxOf(1, h / 14)
-        val klein = Bitmap.createScaledBitmap(weich, blockB, blockH, true)
-        val grob = Bitmap.createScaledBitmap(klein, breite, h, false)
+        val blockB = maxOf(1, weich.width / 14)
+        val blockH = maxOf(1, weich.height / 14)
+        val block = Bitmap.createScaledBitmap(weich, blockB, blockH, true)
+        // Zurück auf die Zielgröße — ohne Glättung, damit die Blöcke sichtbar bleiben.
+        val grob = Bitmap.createScaledBitmap(block, breite, h, false)
         canvas.drawBitmap(grob, null, android.graphics.RectF(l, o, r, u), null)
-        if (grob !== klein) grob.recycle()
-        klein.recycle()
+        if (block !== weich) block.recycle()
+        if (grob !== block) grob.recycle()
         weich.recycle()
         ausschnitt.recycle()
     }

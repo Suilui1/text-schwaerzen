@@ -1,3 +1,19 @@
+# Text schwärzen Plus 2.10.44
+
+## Was 2.10.44 ändert — das Verwischen ist in der Vorschau sichtbar
+
+Julius: **„auch hier verwischen auswahl nicht sichtbar"** (Android, Foto aus einem Auto).
+Gemessene Ursache: Der Weichzeichner rechnete in **voller Bildauflösung** — bei einem Foto
+mit 4000 × 3000 Punkten mit dem Radius der doppelten kurzen Seite, siebenmal. Das dauerte
+**Sekunden**; solange stand im Fenster nur der grüne Umriß der Auswahl, ohne Wirkung.
+
+Jetzt rechnet er auf höchstens **640 Punkten** Arbeitsbreite und wird danach wieder
+großgezeichnet — gleiche Wirkung, bezahlbare Zeit. **Gemessen auf einem 4000 × 3000-Foto:
+Kontrast 255 → 0 in 135 ms** (neuer Gerätetest `VerwischZeit`).
+
+Dazu, schon in 2.10.42: Vorschau und Ergebnis benutzen **eine** Funktion. Auf Seite 2 und 3
+von Julius' gescannter Anleitung gemessen: Kontrast **255 → 0**.
+
 # Text schwärzen Plus 2.10.43
 
 ## Was 2.10.43 ändert — die Installation ist jetzt Schritt für Schritt beschrieben
