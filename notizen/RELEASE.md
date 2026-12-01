@@ -1,3 +1,21 @@
+# Text schwärzen Plus 2.10.41
+
+## Was 2.10.41 ändert — Anleitung für macOS 26 und 27
+
+Julius: **„die beschreibung ist für mac os 27 ungenau"**. Die Anleitung in der DMG sagte,
+beim ersten Start helfe ein Rechtsklick → „Öffnen" → noch einmal „Öffnen". Diesen zweiten
+Knopf gibt es **seit macOS 15** nicht mehr.
+
+Neu steht dort der Weg, der ab macOS 15 gilt (also auch 26 und 27):
+
+1. Doppelklick — macOS meldet, es könne nicht prüfen, ob Schadsoftware enthalten ist.
+2. **Apfelmenü → Systemeinstellungen → Datenschutz & Sicherheit → „Sicherheit"**
+3. Dort steht die Meldung zum Programm mit dem Knopf **„Dennoch öffnen"**
+4. Mit Touch ID oder Paßwort bestätigen, dann noch einmal starten.
+
+Der Rechtsklick steht als Hinweis für ältere Fassungen daneben — beide Wege sind
+dieselbe einmalige Freigabe.
+
 # Text schwärzen Plus 2.10.40
 
 ## Was 2.10.40 ändert — Linux aktualisiert sich mit apt

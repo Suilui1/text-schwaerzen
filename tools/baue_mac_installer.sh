@@ -35,10 +35,24 @@ Text schwärzen — Fassung $FASSUNG
 
 1. Das Symbol „$APPNAME" auf den Ordner „Programme" ziehen.
 2. Das Fenster schließen (das DMG wird ausgeworfen).
-3. Beim ERSTEN Start: im Finder mit der rechten Maustaste (oder Ctrl-Klick)
-   auf „$APPNAME" → „Öffnen" → im Dialog noch einmal „Öffnen".
-   Das ist nötig, weil das Programm nicht bei Apple angemeldet ist.
-   Danach startet es dauerhaft per Doppelklick.
+
+3. Beim ERSTEN Start — ab macOS 15, also auch macOS 26 und 27:
+   Doppelklick auf „$APPNAME". macOS meldet: »… kann nicht geöffnet werden, weil
+   Apple nicht prüfen kann, ob sie Schadsoftware enthält.«
+
+   Dann:
+     a) Apfelmenü → Systemeinstellungen
+     b) Datenschutz & Sicherheit → Abschnitt „Sicherheit"
+     c) Dort steht die Meldung zu „$APPNAME" mit dem Knopf „Dennoch öffnen"
+     d) „Dennoch öffnen" → mit Touch ID oder Paßwort bestätigen
+     e) Das Programm noch einmal starten — ab jetzt mit Doppelklick.
+
+   Warum nicht der Rechtsklick? Bis macOS 14 half: rechte Maustaste → „Öffnen" →
+   im Dialog noch einmal „Öffnen". Seit macOS 15 fehlt dieser zweite Knopf; der Weg
+   führt über die Systemeinstellungen. Beides ist dasselbe: eine einmalige Freigabe.
+
+   Grund: Das Programm ist nicht bei Apple angemeldet (kein Entwicklerkonto).
+   Nach der Freigabe fragt macOS nicht wieder.
 
 Das Programm rechnet auf dem Gerät; nur die Update-Prüfung geht auf Klick ins Netz.
 TEXT
