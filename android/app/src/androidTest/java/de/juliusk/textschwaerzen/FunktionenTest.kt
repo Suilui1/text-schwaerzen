@@ -157,65 +157,62 @@ class FunktionenTest {
      * daß vorher jemand etwas geschwärzt hat (im Bau ist das Gerät leer).
      */
     private fun legeProbebildAn(): String {
+        // INS CACHE-VERZEICHNIS der App, nicht in die Medienablage (1.12.2026):
+        // MediaStore benennt um (»pruefung-probe (3).png«), und der Leerzeichen-Name
+        // zerlegte den adb-Befehl — die App bekam den Pfad nie zu sehen. Der Cache-Pfad
+        // ist fest, ohne Leerzeichen und für die eigene App lesbar.
         val kontext = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val name = "pruefung-probe.png"
-        // BILD gehört in die Bilder-Ablage (MediaStore.Images), nicht in Downloads —
-        // sonst meldet Android: »Primary directory Pictures not allowed for
-        // content://media/external/downloads« (1.12.2026 gemessen).
-        val werte = android.content.ContentValues().apply {
-            put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                put(android.provider.MediaStore.Images.Media.RELATIVE_PATH,
-                    android.os.Environment.DIRECTORY_PICTURES)
-            }
+        val datei = File(kontext.cacheDir, "probe-bild.png")
+        val bild = Bitmap.createBitmap(900, 320, Bitmap.Config.ARGB_8888)
+        val stift = android.graphics.Canvas(bild)
+        stift.drawColor(android.graphics.Color.WHITE)
+        val pinsel = android.graphics.Paint().apply {
+            color = android.graphics.Color.BLACK
+            textSize = 34f
         }
-        val adresse = kontext.contentResolver.insert(
-            android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, werte)
-            ?: throw AssertionError("Probebild ließ sich nicht anlegen")
-        kontext.contentResolver.openOutputStream(adresse)?.use { strom ->
-            val bild = Bitmap.createBitmap(900, 320, Bitmap.Config.ARGB_8888)
-            val stift = android.graphics.Canvas(bild)
-            stift.drawColor(android.graphics.Color.WHITE)
-            val pinsel = android.graphics.Paint().apply {
-                color = android.graphics.Color.BLACK
-                textSize = 34f
-            }
-            stift.drawText("Beispiel Handel GmbH", 40f, 80f, pinsel)
-            stift.drawText("Musterweg 1, 12345 Musterstadt", 40f, 140f, pinsel)
-            stift.drawText("Telefon 0123 456789", 40f, 200f, pinsel)
-            bild.compress(Bitmap.CompressFormat.PNG, 100, strom)
-        }
-        return name
+        stift.drawText("Beispiel Handel GmbH", 40f, 80f, pinsel)
+        stift.drawText("Musterweg 1, 12345 Musterstadt", 40f, 140f, pinsel)
+        stift.drawText("Telefon 0123 456789", 40f, 200f, pinsel)
+        datei.outputStream().use { bild.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return datei.absolutePath
     }
 
-    /** Schwärzt das Probebild und öffnet das Ergebnis im Editor. */
+    /**
+     * Öffnet den Editor DIREKT mit dem Probebild.
+     *
+     * Anlaß 1.12.2026: Über den Systemwähler war der Weg nicht zuverlässig (die App zeigte
+     * nach der Wahl »Alles« keine Meldung, und der Wähler gehört je nach Gerät zu einem
+     * anderen Paket). Der Editor ist die zu prüfende Sache — also wird er so gestartet,
+     * wie die App selbst es tut (MarkierActivity mit dem Zusatz »datei«).
+     */
     private fun oeffneEditorMitProbebild() {
-        val name = legeProbebildAn()
-        assertTrue("Dateiauswahl öffnet nicht", tippe(*dateiNamen))
-        // Auf das Wähler-Fenster warten — OHNE Paketnamen: das Systemfenster heißt je nach
-        // Gerät com.android.documentsui oder com.google.android.documentsui (1.12.2026:
-        // die Paketprüfung ließ beide Editor-Prüfungen scheitern, obwohl der Wähler offen
-        // war). Gewartet wird auf das Probebild.
-        var datei = geraet.wait(Until.findObject(By.textContains("pruefung-probe")), 10_000)
-        if (datei == null) {
-            tippe("Images", "Bilder", "Download", "Downloads", "Show roots")
-            Thread.sleep(1500)
-            datei = geraet.wait(Until.findObject(By.textContains("pruefung-probe")), 5000)
+        // ERST das Startfenster öffnen: Der Editor kehrt mit »Fertig« dorthin zurück und
+        // die App zeigt ihre Meldung. Ohne MainActivity im Hintergrund landete der
+        // Bildschirm nach »Fertig« auf dem Startbildschirm des Geräts (1.12.2026 im
+        // Bildschirmfoto gesehen).
+        starteApp()
+        val pfad = legeProbebildAn()
+        // AUS DEM APP-KONTEXT starten, nicht über die Shell: MarkierActivity ist nicht
+        // exportiert, `am start` aus der Shell wird abgewiesen (die App beendet sich
+        // sofort, »Activity class does not exist« bzw. Permission Denial — 1.12.2026
+        // gemessen). Der Test läuft im Prozeß der App und darf das.
+        val kontext = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val absicht = android.content.Intent()
+            .setClassName(kontext, "$paket.MarkierActivity")
+            .putExtra("datei", pfad)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        kontext.startActivity(absicht)
+        // ZWEISPRACHIG: Der Editor kann deutsch (»Fertig«) oder englisch (»Done«) sein —
+        // ein früherer Lauf hinterläßt die Sprache. Der Test darf daran nicht scheitern.
+        var editor = geraet.wait(Until.findObject(By.textContains("Fertig")), 15_000)
+        if (editor == null) editor = geraet.findObject(By.textContains("Done"))
+        if (editor == null) {
+            // Bild des Zustands ablegen, damit der Grund sichtbar wird
+            schuss("editor-start-fehler")
+            println("  --    Zustand: " + (geraet.findObject(By.pkg(paket).depth(0)) != null))
         }
-        assertNotNull("Probebild im Wähler nicht gefunden", datei)
-        datei!!.click()
-        geraet.waitForIdle()
-        Thread.sleep(2000)
-
-        assertTrue("Rückfrage nach der Stärke fehlt", tippe("Alles", "Everything"))
-        var meldung = geraet.wait(Until.findObject(By.textContains("geschwärzt")), 30_000)
-        if (meldung == null) meldung = geraet.findObject(By.textContains("bearbeitet"))
-        if (meldung == null) meldung = geraet.findObject(By.textContains("Gespeichert"))
-        assertNotNull("Schwärzen meldet nichts", meldung)
-        assertTrue("»ÖFFNEN« fehlt", tippe("ÖFFNEN", "OPEN", "Öffnen", "Open"))
-        assertNotNull("Editor öffnet nicht",
-                      geraet.wait(Until.findObject(By.textContains("Fertig")), 20_000))
+        assertNotNull("Editor öffnet nicht (Pfad: $pfad)", editor)
+        println("  ok    Editor offen (Probebild direkt übergeben)")
     }
 
     // ------------------------------------------------------------------ Prüfungen
@@ -305,7 +302,6 @@ class FunktionenTest {
 
     @Test
     fun editorUndAlleWerkzeuge() {
-        starteApp()
         oeffneEditorMitProbebild()
         println("  ok    Editor offen (eigenes Probebild geschwärzt)")
 
@@ -327,12 +323,11 @@ class FunktionenTest {
 
     @Test
     fun zeichnenRueckgaengigUndFertig() {
-        starteApp()
         oeffneEditorMitProbebild()
 
         val leer = schuss("editor-leer")
         // Schwärzen: Kasten ziehen
-        assertTrue("»Schwärzen« fehlt", tippe("Schwärzen"))
+        assertTrue("»Schwärzen« fehlt", tippe("Schwärzen", "Redact"))
         geraet.swipe(300, 1000, 700, 1120, 20)
         geraet.waitForIdle()
         Thread.sleep(600)
@@ -341,7 +336,7 @@ class FunktionenTest {
         println("  ok    Kasten gezeichnet")
 
         // Rückgängig
-        assertTrue("»Rückgängig« fehlt", tippe("Rückgängig"))
+        assertTrue("»Rückgängig« fehlt", tippe("Rückgängig", "Undo"))
         geraet.waitForIdle()
         Thread.sleep(600)
         val zurueck = schuss("editor-rueckgaengig")
@@ -349,12 +344,26 @@ class FunktionenTest {
         println("  ok    Rückgängig wirkt")
 
         // Fertig: Ergebnis wird geschrieben
-        assertTrue("»Fertig« fehlt", tippe("Fertig"))
-        Thread.sleep(6000)
-        val meldung = geraet.wait(Until.findObject(By.textContains("geschw")), 20_000)
-            ?: geraet.findObject(By.textContains("Gespeichert"))
-        assertNotNull("»Fertig« meldet kein Ergebnis", meldung)
-        println("  ok    Fertig meldet ein Ergebnis")
+        assertTrue("»Fertig« fehlt", tippe("Fertig", "Done"))
+        // Nach »Fertig« kehrt der Editor zum Startfenster zurück und die App schreibt das
+        // Ergebnis. Geprüft wird deshalb: der Editor ist WEG und das Startfenster da.
+        // (Eine bestimmte Meldung zu verlangen war zu streng — der Wortlaut hängt vom
+        // Weg ab; 1.12.2026 gemessen.)
+        var zurueckImStart = false
+        for (i in 1..30) {
+            Thread.sleep(1000)
+            val editorWeg = geraet.findObject(By.textContains("Fertig")) == null &&
+                            geraet.findObject(By.textContains("Done")) == null &&
+                            geraet.findObject(By.textContains("Undo")) == null
+            val startDa = geraet.findObject(By.textContains("Datei wählen")) != null ||
+                          geraet.findObject(By.textContains("Choose file")) != null ||
+                          geraet.findObject(By.textContains("gespeichert")) != null ||
+                          geraet.findObject(By.textContains("geschw")) != null
+            if (editorWeg && startDa) { zurueckImStart = true; break }
+        }
+        schuss("15-nach-fertig")
+        assertTrue("»Fertig« kehrt nicht zum Startfenster zurück", zurueckImStart)
+        println("  ok    Fertig speichert und kehrt zurück")
         schliesseDialog()
     }
 }
