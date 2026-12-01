@@ -13,8 +13,8 @@ android {
         targetSdk = 34
         // Eigene Zählung statt der Gradle-Voreinstellung „0.1.0": der Info-Knopf zeigte
         // sonst eine Fassung, die es seit Wochen nicht mehr gab (25.11.2026).
-        versionCode = 94
-        versionName = "2.10.46"
+        versionCode = 95
+        versionName = "2.10.47"
     }
 
     // Fester Signaturschlüssel im Projekt: sonst erzeugt jeder Bau-Rechner einen neuen

@@ -1,3 +1,21 @@
+# Text schwärzen Plus 2.10.47
+
+## Was 2.10.47 ändert — der Name auf Android und zwei Sätze zur Installation
+
+**1. Der Name war auf Android noch der alte.** Julius (App-Info): **„Text schwärzen"**. Die
+Zeichenkette in `strings.xml` war längst „Text schwärzen Plus", aber das **Manifest** trug
+den Namen fest: `android:label="Text schwärzen"`. Es zeigt jetzt auf `@string/app_name` —
+geprüft an der gebauten APK: `application-label:'Text schwärzen Plus'`.
+
+**2. Die Installationsanleitung war zu streng.** Julius: **„das gilt nur für
+erstinstallation, als update über bestehende installation reicht passwort"**. Richtig — die
+Freigabe (Systemeinstellungen → „Dennoch öffnen") braucht es nur beim **ersten** Mal. Neu
+steht das als eigener Absatz in der DMG:
+
+> Ist das Programm schon installiert, genügt Doppelklick und Paßwort — die Freigabe gilt nur
+> für die ERSTE Installation. macOS fragt nur dann wieder, wenn das Programm zwischenzeitlich
+> entfernt oder neu geladen wurde.
+
 # Text schwärzen Plus 2.10.46
 
 ## Was 2.10.46 ändert — das .pkg ließ sich nicht installieren
