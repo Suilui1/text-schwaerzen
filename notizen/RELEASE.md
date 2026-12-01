@@ -1,3 +1,15 @@
+# Text schwärzen Plus 2.10.48
+
+## Was 2.10.48 ändert — der Update-Hinweis gilt für beide Wege
+
+Julius: **„das gilt auch für pkg install!"** — richtig, der Satz stand nur beim `.dmg`.
+
+In der Anleitung heißt es jetzt ausdrücklich:
+
+> Das gilt für **beide** Wege — für das `.pkg` genauso wie für das `.dmg`: Ist das Programm
+> schon installiert, genügt Doppelklick und Paßwort. Die Freigabe (Systemeinstellungen →
+> „Dennoch öffnen") braucht es nur bei der **ersten** Installation.
+
 # Text schwärzen Plus 2.10.47
 
 ## Was 2.10.47 ändert — der Name auf Android und zwei Sätze zur Installation
