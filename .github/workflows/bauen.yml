@@ -715,8 +715,10 @@ jobs:
             adb shell settings put global window_animation_scale 0
             adb shell settings put global transition_animation_scale 0
             adb shell settings put global animator_duration_scale 0
-            cd android
-            gradle :app:connectedDebugAndroidTest --no-daemon
+            # -p android statt »cd android«: Der Emulator-Schritt führt seine Zeilen
+            # einzeln aus, ein cd wirkt nicht — Gradle suchte im Wurzelordner und brach ab
+            # (»Directory … does not contain a Gradle build«, 1.12.2026).
+            gradle -p android :app:connectedDebugAndroidTest --no-daemon
 
       - name: Gerätetest-Bericht
         if: always()
