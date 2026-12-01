@@ -93,6 +93,35 @@ def finde_genau(elemente: list[dict], name: str) -> dict | None:
     return None
 
 
+def leiste_rollen(richtung: str = "links") -> None:
+    """Rollt die waagerechte Werkzeugleiste (y ≈ 190).
+
+    Anlaß 1.12.2026: »Stempel« und »Verwischen« liegen rechts außerhalb des Bildschirms —
+    ohne Rollen findet sie kein Test und kein Nutzer ohne Wischen.
+    """
+    von, bis = ("900", "150") if richtung == "links" else ("150", "900")
+    adb("shell", "input", "swipe", von, "190", bis, "190", "300")
+    time.sleep(0.8)
+
+
+def werkzeug_finden(name: str) -> dict | None:
+    """Sucht ein Werkzeug — erst sichtbar, dann nach dem Rollen der Leiste."""
+    treffer = finde(ui(), name)
+    if treffer is not None:
+        return treffer
+    leiste_rollen("links")
+    treffer = finde(ui(), name)
+    if treffer is not None:
+        return treffer
+    leiste_rollen("links")
+    treffer = finde(ui(), name)
+    if treffer is not None:
+        return treffer
+    leiste_rollen("rechts")
+    leiste_rollen("rechts")
+    return finde(ui(), name)
+
+
 def tippe(element: dict | None) -> bool:
     """Tippt auf ein Element; ohne Element wird nichts getan (und das gemeldet)."""
     if element is None:
@@ -101,6 +130,18 @@ def tippe(element: dict | None) -> bool:
     adb("shell", "input", "tap", str(element["x"]), str(element["y"]))
     time.sleep(1.2)
     return True
+
+
+def dialog_zu() -> None:
+    """Schließt einen Dialog über seinen eigenen Knopf — NICHT über die Zurück-Taste.
+
+    Anlaß 1.12.2026: Ein zusätzliches »Zurück« schloß die App, und die Sprachprüfung
+    stand plötzlich auf dem Startbildschirm des Geräts (»Gmail, Photos, YouTube«).
+    """
+    knopf = finde(ui(), "SCHLIESSEN", "ABBRECHEN", "ZURÜCK", "Cancel", "Close", "OK")
+    if knopf is not None:
+        tippe(knopf)
+    time.sleep(0.6)
 
 
 def zurueck() -> None:
@@ -144,7 +185,33 @@ class Pruefung:
             adb("install", "-r", str(self.apk), warten=False)
         adb("shell", "am", "force-stop", PAKET, warten=False)
         adb("shell", "am", "start", "-n", "%s/.MainActivity" % PAKET, warten=False)
-        time.sleep(4)
+        # WARTEN, bis das Startfenster wirklich da ist (1.12.2026). Vier Sekunden waren
+        # auf einem belasteten Emulator zu kurz — dann fand der erste Schritt nichts und
+        # ALLE folgenden Prüfungen meldeten Fehler, die keine waren.
+        for _ in range(15):
+            time.sleep(1.5)
+            elemente = ui()
+            if any("wählen" in e["text"] or "Choose file" in e["text"]
+                   or "Choisir" in e["text"] for e in elemente):
+                break
+        else:
+            print("        (Startfenster kam nicht — Zustand unbekannt)")
+            return
+        # AUF DEUTSCH ZURÜCKSETZEN (1.12.2026): Ein früherer Lauf hatte die Sprache auf
+        # Englisch gestellt; danach fand jede Prüfung ihre deutschen Wörter nicht und
+        # meldete Fehler, die keine waren. Der Lauf beginnt deshalb immer auf Deutsch.
+        if any("Choose file" in e["text"] or "Choisir" in e["text"] for e in elemente):
+            mehr = finde(elemente, "More", "Mehr")
+            if tippe(mehr):
+                time.sleep(1.0)
+                tippe(finde(ui(), "Appearance", "Darstellung", "Aussehen"))
+                time.sleep(1.2)
+                tippe(finde(ui(), "Language", "Sprache", "Langue"))
+                time.sleep(1.2)
+                tippe(finde(ui(), "Deutsch"))
+                time.sleep(2.0)
+                dialog_zu()
+                time.sleep(1.0)
 
     # ------------------------------------------------------------------ Schritte
     def startfenster(self) -> None:
@@ -227,29 +294,8 @@ class Pruefung:
             tippe(finde(ui(), "Nacht"))
             time.sleep(1.5)
 
-        # Sprache: englisch, prüfen, zurück
-        if finde(ui(), "Sprache"):
-            tippe(finde(ui(), "Sprache"))
-            time.sleep(1.5)
-            sprachen = ui()
-            self.pruefe(finde(sprachen, "English") is not None,
-                        "Sprachliste enthält English", len(sprachen))
-            if finde(sprachen, "English"):
-                tippe(finde(sprachen, "English"))
-                time.sleep(2.5)
-                englisch = ui()
-                text = " ".join(e["text"] for e in englisch)
-                self.pruefe("Language" in text or "Colour" in text or "Colour set" in text
-                            or "Appearance" in text,
-                            "Oberfläche ist englisch", text[:70])
-                schuss("04c-englisch")
-                tippe(finde(ui(), "Sprache", "Language"))
-                time.sleep(1.5)
-                tippe(finde(ui(), "Deutsch", "German"))
-                time.sleep(2.0)
-                zurueck()
-        else:
-            zurueck()
+        # Die SPRACHEN werden am ENDE geprüft (Phase 9): ein Sprachwechsel stellt alle
+        # Beschriftungen um, danach fände keine Phase mehr ihre deutschen Wörter.
         time.sleep(1.0)
         if finde(ui(), "Darstellung"):
             zurueck()
@@ -457,17 +503,17 @@ class Pruefung:
         pfeil = schuss("11-pfeil")
         self.pruefe(pfeil.read_bytes() != roh_vorher, "Pfeil gezeichnet (Bild verändert)")
 
-        # STEMPEL
-        elemente = ui()
-        stempel = finde(elemente, "Stempel")
+        # STEMPEL (Leiste rollt — erst suchen, dann rollen)
+        stempel = werkzeug_finden("Stempel")
+        self.pruefe(stempel is not None, "Werkzeug »Stempel« erreichbar")
         if stempel is not None:
             tippe(stempel)
-            time.sleep(1.2)
+            time.sleep(1.5)
             ok = finde(ui(), "OK")
             if ok:
                 tippe(ok)
-            adb("shell", "input", "swipe", "300", "1500", "700", "1650", "600")
-            time.sleep(1.5)
+            adb("shell", "input", "swipe", "300", "1150", "700", "1300", "600")
+            time.sleep(1.8)
             nachher = schuss("11-stempel")
             self.pruefe(nachher.read_bytes() != pfeil.read_bytes(),
                         "Stempel gesetzt (Bild verändert)")
@@ -487,28 +533,115 @@ class Pruefung:
             self.pruefe(nachher.read_bytes() != pfeil.read_bytes(), "Text gesetzt")
 
         # VERWISCHEN
-        elemente = ui()
-        verwischen = finde(elemente, "Verwischen")
+        verwischen = werkzeug_finden("Verwischen")
+        self.pruefe(verwischen is not None, "Werkzeug »Verwischen« erreichbar")
         if verwischen is not None:
             tippe(verwischen)
-            time.sleep(1.2)
-            adb("shell", "input", "swipe", "300", "1150", "760", "1250", "600")
-            time.sleep(2.0)
+            time.sleep(1.5)
+            adb("shell", "input", "swipe", "300", "1350", "760", "1450", "600")
+            time.sleep(2.2)
             nachher = schuss("11-verwischen")
             self.pruefe(nachher.read_bytes() != pfeil.read_bytes(),
                         "Verwischen wirkt (Bild verändert)")
 
-        # RÜCKGÄNGIG: erst noch einen Kasten zeichnen (Schwärzen), dann zurücknehmen —
-        # so ist sicher etwas zu entfernen (1.12.2026: vorher lief es ins Leere).
-        tippe(finde(ui(), "Schwärzen"))
+        # RÜCKGÄNGIG: nach dem Verwischen ist sicher etwas zu entfernen. Der Editor
+        # bleibt offen — vorher lief der Schritt ins Leere, weil das Fenster zu war.
+        tippe(werkzeug_finden("Schwärzen"))
         time.sleep(1.2)
-        adb("shell", "input", "swipe", "300", "1900", "700", "2050", "600")
-        time.sleep(1.5)
+        adb("shell", "input", "swipe", "300", "1000", "700", "1120", "600")
+        time.sleep(1.6)
         vorher = schuss("12-vor-rueckgaengig")
         tippe(finde(ui(), "Rückgängig"))
         time.sleep(1.8)
         nachher = schuss("12-nach-rueckgaengig")
         self.pruefe(nachher.read_bytes() != vorher.read_bytes(), "Rückgängig wirkt")
+
+        # VERSCHIEBEN: in die Form greifen und ziehen
+        adb("shell", "input", "tap", "500", "1060")          # Form auswählen
+        time.sleep(1.0)
+        bewegt_vorher = schuss("13-vor-verschieben")
+        adb("shell", "input", "swipe", "500", "1060", "620", "1160", "700")
+        time.sleep(1.5)
+        bewegt_nachher = schuss("13-nach-verschieben")
+        self.pruefe(bewegt_nachher.read_bytes() != bewegt_vorher.read_bytes(),
+                    "Verschieben wirkt (Bild verändert)")
+
+        # DREHEN: am runden Griff am Ende ziehen
+        dreh_vorher = schuss("14-vor-drehen")
+        adb("shell", "input", "swipe", "620", "1160", "760", "1000", "700")
+        time.sleep(1.5)
+        dreh_nachher = schuss("14-nach-drehen")
+        self.pruefe(dreh_nachher.read_bytes() != dreh_vorher.read_bytes(),
+                    "Drehen am Griff wirkt (Bild verändert)")
+
+        # FERTIG: Ergebnis wird geschrieben und gemeldet
+        tippe(finde(ui(), "Fertig"))
+        time.sleep(8)
+        meldung = ui()
+        text = " ".join(e["text"] for e in meldung)
+        self.pruefe("gespeichert" in text.lower() or "gesichert" in text.lower()
+                    or "geschw" in text.lower(), "»Fertig« meldet ein Ergebnis", text[:70])
+        schuss("15-fertig")
+        zurueck()
+        zurueck()
+
+
+    def sprachen(self) -> None:
+        """Alle acht Sprachen durchschalten und die Anzeige prüfen.
+
+        Zeuge ist der Knopf »Datei wählen« im Startfenster — er steht in jeder Sprache
+        anders da. Am ENDE des Laufs, weil ein Sprachwechsel alle Beschriftungen umstellt.
+        """
+        print("\n9) Sprachen: alle acht durchschalten")
+        self.heim()
+        erwartet = {
+            "Deutsch": "Datei wählen", "English": "Choose file",
+            "Français": "Choisir un fichier", "Español": "Elegir archivo",
+            "Italiano": "Scegli file", "Português": "Escolher arquivo",
+            "中文": "选择文件", "日本語": "ファイルを選ぶ",
+        }
+        if not tippe(finde(ui(), "Mehr")):
+            self.pruefe(False, "Menü »Mehr« erreichbar")
+            return
+        time.sleep(1.0)
+        tippe(finde(ui(), "Darstellung"))
+        time.sleep(1.5)
+        liste = finde(ui(), "Sprache")
+        if liste is None:
+            self.pruefe(False, "Sprachwahl erreichbar")
+            return
+        tippe(liste)
+        time.sleep(1.5)
+        auswahl = ui()
+        self.pruefe(len(auswahl) >= 9, "Sprachliste zeigt acht Sprachen", len(auswahl))
+        schuss("20-sprachen")
+        for name, knopf in erwartet.items():
+            if not tippe(finde(ui(), name)):
+                self.pruefe(False, "Sprache »%s« in der Liste" % name)
+                continue
+            time.sleep(2.5)
+            dialog_zu()                   # Darstellung schließen (nicht die App!)
+            time.sleep(1.2)
+            text = " ".join(e["text"] for e in ui())
+            self.pruefe(knopf in text, "»%s« zeigt »%s«" % (name, knopf), text[:50])
+            schuss("21-%s" % name[:5])
+            # zurück in die Sprachliste
+            if not tippe(finde(ui(), "Mehr")):
+                self.heim()
+                tippe(finde(ui(), "Mehr"))
+                time.sleep(1.0)
+            tippe(finde(ui(), "Darstellung"))
+            time.sleep(1.2)
+            tippe(finde(ui(), "Sprache", "Language", "Langue", "Idioma", "Lingua",
+                        "语言", "言語"))
+            time.sleep(1.5)
+        # am Ende deutsch
+        tippe(finde(ui(), "Deutsch"))
+        time.sleep(2.0)
+        dialog_zu()
+        time.sleep(0.8)
+        text = " ".join(e["text"] for e in ui())
+        self.pruefe("Datei wählen" in text, "zurück auf Deutsch", text[:50])
 
     def laufen(self) -> int:
         self.starte()
@@ -522,6 +655,7 @@ class Pruefung:
         self.editor()
         self.textdatei()
         self.werkzeuge_zeichnen()
+        self.sprachen()
 
         print("\n%d Prüfungen, %d Befunde" % (self.schritte, len(self.befunde)))
         for befund in self.befunde:
