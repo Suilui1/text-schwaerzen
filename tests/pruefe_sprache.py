@@ -129,12 +129,21 @@ def main() -> int:
 
             def lauf(w) -> None:
                 for kind in w.winfo_children():
+                    # ABSOLUTE Lage (winfo_rootx), nicht relativ zum Elternrahmen
+                    # (1.12.2026): Auf Windows standen Beschriftung und Feld in
+                    # verschiedenen Rahmen, beide meldeten x=0 — die Prüfung schlug an,
+                    # obwohl die Anordnung stimmte.
+                    def lage(w) -> int:
+                        try:
+                            return w.winfo_rootx()
+                        except Exception:
+                            return w.winfo_x()
                     objekt = getattr(kind, "auswahl_objekt", None)
                     if objekt is not None and str(objekt.variable.get()) == gesucht:
-                        treffer.append(kind.winfo_x())
+                        treffer.append(lage(kind))
                     try:
                         if str(kind.cget("text")) == gesucht:
-                            treffer.append(kind.winfo_x())
+                            treffer.append(lage(kind))
                     except Exception:
                         pass
                     lauf(kind)
