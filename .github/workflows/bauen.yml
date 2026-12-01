@@ -687,7 +687,10 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot
+          # Längere Frist: beim ersten Versuch brach der Start nach 10 Minuten ab
+          # (»Timeout waiting for emulator to boot«) — der Läufer ist langsam.
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-snapshot-save
           script: |
             adb shell settings put global window_animation_scale 0
             adb shell settings put global transition_animation_scale 0
