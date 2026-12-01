@@ -49,4 +49,4 @@ The macOS app (Swift) is **not** part of the ZIP — it is installed as a bundle
 - The result is an image PDF: no longer searchable — by design.
 - Not in the Play Store; Android asks once for permission to install from this source.
 
-Source and bug reports: <https://github.com/Suilui1/text-schwaerzen>
+Source and bug reports: <https://github.com/Suilui1/text-schwaerzen-plus>

@@ -20,7 +20,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-SEITE = "https://github.com/Suilui1/text-schwaerzen/releases"
+SEITE = "https://github.com/Suilui1/text-schwaerzen-plus/releases"
 
 
 def plattform() -> str:

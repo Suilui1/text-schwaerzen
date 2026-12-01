@@ -61,4 +61,4 @@ als Bündel in `/Applications` installiert und ist in dieser Veröffentlichung n
 Bitte mit Gerät, Android-/Windows-Fassung und dem, was erwartet wurde. Stürzt die App ab,
 zeigt sie beim nächsten Start einen Bericht mit Datum und Fassung.
 
-Quelltext und Fehlermeldungen: <https://github.com/Suilui1/text-schwaerzen>
+Quelltext und Fehlermeldungen: <https://github.com/Suilui1/text-schwaerzen-plus>

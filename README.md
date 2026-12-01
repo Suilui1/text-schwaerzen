@@ -7,7 +7,7 @@ Der Name sagt, was es tut: geschwärzt wird der Text im Bild, nicht das Bild.
 
 ![Text schwärzen Plus](notizen/bilder/social-preview-1280x640.png)
 
-**Vorab-Fassung:** [Text schwärzen Plus 2.10.26 — beta1](https://github.com/Suilui1/text-schwaerzen/releases/tag/v2.10.26-beta1)
+**Vorab-Fassung:** [Text schwärzen Plus 2.10.26 — beta1](https://github.com/Suilui1/text-schwaerzen-plus/releases/tag/v2.10.26-beta1)
 
 | System | Datei |
 |---|---|

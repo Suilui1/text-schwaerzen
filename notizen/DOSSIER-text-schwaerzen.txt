@@ -11,7 +11,7 @@ macOS. iOS wurde am 24.11.2026 verworfen (kein Xcode, keine Zeit).
 
 2. WO WAS LIEGT
 text-schwaerzen-oeffentlich/    MAßGEBLICH. Öffentliches Repository, hier wird gebaut.
-                               GitHub: https://github.com/Suilui1/text-schwaerzen
+                               GitHub: https://github.com/Suilui1/text-schwaerzen-plus
 text-schwaerzen/               alte Kopie (vor dem Umschreiben), veraltet, nur Nachschlagen.
                                Sicherung: sicherungen/text-schwaerzen-alt-2026-11-25.bundle
 /Applications/Text schwärzen.app   macOS-App (Swift). Quelle: werkzeuge/BildSchwaerzenApp/
@@ -58,8 +58,8 @@ Zwei-Schritt-Ablauf         nein      ja (seit 25.11.) ja (25.11.)
 
 5. BAUEN UND AUSLIEFERN
 Desktop + Android (öffentliches Repository, kostet Minuten, nicht Speicher):
-  gh workflow run bauen.yml -R Suilui1/text-schwaerzen
-  gh run watch -R Suilui1/text-schwaerzen
+  gh workflow run bauen.yml -R Suilui1/text-schwaerzen-plus
+  gh run watch -R Suilui1/text-schwaerzen-plus
   # Pakete herunterladen und ablegen:
   python3 werkzeuge/austausch.py --neu <datei> --ziel /Volumes/Jammtool --name <name> --alte "<muster>"
 Veröffentlichung: Tag setzen und senden — der Bau hängt an Tags v*:

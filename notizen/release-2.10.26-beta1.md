@@ -16,13 +16,13 @@
 
 ## Der Ablauf in Kurzform
 
-![Ablauf](https://github.com/Suilui1/text-schwaerzen/releases/download/v2.10.26-beta1/beta1-ablauf.gif)
+![Ablauf](https://github.com/Suilui1/text-schwaerzen-plus/releases/download/v2.10.26-beta1/beta1-ablauf.gif)
 
 ## Bilder
 
-![Editorfenster](https://github.com/Suilui1/text-schwaerzen/releases/download/v2.10.26-beta1/beta1-fenster.png)
+![Editorfenster](https://github.com/Suilui1/text-schwaerzen-plus/releases/download/v2.10.26-beta1/beta1-fenster.png)
 
-![Ergebnis](https://github.com/Suilui1/text-schwaerzen/releases/download/v2.10.26-beta1/beta1-ergebnis.png)
+![Ergebnis](https://github.com/Suilui1/text-schwaerzen-plus/releases/download/v2.10.26-beta1/beta1-ergebnis.png)
 
 ## Noch nicht fertig
 

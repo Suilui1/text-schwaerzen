@@ -1,3 +1,23 @@
+# Text schwärzen Plus 2.10.37
+
+## Was 2.10.37 ändert — ein Name für alles
+
+Julius sah auf seiner GitHub-Seite: die App heißt **Text schwärzen Plus**, das Repository
+hieß noch `text-schwaerzen`. Jetzt heißt beides gleich:
+
+```
+github.com/Suilui1/text-schwaerzen-plus
+```
+
+Alle 27 Fundstellen im Quelltext zeigen auf den neuen Namen: Update-Prüfung, Info-Texte in
+allen acht Sprachen, README. Die alten Adressen leiten weiter (GitHub: 301 auf die
+Repository-Nummer), geprüft:
+`api.github.com/repos/Suilui1/text-schwaerzen/releases` → nach Weiterleitung **200**.
+
+Gemessen mit der Adresse, die die App selbst benutzt:
+`api.github.com/repos/Suilui1/text-schwaerzen-plus/releases` → **2 Veröffentlichungen,
+neueste v2.10.36**.
+
 # Text schwärzen Plus 2.10.36
 
 ## Was 2.10.36 ändert — „Ja" und „Nein", nicht „Yes" und „No"
