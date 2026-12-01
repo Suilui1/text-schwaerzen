@@ -884,8 +884,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "Versuch ${{ github.run_attempt }}: »bauen« endete mit ${{ needs.bauen.result }}."
-          echo "Die gescheiterten Aufträge werden wiederholt; danach läuft »veroeffentlichen«."
+          echo "Versuch ${{ github.run_attempt }}: gescheitert (${{ needs.bauen.result }})"
+          # WARTEN, bis der Lauf abgeschlossen ist (1.12.2026): »gh run rerun« verweigert
+          # mit »cannot be rerun; This workflow is already running«, solange noch ein
+          # Auftrag offen ist — der Nachlauf selbst war der letzte offene.
+          for i in $(seq 1 80); do
+            stand=$(gh run view "${{ github.run_id }}" --repo "${{ github.repository }}" \
+                      --json status --jq .status)
+            [ "$stand" = "completed" ] && break
+            sleep 15
+          done
+          echo "Lauf ist $stand — jetzt wiederholen"
           gh run rerun "${{ github.run_id }}" --failed --repo "${{ github.repository }}"
 
   # Eine Veröffentlichung, wenn ein Kennzeichen (Tag v*) gesetzt ist.

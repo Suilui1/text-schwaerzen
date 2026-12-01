@@ -55,7 +55,36 @@ class VerwischenFoto {
         // Eigenes dreiseitiges PDF im Cache: keine Rechte am fremden Ordner nötig
         // (die Datei unter /sdcard/Download gehört media_rw und ist für die App nicht
         // lesbar — daran scheiterte der erste Versuch).
-        val pdf = File(kontext.cacheDir, "verwisch-probe.pdf")
+        // Sein echtes PDF (38 Seiten, Scan) liegt als Anlage IM Test — Gradle
+        // deinstalliert die App vor jedem Lauf und löscht dabei ihren Ordner, deshalb
+        // kann die Datei nicht im App-Verzeichnis liegen.
+        val geliehen = File(kontext.cacheDir, "gritzner.pdf")
+        if (!geliehen.exists() || geliehen.length() < 100_000) {
+            try {
+                // Die Anlage liegt im TEST-Paket, nicht in der App — deshalb der Kontext
+                // der Instrumentierung (1.12.2026: der erste Versuch las die App-Anlagen
+                // und fand nichts, der Editor zeigte das selbst gebaute PDF).
+                InstrumentationRegistry.getInstrumentation().context.assets
+                    .open("gritzner.pdf").use { quelle ->
+                    geliehen.outputStream().use { ziel -> quelle.copyTo(ziel) }
+                }
+            } catch (fehler: Exception) {
+                println("Anlage nicht lesbar: $fehler")
+            }
+        }
+        val pdf = if (geliehen.canRead() && geliehen.length() > 100_000) {
+            println("PDF: ${geliehen.absolutePath} (${geliehen.length()} Bytes)")
+            geliehen
+        } else {
+            File(kontext.cacheDir, "verwisch-probe.pdf")
+        }
+        if (pdf == geliehen) {
+            // Eine Seite vorblättern (Seite 2 von 38), wie in Julius' Bild
+            Thread.sleep(1500)
+            geraet.findObject(androidx.test.uiautomator.By.textContains("▶"))?.click()
+            Thread.sleep(2500)
+            foto("seite2")
+        } else {
         val dokument = android.graphics.pdf.PdfDocument()
         for (nummer in 1..3) {
             val seite = dokument.startPage(
@@ -82,6 +111,7 @@ class VerwischenFoto {
         pdf.outputStream().use { dokument.writeTo(it) }
         dokument.close()
         println("PDF gebaut: ${pdf.absolutePath} (${pdf.length()} Bytes)")
+        }
         val absicht = android.content.Intent()
             .setClassName(kontext, "$paket.MarkierActivity")
             .putExtra("datei", pdf.absolutePath)
@@ -99,8 +129,16 @@ class VerwischenFoto {
         foto("editor-offen")
 
         // Werkzeug Verwischen wählen
-        val werkzeug = geraet.wait(Until.findObject(By.textContains("Verwischen")), 8000)
+        var werkzeug = geraet.findObject(By.textContains("Verwischen"))
             ?: geraet.findObject(By.textContains("Blur"))
+        var versuche = 0
+        while (werkzeug == null && versuche < 5) {
+            geraet.swipe(950, 160, 120, 160, 15)     // Leiste nach links rollen
+            geraet.waitForIdle()
+            werkzeug = geraet.findObject(By.textContains("Verwischen"))
+                ?: geraet.findObject(By.textContains("Blur"))
+            versuche++
+        }
         assertNotNull("Werkzeug Verwischen nicht gefunden", werkzeug)
         werkzeug.click()
         geraet.waitForIdle()
