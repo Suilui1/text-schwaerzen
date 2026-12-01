@@ -90,6 +90,16 @@ def main() -> int:
             if e.seite != 2:
                 fehler.append("Blättern bis zur letzten Seite: Seite %d statt 2" % e.seite)
 
+            # Suchen: »Mustermann« steht auf Seite 1 und 3
+            e.suchfeld.setze("Mustermann")
+            e.suchen()
+            f.update()
+            treffer = [i + 1 for i, formen in enumerate(e.dokument.formen)
+                       if any(x.art == "kasten" for x in formen)]
+            if treffer != [1, 3]:
+                fehler.append("Suchen setzt Kästen auf Seite %r statt [1, 3]" % (treffer,))
+
+            # Ein Wort, das es nicht gibt: keine Kästen, aber auch kein Absturz
             # ZEICHNEN AUF JEDER SEITE (1.12.2026): Julius — »bei mehrseitigem pdf lässt
             # sich nur eine seite bearbeiten, folgeseiten nicht«. Ursache war ein
             # IndexError beim Blättern (die Auswahl der alten Seite blieb stehen).
@@ -114,16 +124,6 @@ def main() -> int:
             else:
                 print("  ok    Zeichnen auf allen drei Seiten (%r)" % (gezeichnet,))
 
-            # Suchen: »Mustermann« steht auf Seite 1 und 3
-            e.suchfeld.setze("Mustermann")
-            e.suchen()
-            f.update()
-            treffer = [i + 1 for i, formen in enumerate(e.dokument.formen)
-                       if any(x.art == "kasten" for x in formen)]
-            if treffer != [1, 3]:
-                fehler.append("Suchen setzt Kästen auf Seite %r statt [1, 3]" % (treffer,))
-
-            # Ein Wort, das es nicht gibt: keine Kästen, aber auch kein Absturz
             e.suchfeld.setze("gibtesnicht")
             e.suchen()
             f.update()
