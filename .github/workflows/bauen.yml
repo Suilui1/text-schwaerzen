@@ -866,9 +866,13 @@ jobs:
   # echter Fehler keine endlose Schleife erzeugt (run_attempt 1, 2 → 3 = Schluß).
   nachlauf:
     needs: [bauen]
+    # !success() statt == 'failure'/'cancelled' (1.12.2026 gemessen): Bei einem
+    # MATRIX-Auftrag meldet GitHub für die Gesamtheit nicht zuverlässig »cancelled«, wenn
+    # nur ein Zweig aus der Warteschlange fliegt — der Nachlauf wurde deshalb
+    # übersprungen, obwohl macOS abgebrochen war. !success() deckt beides ab.
     if: >-
       always()
-      && (needs.bauen.result == 'failure' || needs.bauen.result == 'cancelled')
+      && !success()
       && github.run_attempt < 3
       && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
