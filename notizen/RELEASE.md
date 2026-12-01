@@ -1,3 +1,29 @@
+# Text schwärzen Plus 2.10.33
+
+## Was 2.10.33 ändert — ein Name für das Ergebnis
+
+Julius sah in Androids »Letzte Dateien« Namen wie **»android-probe-geschwaerzt (2)«**.
+Die Rechner-Fassungen hängen **»-bearbeitet«** an — auf allen drei Systemen nachgemessen:
+
+```
+macOS   → /tmp/suffix-bearbeitet.txt
+Ubuntu  → ~/dsh-test/suffix-bearbeitet.txt
+Windows → C:\Users\julius\dsh-test\suffix-bearbeitet.txt
+```
+
+Android schrieb `$quellName-geschwaerzt.txt` (TextVerarbeitung.kt). Jetzt ebenfalls
+»-bearbeitet«; am Gerät bestätigt: neue Datei **`probe33-bearbeitet.txt`**. Die Vorgabe
+»Speichern unter…« heißt entsprechend `bearbeitet.txt`. Alte Namen mit »-geschwaerzt«
+gelten in der Rechner-Fassung weiter als bearbeitet (Rückwärtsgang).
+
+## Android-Prüfweg
+
+Jede Phase und jede der acht Sprachen startet die App neu. Damit ist der Ausgangspunkt
+derselbe. **Offen und ungeprüft** bleiben Stempel, Verwischen, Rückgängig, Verschieben,
+Drehen und die Anzeige der acht Sprachen — der bildschirmgesteuerte Ablauf verliert dort
+den Zustand. Der richtige Weg ist ein Instrumententest (UIAutomator), nicht das Raten
+von Bildpunkten.
+
 # Text schwärzen Plus 2.10.32
 
 ## Was 2.10.32 ändert — Umlaute in Android
