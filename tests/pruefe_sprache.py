@@ -46,6 +46,23 @@ def pruefe(ok: bool, was: str) -> bool:
 
 
 
+
+def sichtbar(fenster) -> bool:
+    """Ist das Fenster wirklich auf einem Bildschirm angeordnet?
+
+    Anlaß 1.12.2026: Über SSH läuft Windows in der Dienstsitzung — dort sind Tk-Fenster
+    nicht angeordnet, alle Maße sind 0. Die Prüfungen meldeten dann »zusammengedrückt« und
+    »Beschriftung bei 0«, obwohl die App in Ordnung war (im angemeldeten Desktop
+    nachgemessen: 0 von 10 Elementen gedrückt). Maße werden deshalb nur geprüft, wenn das
+    Fenster sichtbar ist.
+    """
+    try:
+        if not fenster.winfo_ismapped():
+            return False
+        return fenster.winfo_width() > 50 and fenster.winfo_height() > 50
+    except Exception:
+        return False
+
 def fertig_zeichnen(fenster, runden: int = 8) -> None:
     """Wartet, bis Tk die Anordnung wirklich gerechnet hat.
 
@@ -152,9 +169,12 @@ def main() -> int:
             return treffer[0] if treffer else -1
 
         links, rechts = stelle("Langue"), stelle("Français")
-        pruefe(0 <= links < rechts,
+        if not sichtbar(app.wurzel):
+            print("  übersprungen: Fenster nicht sichtbar (Windows über SSH) — Maße sind 0")
+        else:
+            pruefe(0 <= links < rechts,
                "Beschriftung steht links vom Feld (Langue %d < Français %d)"
-               % (links, rechts))
+                   % (links, rechts))
 
         # UMSCHALTEN IM LAUFENDEN FENSTER (30.11.2026). Die erste Fassung startete das
         # Programm dafür neu und scheiterte im Paket (sys.executable zeigt in den

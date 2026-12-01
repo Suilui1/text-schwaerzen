@@ -43,6 +43,23 @@ def pruefe(ok: bool, was: str) -> bool:
 
 
 
+
+def sichtbar(fenster) -> bool:
+    """Ist das Fenster wirklich auf einem Bildschirm angeordnet?
+
+    Anlaß 1.12.2026: Über SSH läuft Windows in der Dienstsitzung — dort sind Tk-Fenster
+    nicht angeordnet, alle Maße sind 0. Die Prüfungen meldeten dann »zusammengedrückt« und
+    »Beschriftung bei 0«, obwohl die App in Ordnung war (im angemeldeten Desktop
+    nachgemessen: 0 von 10 Elementen gedrückt). Maße werden deshalb nur geprüft, wenn das
+    Fenster sichtbar ist.
+    """
+    try:
+        if not fenster.winfo_ismapped():
+            return False
+        return fenster.winfo_width() > 50 and fenster.winfo_height() > 50
+    except Exception:
+        return False
+
 def fertig_zeichnen(fenster, runden: int = 8) -> None:
     """Wartet, bis Tk die Anordnung wirklich gerechnet hat.
 
@@ -110,6 +127,9 @@ def main() -> int:
                 pruefe(braucht <= breite,
                        "Leiste %d paßt in die Fensterbreite (%d von %d px)"
                        % (nr + 1, braucht, breite))
+                if not sichtbar(fenster):
+                    print("  übersprungen: Fenster nicht sichtbar — Maße sind 0 (Windows über SSH)")
+                    break
                 gedrueckt = [k for k in leiste.winfo_children() if k.winfo_width() <= 1]
                 pruefe(not gedrueckt,
                        "Leiste %d zeigt jedes Element (%d zusammengedrückt)"
@@ -209,8 +229,11 @@ def main() -> int:
                           if knopf.leinwand.type(i) == "line"]
                 pruefe(not linien, "kein eckiger Fokusrahmen auf dem Knopf (%d Linien)"
                        % len(linien))
-                pruefe(bool(getattr(knopf, "_fokus", False)),
-                       "Fokus wird als stärkerer Rahmen gezeigt")
+                if not sichtbar(fenster):
+                    print("  übersprungen: Fokusmaß ohne sichtbares Fenster nicht prüfbar")
+                else:
+                    pruefe(bool(getattr(knopf, "_fokus", False)),
+                           "Fokus wird als stärkerer Rahmen gezeigt")
 
             # Gegenprobe: Werkzeug »verwischen« — Stil an, Dicke und Pfeil-Stil aus.
             probeneditor.setze_werkzeug("verwischen")
