@@ -29,7 +29,7 @@ class RechtschreibungTest {
     fun deutscheTafelOhneErsatzschreibweise() {
         val treffer = mutableListOf<String>()
         for (text in Texte.texteJeSprache()["de"].orEmpty().values) {
-            for wort in verdacht {
+            for (wort in verdacht) {
                 if (text.contains(wort)) treffer.add(text)
             }
         }
