@@ -29,6 +29,16 @@ import textschwaerzen.gui as gui
 from textschwaerzen import gestaltung as g
 
 
+
+# Windows-Python schreibt sonst cp1252 und bricht bei „→" oder „≥" ab (1.12.2026:
+# auf Julius' Rechner gemessen — die Prüfung meldete dann FEHLER, obwohl die App in
+# Ordnung war). Ausgabe deshalb auf UTF-8 stellen, egal auf welchem System.
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 def knopf_text(widget) -> str:
     try:
         return str(widget.cget("text"))

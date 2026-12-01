@@ -24,6 +24,16 @@ WURZEL = Path(__file__).resolve().parents[1]
 befunde: list[str] = []
 
 
+
+# Windows-Python schreibt sonst cp1252 und bricht bei „→" oder „≥" ab (1.12.2026:
+# auf Julius' Rechner gemessen — die Prüfung meldete dann FEHLER, obwohl die App in
+# Ordnung war). Ausgabe deshalb auf UTF-8 stellen, egal auf welchem System.
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 def pruefe(ok: bool, was: str) -> None:
     print("  %-5s %s" % ("ok" if ok else "FEHLT", was))
     if not ok:
