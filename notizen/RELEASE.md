@@ -1,3 +1,20 @@
+# Text schwärzen Plus 2.10.36
+
+## Was 2.10.36 ändert — „Ja" und „Nein", nicht „Yes" und „No"
+
+Julius schickte das Bildschirmfoto der Update-Rückfrage: in einer deutschen Oberfläche
+standen dort **„No"** und **„Yes"**. Ursache: `messagebox` beschriftet seine Knöpfe in der
+Sprache des **Systems**, nicht der App — dieselbe Fehlerklasse wie beim Schließen-Dialog.
+
+Jetzt haben **alle** Rückfragen eigene Knöpfe aus dem Sprachkatalog: Ja/Nein (deutsch),
+Yes/No (englisch), Oui/Non, Sí/No, Sì/No, Sim/Não, はい/いいえ, 是/否. Betroffen waren drei
+Stellen: Update-Prüfung (zwei Wege) und Löschen einer Ergebnisdatei (zwei Wege).
+
+**Riegel:** `tests/pruefe_systemsprache.py` durchsucht alle Quelldateien nach
+`messagebox.askyesno/askokcancel/askretrycancel/askquestion` und schlägt an — mit
+Gegenprobe, damit die Prüfung nicht selbst blind ist. Gemessen: 0 Funde, und mit einer
+absichtlich eingebauten Sünde 1 Fund (`editor.py:815`), danach wieder 0.
+
 # Text schwärzen Plus 2.10.35
 
 ## Was 2.10.35 ändert — mehrseitige PDFs

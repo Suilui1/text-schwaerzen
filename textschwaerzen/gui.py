@@ -28,6 +28,8 @@ SPRACHNAMEN = {
 
 TEXTE = {
     "de": {
+    "k_ja": "Ja",
+    "k_nein": "Nein",
     "update_holt": "Neue Fassung %s wird geholt …",
     "update_fertig": "Fertig. Die neue Fassung liegt in: %s",
     "update_ordner": "Ordner zeigen",
@@ -95,6 +97,8 @@ TEXTE = {
     "k_beenden": "Beenden"
 },
     "en": {
+    "k_ja": "Yes",
+    "k_nein": "No",
     "update_holt": "Fetching version %s …",
     "update_fertig": "Done. The new version is in: %s",
     "update_ordner": "Show folder",
@@ -165,6 +169,8 @@ TEXTE = {
 }
 
 TEXTE["fr"] = {
+    "k_ja": "Oui",
+    "k_nein": "Non",
     "update_holt": "Téléchargement de la version %s …",
     "update_fertig": "Terminé. La nouvelle version est dans : %s",
     "update_ordner": "Afficher le dossier",
@@ -233,6 +239,8 @@ TEXTE["fr"] = {
 }
 
 TEXTE["es"] = {
+    "k_ja": "Sí",
+    "k_nein": "No",
     "update_holt": "Descargando la versión %s …",
     "update_fertig": "Listo. La nueva versión está en: %s",
     "update_ordner": "Mostrar carpeta",
@@ -301,6 +309,8 @@ TEXTE["es"] = {
 }
 
 TEXTE["zh"] = {
+    "k_ja": "是",
+    "k_nein": "否",
     "update_holt": "正在获取新版本 %s …",
     "update_fertig": "完成。新版本位于：%s",
     "update_ordner": "显示文件夹",
@@ -369,6 +379,8 @@ TEXTE["zh"] = {
 }
 
 TEXTE["it"] = {
+    "k_ja": "Sì",
+    "k_nein": "No",
     "update_holt": "Scaricamento della versione %s …",
     "update_fertig": "Fatto. La nuova versione è in: %s",
     "update_ordner": "Mostra cartella",
@@ -437,6 +449,8 @@ TEXTE["it"] = {
 }
 
 TEXTE["pt"] = {
+    "k_ja": "Sim",
+    "k_nein": "Não",
     "update_holt": "Baixando a versão %s …",
     "update_fertig": "Pronto. A nova versão está em: %s",
     "update_ordner": "Mostrar pasta",
@@ -505,6 +519,8 @@ TEXTE["pt"] = {
 }
 
 TEXTE["ja"] = {
+    "k_ja": "はい",
+    "k_nein": "いいえ",
     "update_holt": "新しいバージョン %s を取得しています …",
     "update_fertig": "完了。新しいバージョンはこちら: %s",
     "update_ordner": "フォルダーを表示",
@@ -1184,14 +1200,16 @@ class App:
         neueste, grund = update_abfrage()
         if not neueste:
             # Grund nennen UND den Ausweg anbieten: die Seite geht auch ohne Abfrage.
-            frage = messagebox.askyesno(
+            frage = self.frage_knopf(
                 self.t.get("update_titel", "Update-Prüfung"),
-                self.t.get("update_unbekannt",
+                [("ja", self.t.get("k_ja", "Ja")),
+                 ("nein", self.t.get("k_nein", "Nein"))],
+                text=self.t.get("update_unbekannt",
                            "Die Abfrage bei GitHub ist gescheitert.")
                 + "\n\n" + self.t.get("update_grund", "Grund") + ": " + grund
                 + "\n\n" + self.t.get("update_browser_frage",
                                         "Trotzdem die Veröffentlichungsseite im Browser öffnen?"))
-            if frage:
+            if frage == "ja":
                 webbrowser.open("https://github.com/Suilui1/text-schwaerzen/releases")
             return
         if neueste == __kennung__:
@@ -1208,10 +1226,12 @@ class App:
         # mißverständlich: der Knopf öffnet die Veröffentlichungsseite im Browser.
         antwort = self.frage_knopf(
             self.t.get("update_titel", "Update-Prüfung"),
-            [("oeffnen", self.t.get("update_browser", "Seite im Browser")),
-             ("spaeter", self.t.get("k_abbrechen", "Abbrechen"))],
-            text=frage_text % (neueste, __kennung__))
-        if antwort == "oeffnen":
+            [("ja", self.t.get("k_ja", "Ja")),
+             ("nein", self.t.get("k_nein", "Nein"))],
+            text=frage_text % (neueste, __kennung__)
+                 + "\n\n" + self.t.get("update_browser_frage",
+                                        "Veröffentlichungsseite im Browser öffnen?"))
+        if antwort == "ja":
             webbrowser.open("https://github.com/Suilui1/text-schwaerzen/releases")
 
     def groesse_nachziehen(self) -> None:
@@ -1331,10 +1351,12 @@ class App:
         """Löscht ein ERGEBNIS samt Merkeintrag. Originale kommen hier nie an."""
         if not ist_ergebnis(datei):
             return
-        if not messagebox.askyesno(self.t.get("k_loeschen", "Löschen"),
-                                   "%s\n\n%s" % (datei,
-                                                  self.t.get("loeschen_frage",
-                                                             "Endgültig entfernen?"))):
+        if self.frage_knopf(
+                self.t.get("k_loeschen", "Löschen"),
+                [("ja", self.t.get("k_ja", "Ja")),
+                 ("nein", self.t.get("k_nein", "Nein"))],
+                text="%s\n\n%s" % (datei, self.t.get("loeschen_frage",
+                                                      "Endgültig entfernen?"))) != "ja":
             return
         try:
             datei.unlink()
@@ -1460,10 +1482,12 @@ class App:
             messagebox.showinfo(self.t.get("k_oeffnen", "Öffnen"), str(datei))
 
     def loesche_datei(self, datei: Path, zeile) -> None:
-        if not messagebox.askyesno(self.t.get("k_loeschen", "Löschen"),
-                                   "%s\n\n%s" % (datei.name,
-                                                  self.t.get("loeschen_frage",
-                                                             "Endgültig entfernen?"))):
+        if self.frage_knopf(
+                self.t.get("k_loeschen", "Löschen"),
+                [("ja", self.t.get("k_ja", "Ja")),
+                 ("nein", self.t.get("k_nein", "Nein"))],
+                text="%s\n\n%s" % (datei.name, self.t.get("loeschen_frage",
+                                                           "Endgültig entfernen?"))) != "ja":
             return
         try:
             datei.unlink()
