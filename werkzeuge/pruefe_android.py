@@ -77,6 +77,22 @@ def finde(elemente: list[dict], *worte: str) -> dict | None:
     return None
 
 
+def finde_genau(elemente: list[dict], name: str) -> dict | None:
+    """Eintrag mit GENAU diesem Namen (ohne Endungsvarianten).
+
+    Anlaß 1.12.2026: Im Ordner Downloads liegen Quelle und bearbeitete Fassung
+    (»a4.pdf« und »a4-bearbeitet.pdf«). Die Teilstringsuche griff die bearbeitete Datei —
+    die Rückfrage blieb aus und der Test meldete einen Fehler, den es nicht gab.
+    """
+    for eintrag in elemente:
+        if eintrag["text"].strip().lower() == name.lower():
+            return eintrag
+    for eintrag in elemente:
+        if eintrag["text"].strip().lower().startswith(name.lower()):
+            return eintrag
+    return None
+
+
 def tippe(element: dict | None) -> bool:
     """Tippt auf ein Element; ohne Element wird nichts getan (und das gemeldet)."""
     if element is None:
@@ -288,7 +304,7 @@ class Pruefung:
             time.sleep(1.2)
             tippe(finde(ui(), "Downloads"))
             time.sleep(2)
-        pdf = finde(ui(), "a4", ".pdf")
+        pdf = finde_genau(ui(), "a4.pdf")
         if pdf is None:
             self.pruefe(False, "PDF in Downloads gefunden")
             return
@@ -362,6 +378,138 @@ class Pruefung:
         adb("shell", "input", "tap", "180", "2274")   # Rückgängig
         time.sleep(0.8)
 
+    def textdatei(self) -> None:
+        """TXT importieren, schwärzen und das ERGEBNIS im Dateiinhalt prüfen."""
+        print("\n7b) Textdatei: importieren, schwärzen, Inhalt prüfen")
+        self.heim()
+        probe = Path("/tmp/android-probe.txt")
+        probe.write_text("Beispiel Handel GmbH\n"
+                         "Ansprechpartner: Erika Mustermann\n"
+                         "Musterweg 1, 12345 Musterstadt\n"
+                         "Telefon 0123 456789\n", encoding="utf-8")
+        adb("push", str(probe), "/sdcard/Download/android-probe.txt", warten=False)
+        adb("shell", "am", "broadcast", "-a",
+            "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+            "-d", "file:///sdcard/Download/android-probe.txt", warten=False)
+        time.sleep(1)
+
+        if not tippe(finde(ui(), "Datei wählen")):
+            self.pruefe(False, "Dateiauswahl erreichbar")
+            return
+        time.sleep(2.5)
+        # in den Ordner Downloads wechseln
+        wurzel = finde(ui(), "Show roots", "Ordner", "Open from")
+        if wurzel:
+            tippe(wurzel)
+            time.sleep(1.5)
+            tippe(finde_genau(ui(), "Downloads"))
+            time.sleep(2.5)
+        datei = finde_genau(ui(), "android-probe.txt")
+        if datei is None:
+            self.pruefe(False, "Textdatei im Wähler gefunden")
+            return
+        tippe(datei)
+        time.sleep(3)
+        self.pruefe(finde(ui(), "Alles") is not None,
+                    "Rückfrage für Textdatei erscheint")
+        tippe(finde(ui(), "Alles"))
+        time.sleep(6)
+        meldung = ui()
+        text = " ".join(e["text"] for e in meldung)
+        self.pruefe("zeile" in text.lower() or "geschw" in text.lower(),
+                    "Meldung nennt geschwärzte Zeilen", text[:70])
+        schuss("10-text-fertig")
+        zurueck()
+
+    def werkzeuge_zeichnen(self) -> None:
+        """Pfeil, Stempel, Text, Verwischen: zeichnen und Bildpunkte vergleichen."""
+        print("\n8b) Editor: Pfeil, Stempel, Text, Verwischen zeichnen")
+        self.heim()
+        if not tippe(finde(ui(), "Ergebnisse")):
+            self.pruefe(False, "»Ergebnisse« erreichbar")
+            return
+        time.sleep(1.5)
+        liste = ui()
+        eintrag = next((e for e in liste
+                        if "bearbeitet" in e["text"].lower() or "a4" in e["text"].lower()), None)
+        if eintrag is None:
+            self.pruefe(False, "Ergebnis zum Öffnen vorhanden")
+            return
+        tippe(eintrag)
+        time.sleep(1.2)
+        tippe(finde(ui(), "Öffnen"))
+        time.sleep(6)
+
+        basis = schuss("11-editor-leer")
+        roh_vorher = basis.read_bytes()
+
+        # PFEIL: Das Werkzeug öffnet ZUERST seinen Einstell-Dialog (Richtung, Dicke,
+        # Farbe) — erst nach »OK« zeichnet ein Zug. Anlaß 1.12.2026: ohne diesen Klick
+        # landete der Zug im Dialog, und die Prüfung meldete »Pfeil nicht gezeichnet«.
+        tippe(finde(ui(), "Pfeil"))
+        time.sleep(1.5)
+        ok = finde(ui(), "OK")
+        if ok is not None:
+            tippe(ok)
+            time.sleep(1.0)
+        adb("shell", "input", "swipe", "250", "1000", "800", "1300", "700")
+        time.sleep(1.8)
+        pfeil = schuss("11-pfeil")
+        self.pruefe(pfeil.read_bytes() != roh_vorher, "Pfeil gezeichnet (Bild verändert)")
+
+        # STEMPEL
+        elemente = ui()
+        stempel = finde(elemente, "Stempel")
+        if stempel is not None:
+            tippe(stempel)
+            time.sleep(1.2)
+            ok = finde(ui(), "OK")
+            if ok:
+                tippe(ok)
+            adb("shell", "input", "swipe", "300", "1500", "700", "1650", "600")
+            time.sleep(1.5)
+            nachher = schuss("11-stempel")
+            self.pruefe(nachher.read_bytes() != pfeil.read_bytes(),
+                        "Stempel gesetzt (Bild verändert)")
+
+        # TEXT
+        elemente = ui()
+        text_werkzeug = finde(elemente, "Text")
+        if text_werkzeug is not None:
+            tippe(text_werkzeug)
+            time.sleep(1.2)
+            ok = finde(ui(), "OK")
+            if ok:
+                tippe(ok)
+            adb("shell", "input", "swipe", "300", "1700", "700", "1850", "600")
+            time.sleep(1.5)
+            nachher = schuss("11-text")
+            self.pruefe(nachher.read_bytes() != pfeil.read_bytes(), "Text gesetzt")
+
+        # VERWISCHEN
+        elemente = ui()
+        verwischen = finde(elemente, "Verwischen")
+        if verwischen is not None:
+            tippe(verwischen)
+            time.sleep(1.2)
+            adb("shell", "input", "swipe", "300", "1150", "760", "1250", "600")
+            time.sleep(2.0)
+            nachher = schuss("11-verwischen")
+            self.pruefe(nachher.read_bytes() != pfeil.read_bytes(),
+                        "Verwischen wirkt (Bild verändert)")
+
+        # RÜCKGÄNGIG: erst noch einen Kasten zeichnen (Schwärzen), dann zurücknehmen —
+        # so ist sicher etwas zu entfernen (1.12.2026: vorher lief es ins Leere).
+        tippe(finde(ui(), "Schwärzen"))
+        time.sleep(1.2)
+        adb("shell", "input", "swipe", "300", "1900", "700", "2050", "600")
+        time.sleep(1.5)
+        vorher = schuss("12-vor-rueckgaengig")
+        tippe(finde(ui(), "Rückgängig"))
+        time.sleep(1.8)
+        nachher = schuss("12-nach-rueckgaengig")
+        self.pruefe(nachher.read_bytes() != vorher.read_bytes(), "Rückgängig wirkt")
+
     def laufen(self) -> int:
         self.starte()
         self.startfenster()
@@ -372,6 +520,8 @@ class Pruefung:
         self.ergebnisse()
         self.pdf_weg()
         self.editor()
+        self.textdatei()
+        self.werkzeuge_zeichnen()
 
         print("\n%d Prüfungen, %d Befunde" % (self.schritte, len(self.befunde)))
         for befund in self.befunde:
