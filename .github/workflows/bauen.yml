@@ -353,6 +353,23 @@ jobs:
             Text-schwaerzen-Plus-linux.deb
           retention-days: 1
 
+      - name: Windows-Paket wirklich laufen lassen
+        if: matrix.system == 'windows'
+        shell: powershell
+        # Anlaß 1.12.2026: Bis hierher wurde das Windows-Paket im Bau NIE gestartet —
+        # es galt als „gebaut". Ein Lauf auf Julius' Rechner zeigte dann, daß die
+        # Automatik nichts schwärzte. Jetzt läuft es und wird gemessen.
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = (Get-ChildItem "dist" -Filter *.exe | Select-Object -First 1).FullName
+          Write-Host "Prüflauf mit: $exe"
+          & $exe --bild vorlage\test.png --modus alles --aus "$env:TEMP\win-alles.png"
+          if ($LASTEXITCODE -ne 0) { throw "Lauf gescheitert (Rückgabe $LASTEXITCODE)" }
+          if (-not (Test-Path "$env:TEMP\win-alles.png")) { throw "keine Ergebnisdatei" }
+          python tools/pruefe_schwaerzung.py vorlage\test.png "$env:TEMP\win-alles.png" --mindest 5000
+          if ($LASTEXITCODE -ne 0) { throw "Es wurde nichts geschwärzt (Windows)" }
+          Write-Host "Windows: Schwärzung nachgewiesen"
+
       - name: macOS-App kennzeichnen (Fassung und Buendelkennung)
         if: matrix.system == 'macos'
         # Im Buendel stand 0.0.0 und die Kennung »Text-schwaerzen« (PyInstaller-Vorgabe).
@@ -443,6 +460,11 @@ jobs:
           ./dist/Text-schwaerzen-Plus --pdf vorlage/pdf/a4-11pt.pdf --modus gezielt \
             --aus /tmp/pruef.pdf --bericht /tmp/linux-pdf.txt || true
           cat /tmp/linux-pdf.txt || true
+          echo "=== WIRKLICH GESCHWÄRZT? (Vergleich der Bildpunkte) ==="
+          # Anlaß 1.12.2026: Im Mac-Bündel schwärzte die Automatik NICHTS, meldete aber
+          # »nichts Sensibles gefunden«. Die Prüfung druckte nur und verglich nie —
+          # deshalb blieb es unbemerkt. Jetzt bricht der Bau ab, wenn nichts geschwärzt ist.
+          python3 tools/pruefe_schwaerzung.py vorlage/test.png /tmp/pruef-alles.png --mindest 5000
           echo "=== Dateien ==="
           ls -l /tmp/pruef-gezielt.png /tmp/pruef-alles.png /tmp/pruef.pdf 2>/dev/null || true
           echo "=== Fassung der Erkennung ==="

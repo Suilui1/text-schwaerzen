@@ -92,7 +92,15 @@ def erkenne_worte(bildpfad: Path | str, sprache: str = "deu", psm: int = 3) -> l
         capture_output=True,
     )
     if lauf.returncode != 0:
-        return []
+        # NICHT STILL LEER ZURÜCKGEBEN (1.12.2026). Genau das war der Fehler: Im
+        # Mac-Bündel fand Tesseract seine Sprachdatei nicht, das Programm schwärzte
+        # NICHTS und meldete trotzdem »nichts Sensibles gefunden« — im Fenster ohne
+        # Konsole war kein Wort davon zu sehen. Jetzt wird der Grund gemeldet.
+        meldung = lauf.stderr.decode("utf-8", errors="replace").strip()
+        raise TesseractFehlt(
+            "Die Texterkennung ist gescheitert (Tesseract, Rückgabe %d).\n%s"
+            % (lauf.returncode, meldung[:400] or "(keine Meldung von Tesseract)")
+        )
     # Tesseract schreibt bei Fehlern auch Bilddaten nach stderr — deshalb Bytes lesen und
     # mit errors="replace" entschlüsseln (am 24.11.2026 gab es hier einen UnicodeDecodeError).
     ausgabe = lauf.stdout.decode("utf-8", errors="replace")
