@@ -1,3 +1,15 @@
+# Text schwärzen Plus 2.10.39
+
+## Was 2.10.39 ändert — die Wortliste füllt den Dialog
+
+Beim Bauen der Beispielbilder für die Website fiel es auf: Die Liste der erkannten Wörter
+stand als schmaler Streifen am linken Rand, obwohl daneben Platz war. Ursache: Das Fenster
+im Canvas behielt seine Wunschbreite. Jetzt folgt die Liste der Breite der Leinwand —
+Kästchen und Wort sind auf einen Blick zu lesen.
+
+Dazu die neuen Beispielbilder der Website (aus der laufenden App aufgenommen):
+Suchen im PDF mit Treffern auf mehreren Seiten und die Wortauswahl mit Kästchen.
+
 # Text schwärzen Plus 2.10.38
 
 ## Was 2.10.38 ändert — Autor und Lizenz standen nirgends

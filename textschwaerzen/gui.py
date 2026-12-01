@@ -1686,7 +1686,13 @@ class App:
         rollbalken.pack(side="right", fill="y", padx=(0, 16))
         leinwand.configure(yscrollcommand=rollbalken.set)
         innen = ttk.Frame(leinwand)
-        leinwand.create_window((0, 0), window=innen, anchor="nw")
+        # BREITE MITNEHMEN (1.12.2026): Die Wortliste blieb ein schmaler Streifen links,
+        # weil das Fenster im Canvas seine Wunschbreite behielt. Julius' Wunsch »Kästchen«
+        # soll die Fläche füllen — jetzt folgt die Liste der Breite der Leinwand.
+        fenster_id = leinwand.create_window((0, 0), window=innen, anchor="nw")
+        leinwand.bind("<Configure>",
+                      lambda ereignis: leinwand.itemconfigure(fenster_id,
+                                                              width=ereignis.width))
 
         kaestchen: list[tuple[tk.BooleanVar, str]] = []
         for text, anzahl in sorted(zaehler.items(), key=lambda p: (-p[1], p[0])):
