@@ -366,8 +366,13 @@ jobs:
           # genau das war der Fund, den die neue Messung sichtbar gemacht hat.
           $exe = (Get-ChildItem "paket" -Filter *.exe | Select-Object -First 1).FullName
           Write-Host "Prüflauf mit: $exe"
-          & $exe --bild vorlage\test.png --modus alles --aus "$env:TEMP\win-alles.png"
-          if ($LASTEXITCODE -ne 0) { throw "Lauf gescheitert (Rückgabe $LASTEXITCODE)" }
+          # Start-Process -Wait statt »&«: Die App ist ein FENSTER-Programm, PowerShell
+          # wartet darauf nicht und $LASTEXITCODE bleibt leer — der Lauf galt dann als
+          # gescheitert, obwohl er funktionierte (gemessen 1.12.2026: »geschwärzt: alles 4«
+          # stand schon im Protokoll, während die Prüfung abbrach).
+          $p = Start-Process -FilePath $exe -Wait -PassThru -NoNewWindow -ArgumentList @(
+            "--bild", "vorlage\test.png", "--modus", "alles", "--aus", "$env:TEMP\win-alles.png")
+          if ($p.ExitCode -ne 0) { throw "Lauf gescheitert (Rückgabe $($p.ExitCode))" }
           if (-not (Test-Path "$env:TEMP\win-alles.png")) { throw "keine Ergebnisdatei" }
           python tools/pruefe_schwaerzung.py vorlage\test.png "$env:TEMP\win-alles.png" --mindest 5000
           if ($LASTEXITCODE -ne 0) { throw "Es wurde nichts geschwärzt (Windows)" }
