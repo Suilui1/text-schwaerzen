@@ -388,10 +388,16 @@ class MainActivity : AppCompatActivity() {
                             Regeln.bezeichnung(it.key) + " " + it.value
                         }
                         val text = ergebnis.zeilen.toString() + " Zeilen, " +
-                            ergebnis.geschwaerzt + " geschwaerzt\n" + teile +
-                            (ergebnis.datei?.let { "\n\n" + Texte.t("gespeichert") + ": " + it } ?: "")
+                            ergebnis.geschwaerzt + " geschwärzt\n" + teile +
+                            // LESBAR statt content://… (1.12.2026, Julius: «Gespeichert:
+                            // content://media/external/downloads/1000000041»). Die rohe
+                            // Inhaltsadresse sagt niemandem etwas — jetzt der Dateiname.
+                            (ergebnis.datei?.let {
+                                "\n\n" + Texte.t("gespeichert") + ": Downloads/" +
+                                    vollerName(it)
+                            } ?: "")
                         bericht.text = text
-                        abschlussDialog("Text geschwaerzt", text)
+                        abschlussDialog("Text geschwärzt", text)
                     }
                 }
             }
@@ -428,9 +434,9 @@ class MainActivity : AppCompatActivity() {
                         letzteDatei = ergebnis.datei
                         letzterTyp = "text/plain"
                         merken(ergebnis.datei ?: uri, name + "-bearbeitet", "text-aus")
-                        val text = ergebnis.geschwaerzt.toString() + " Zeile(n) geschwaerzt"
+                        val text = ergebnis.geschwaerzt.toString() + " Zeile(n) geschwärzt"
                         bericht.text = text
-                        abschlussDialog("Text geschwaerzt", text)
+                        abschlussDialog("Text geschwärzt", text)
                     }
                 }
             }
@@ -478,7 +484,7 @@ class MainActivity : AppCompatActivity() {
                 val gemessen = Schwaeerzung.messen(bild, ergebnis.bild, woerter)
                 "Testbild " + bild.width + "x" + bild.height +
                     "\nZustand: " + erkennung.zustand +
-                    "\nWoerter erkannt: " + woerter.size +
+                    "\nWörter erkannt: " + woerter.size +
                     "\nTreffer: " + ergebnis.zaehler.entries.joinToString(", ") {
                         Regeln.bezeichnung(it.key) + " " + it.value
                     } +
@@ -590,7 +596,7 @@ class MainActivity : AppCompatActivity() {
                     val meldung = if (ergebnis.fehler.isNotEmpty()) "Fehler: " + ergebnis.fehler
                     else ergebnis.seiten.toString() + " Seite(n) bearbeitet"
                     bericht.text = meldung
-                    abschlussDialog("PDF geschwaerzt", meldung)
+                    abschlussDialog("PDF geschwärzt", meldung)
                 }
             }
     }
@@ -636,7 +642,7 @@ class MainActivity : AppCompatActivity() {
                 val meldung = if (ergebnis.fehler.isNotEmpty()) "Fehler: " + ergebnis.fehler
                 else ergebnis.seiten.toString() + " Seite(n) bearbeitet"
                 bericht.text = meldung
-                abschlussDialog("PDF geschwaerzt", meldung)
+                abschlussDialog("PDF geschwärzt", meldung)
             }
         }
     }
@@ -685,9 +691,9 @@ class MainActivity : AppCompatActivity() {
                         else bildAnzeige.setImageDrawable(null)
                     }
                     val meldung = if (ergebnis.fehler.isNotEmpty()) "Fehler: " + ergebnis.fehler
-                    else ergebnis.seiten.toString() + " Seite(n) mit Rahmen geschwaerzt"
+                    else ergebnis.seiten.toString() + " Seite(n) mit Rahmen geschwärzt"
                     bericht.text = meldung
-                    abschlussDialog("PDF geschwaerzt", meldung)
+                    abschlussDialog("PDF geschwärzt", meldung)
                 }
             }
             return
@@ -703,7 +709,7 @@ class MainActivity : AppCompatActivity() {
         bildAnzeige.setImageBitmap(kopie)
         bildWaehlen.isEnabled = true
         // Auch hier sofort speichern und denselben Abschlussdialog zeigen.
-        speichereUndZeige(kopie, "Bereich geschwaerzt")
+        speichereUndZeige(kopie, "Bereich geschwärzt")
     }
 
     private var pdfMitRahmen: android.net.Uri? = null
@@ -812,8 +818,8 @@ class MainActivity : AppCompatActivity() {
                 }
                 bildWaehlen.isEnabled = true
                 bildWaehlen.isEnabled = true
-                abschlussDialog("PDF geschwaerzt", ergebnis.seiten.toString() + " Seite(n), " +
-                                ergebnis.woerter + " Woerter erkannt\n" + teile)
+                abschlussDialog("PDF geschwärzt", ergebnis.seiten.toString() + " Seite(n), " +
+                                ergebnis.woerter + " Wörter erkannt\n" + teile)
             }
         }
     }
@@ -881,7 +887,8 @@ class MainActivity : AppCompatActivity() {
             contentResolver.openInputStream(quelle)?.use { ein ->
                 contentResolver.openOutputStream(ziel)?.use { aus -> ein.copyTo(aus) }
             }
-            Toast.makeText(this, Texte.t("gespeichert") + ": " + ziel, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, Texte.t("gespeichert") + ": " + vollerName(ziel),
+                           Toast.LENGTH_LONG).show()
         } catch (fehler: Exception) {
             Toast.makeText(this, Texte.t("speichern_nein") + fehler.message,
                            Toast.LENGTH_LONG).show()
@@ -1673,9 +1680,9 @@ class MainActivity : AppCompatActivity() {
                     "${Regeln.bezeichnung(it.key)} ${it.value}"
                 }
                 val text = if (ergebnisBild.woerter == 0)
-                    "Kein Text erkannt (" + ergebnisBild.woerter + " Woerter). " +
-                    "Bitte ein groesseres Bild verwenden."
-                else teile + "\n\n" + ergebnisBild.woerter + " Woerter erkannt"
+                    "Kein Text erkannt (" + ergebnisBild.woerter + " Wörter). " +
+                    "Bitte ein größeres Bild verwenden."
+                else teile + "\n\n" + ergebnisBild.woerter + " Wörter erkannt"
                 bericht.text = text + "\n\nVorschau antippen öffnet die Datei."
                 bildWaehlen.isEnabled = true
                 // Wie beim PDF: sofort speichern und denselben Abschlussdialog zeigen
@@ -1742,14 +1749,14 @@ class MainActivity : AppCompatActivity() {
                 val hinweis = if (ziel != null) "$meldung\n\nGespeichert: $ordner/$name"
                 else "$meldung\n\nSpeichern fehlgeschlagen"
                 bericht.text = hinweis
-                abschlussDialog(if (ziel != null) "Geschwaerzt" else Texte.t("fehler"), hinweis)
+                abschlussDialog(if (ziel != null) "Geschwärzt" else Texte.t("fehler"), hinweis)
             }
         }
     }
 
     private fun speichere() {
         val bild = fertig ?: return
-        speichereUndZeige(bild, "Geschwaerzt")
+        speichereUndZeige(bild, "Geschwärzt")
         if (true) return
         threads.execute {
             val name = "$quelName-bearbeitet.png"

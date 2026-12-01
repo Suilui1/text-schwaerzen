@@ -1,3 +1,20 @@
+# Text schwärzen Plus 2.10.32
+
+## Was 2.10.32 ändert — Umlaute in Android
+
+Julius schickte zwei Bildschirmfotos: **„Text geschwaerzt"**, **„5 Zeilen, 4 geschwaerzt"**,
+**„Woerter erkannt"** und **„Gespeichert: content://media/external/downloads/1000000041"**.
+
+- **Die Meldungen standen fest im Code**, nicht in der Sprachtabelle — deshalb fand sie
+  keine Übersetzungsprüfung. Jetzt mit echten Umlauten: „geschwärzt", „Wörter",
+  „größeres Bild".
+- **Der Speicherort wird lesbar angezeigt** („Downloads/a4-bearbeitet.pdf") statt einer
+  rohen Inhaltsadresse — die sagt niemandem etwas.
+- **Neue Prüfung `RechtschreibungTest`**: sie sucht in der deutschen Tafel und in den
+  Quelltexten der Android-Fenster nach Ersatzschreibweisen („schwaerz", „Woerter",
+  „groesser"). Bezeichner wie der Werkzeugschlüssel `schwaerzen` bleiben erlaubt — ein
+  Text ohne Leerzeichen ist kein Satz. Läuft bei jedem Android-Bau mit.
+
 # Text schwärzen Plus 2.10.31
 
 ## Was 2.10.31 ändert
