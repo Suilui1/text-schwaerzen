@@ -1,3 +1,35 @@
+# Text schwärzen Plus 2.10.40
+
+## Was 2.10.40 ändert — Linux aktualisiert sich mit apt
+
+Julius: **„ich habe probleme mit der linux installation vor allem dem updaten"**. Bisher
+mußte man das `.deb` bei jeder Fassung von Hand herunterladen und mit `sudo dpkg -i`
+einspielen. Jetzt gibt es eine **Paketquelle**:
+
+```
+echo "deb [trusted=yes] https://suilui1.github.io/text-schwaerzen-plus/ ./" \
+  | sudo tee /etc/apt/sources.list.d/text-schwaerzen-plus.list
+sudo apt update
+sudo apt install text-schwaerzen-plus
+```
+
+Ab dann genügt für jede neue Fassung:
+
+```
+sudo apt update && sudo apt upgrade
+```
+
+Die Quelle wird bei jedem Kennzeichen (Tag) neu gebaut: `tools/baue_apt_quelle.py` liest
+das Steuerfeld direkt aus dem `.deb` (kein dpkg-dev nötig) und schreibt `Packages`,
+`Packages.gz` und `Release` mit Größen und Prüfsummen; der Bau schiebt sie in den Zweig
+`apt`, den GitHub Pages ausliefert.
+
+**Geprüft, wie apt prüft:** Die Prüfsummen in `Release` stimmen mit den Listen überein, und
+das ausgelieferte `.deb` hat genau die Größe und SHA256, die in `Packages` stehen.
+
+Dazu: Das `.deb` wird jetzt mit **gzip** gepackt (`dpkg-deb -Zgzip`). Ohne Angabe nimmt
+dpkg-deb seit Ubuntu 22.04 zstd, das ältere Werkzeuge nicht lesen können.
+
 # Text schwärzen Plus 2.10.39
 
 ## Was 2.10.39 ändert — die Wortliste füllt den Dialog

@@ -351,7 +351,9 @@ jobs:
            Schwärzt erkannten Text auf dem Gerät, ohne Netz und ohne Konto.
            PDFs werden seitenweise als Bild neu geschrieben.
           CONTROL
-          dpkg-deb --build deb "Text-schwaerzen-Plus-linux.deb"
+          # -Zgzip: Ohne Angabe komprimiert dpkg-deb seit Ubuntu 22.04 mit zstd; ältere
+          # Werkzeuge (und mein Paketquellen-Bauer) können das nicht lesen.
+          dpkg-deb -Zgzip --build deb "Text-schwaerzen-Plus-linux.deb"
           echo "Debian-Paket: $(du -h Text-schwaerzen-Plus-linux.deb | cut -f1)"
 
       # Die zwei neuen Linux-Dateien müssen als Artefakt bereitliegen, sonst kommen sie
@@ -774,6 +776,53 @@ jobs:
           name: Text-schwaerzen-android.apk
           path: Text-schwaerzen-android.apk
           retention-days: 1
+
+  # APT-PAKETQUELLE (1.12.2026)
+  #
+  # Anlaß: Julius — »ich habe probleme mit der linux installation vor allem dem updaten«.
+  # Ein .deb, das von Hand installiert wird, läßt sich nur von Hand erneuern: jedes Mal
+  # herunterladen und `sudo dpkg -i`. Mit einer Paketquelle genügt das, was auf Ubuntu
+  # ohnehin jeder macht:
+  #
+  #     sudo apt update && sudo apt upgrade
+  #
+  # Dieser Auftrag legt dafür ein Verzeichnis mit den Paketen und den Listen an
+  # (Packages, Packages.gz, Release) und schiebt es in den Zweig `apt`. GitHub Pages
+  # liefert es unter https://suilui1.github.io/text-schwaerzen-plus/ aus.
+  apt_quelle:
+    needs: [bauen]
+    if: >-
+      always()
+      && startsWith(github.ref, 'refs/tags/v')
+      && needs.bauen.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: pakete
+          merge-multiple: true
+      - name: Paketquelle bauen
+        run: |
+          set -e
+          # tools/baue_apt_quelle.py liest das Steuerfeld direkt aus dem .deb — kein
+          # dpkg-dev nötig (und damit auch auf dem eigenen Rechner prüfbar).
+          python3 tools/baue_apt_quelle.py --quelle pakete --ziel repo
+          ls -l repo repo/pool
+
+      - name: In den Zweig »apt« schieben
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cd repo
+          git init -q -b apt .
+          git config user.name "Bau-Automat"
+          git config user.email "bau@julius-k.de"
+          git add -A
+          git commit -q -m "Paketquelle: ${{ github.ref_name }}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" apt
 
   # ZWEITER ANLAUF (1.12.2026)
   #
