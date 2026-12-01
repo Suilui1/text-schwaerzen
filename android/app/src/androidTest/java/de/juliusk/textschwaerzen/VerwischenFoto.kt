@@ -72,6 +72,8 @@ class VerwischenFoto {
                 println("Anlage nicht lesbar: $fehler")
             }
         }
+        // Die Anlage gehört Julius und wird NICHT mitgeliefert: liegt sie nicht vor, baut
+        // der Test sein eigenes PDF. So bleibt das Repository frei von fremden Scans.
         val pdf = if (geliehen.canRead() && geliehen.length() > 100_000) {
             println("PDF: ${geliehen.absolutePath} (${geliehen.length()} Bytes)")
             geliehen
