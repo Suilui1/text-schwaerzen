@@ -685,18 +685,32 @@ jobs:
       # Schritt unverbindlich: Der Gerätetest läuft vorerst LOKAL und ist dort fünfmal
       # grün (siehe notizen/ANDROID-GERAETETEST.txt). Sobald ein Läufer mit KVM den
       # Emulator startet, wird continue-on-error gestrichen.
-      - name: Emulator starten (Gerätetest, vorerst unverbindlich)
+      # KVM PRÜFEN UND FREIGEBEN (1.12.2026). Im Protokoll des ersten Versuchs stand:
+      #   »You're running a Linux VM where hardware acceleration is not available«
+      #   → der Emulator startete mit -accel off und brach ab:
+      #   »Software CPU emulation (-accel off) is not supported«.
+      # Mit dieser Stufe wird /dev/kvm sichtbar und für den Läuferbenutzer nutzbar.
+      - name: KVM bereitstellen
+        run: |
+          echo "== /dev/kvm =="; ls -l /dev/kvm || echo "  kein /dev/kvm vorhanden"
+          sudo chmod 666 /dev/kvm || true
+          echo "== KVM-Fähigkeit =="; test -r /dev/kvm && echo "  lesbar" || echo "  NICHT lesbar"
+          grep -c -E "vmx|svm" /proc/cpuinfo || true
+
+      - name: Emulator starten (Gerätetest)
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 30
           target: google_apis
           arch: x86_64
+          profile: pixel_2
           disable-animations: true
-          # Längere Frist: beim ersten Versuch brach der Start nach 10 Minuten ab
-          # (»Timeout waiting for emulator to boot«) — der Läufer ist langsam.
+          # Hardwarebeschleunigung NICHT abschalten lassen — sonst startet der Emulator
+          # mit -accel off und verweigert den Dienst (siehe Protokoll oben).
+          disable-linux-hw-accel: false
           emulator-boot-timeout: 900
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-snapshot-save
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-snapshot-save -accel on
           script: |
             adb shell settings put global window_animation_scale 0
             adb shell settings put global transition_animation_scale 0
