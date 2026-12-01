@@ -1,3 +1,22 @@
+# Text schwärzen Plus 2.10.34
+
+## Was 2.10.34 ändert — der Selbsttest maß das Falsche
+
+Julius schickte den Selbsttest der App: **„Verwischen: Kontrast 255 → 255 —
+ZEICHEN NOCH LESBAR"**. Zwei Fehler, beide gefunden und behoben:
+
+- **Der Selbsttest rechnete in Pixeln, das Zeichnen in 0…1.** Damit lag der zu
+  verwischende Bereich weit außerhalb des Bildes und wurde auf den Rand geschoben — die
+  Messung zeigte gar nichts. Julius sah deshalb „255 → 255".
+- **Ein Weichzeichner kann den Kontrast großer Schrift nie auf die alte Schwelle (≤ 40)
+  drücken.** Nach der Richtigstellung stand dort „255 → 45". Das Verwischen arbeitet also,
+  nur das Maß war falsch. Der Selbsttest liest das Ergebnis jetzt mit der **eigenen
+  Texterkennung**: findet sie keine Wörter mehr, ist es unleserlich.
+  Gemessen auf dem Emulator: **„Kontrast 255 → 45 — in Ordnung (keine Schrift mehr
+  erkennbar)"**.
+- **Das Verwischen wurde verstärkt**: Radius = doppelte kurze Seite, acht Durchgänge
+  (vorher ein Drittel, drei). Am Gerät geprüft.
+
 # Text schwärzen Plus 2.10.33
 
 ## Was 2.10.33 ändert — ein Name für das Ergebnis

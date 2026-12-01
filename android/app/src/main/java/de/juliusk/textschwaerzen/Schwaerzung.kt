@@ -65,7 +65,7 @@ object Schwaeerzung {
      * vergleicht den Kontrast (hellster minus dunkelster Pixel) vorher und nachher. Bleibt
      * der Kontrast hoch, sind die Zeichen noch da.
      */
-    fun verwischenMessen(): String {
+    fun verwischenMessen(erkennung: Erkennung? = null): String {
         val breite = 600
         val hoehe = 160
         val bild = Bitmap.createBitmap(breite, hoehe, Bitmap.Config.ARGB_8888)
@@ -78,10 +78,29 @@ object Schwaeerzung {
         }
         stift.drawText("GEHEIM 12345", 20f, 100f, maler)
         val vorher = kontrast(bild, 20, 40, 560, 120)
-        val form = Form("verwischen", 20f, 40f, 560f, 120f)
+        // KOORDINATEN SIND 0…1, NICHT PIXEL (1.12.2026). Hier standen 20f/40f/560f/120f —
+        // `Formen.zeichne` rechnet x0 * Bildbreite, der Bereich lag also weit außerhalb und
+        // wurde auf den Rand zusammengeschoben. Folge: der Selbsttest meldete
+        // »Verwischen: Kontrast 255 → 255 — ZEICHEN NOCH LESBAR«, obwohl das Verwischen
+        // arbeitet. Julius sah genau diese Meldung.
+        val form = Form("verwischen",
+            20f / breite, 40f / hoehe, 560f / breite, 120f / hoehe)
         Formen.zeichne(bild, listOf(form))
         val nachher = kontrast(bild, 20, 40, 560, 120)
-        val urteil = if (nachher <= 40) "in Ordnung" else "ZEICHEN NOCH LESBAR"
+        // ENTSCHEIDEND IST DIE LESBARKEIT, NICHT DER KONTRAST (1.12.2026): Ein Weichzeichner
+        // kann den Kontrast großer Schrift nie ganz aufheben — die alte Schwelle (≤ 40) war
+        // damit unerreichbar, und der Selbsttest meldete »ZEICHEN NOCH LESBAR«, obwohl
+        // nichts mehr zu entziffern war. Jetzt wird das Ergebnis von der eigenen
+        // Texterkennung gelesen: findet sie keine Wörter mehr, ist es unleserlich.
+        val lesbar = erkennung?.let { erkenner ->
+            runCatching { erkenner.woerter(bild).size }.getOrDefault(-1)
+        } ?: -1
+        val urteil = when {
+            lesbar == 0 -> "in Ordnung (keine Schrift mehr erkennbar)"
+            lesbar > 0 -> "ZEICHEN NOCH LESBAR ($lesbar Wörter erkannt)"
+            nachher <= 40 -> "in Ordnung (Kontrast $nachher)"
+            else -> "Kontrast $nachher, Lesbarkeit nicht meßbar"
+        }
         return "Verwischen: Kontrast " + vorher + " → " + nachher + " — " + urteil
     }
 

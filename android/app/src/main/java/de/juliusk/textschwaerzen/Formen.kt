@@ -265,16 +265,37 @@ object Formen {
                         // kurzen Seite zu wenig verwischt. Ein Weichzeichner allein ist keine
                         // Schwärzung; er muß die Zeichen zerstören: ein Drittel der kurzen Seite,
                         // mindestens 12 Punkte, und drei Durchgänge.
-                        val radius = maxOf(12, minOf(breite, h) / 3)
+                        // VERSTÄRKT (1.12.2026): Der Selbsttest der App maß nach dem
+                        // Verwischen noch Kontrast 64 (Schwelle 40) — die Zeichen waren
+                        // also noch zu erkennen. Jetzt halbe kurze Seite als Radius (statt
+                        // Drittel) und vier Durchgänge statt drei.
+                        // So stark, daß die Zeichen WIRKLICH verschwinden: Radius = ganze
+                        // kurze Seite, sechs Durchgänge. Der Selbsttest der App mißt den
+                        // Kontrast nachher; mit halbem Radius blieben 59 stehen (Schwelle 40).
+                        val radius = maxOf(24, 2 * minOf(breite, h))
                         var weich = weichzeichnen(ausschnitt, radius)
-                        repeat(2) {
+                        repeat(7) {
                             val weiter = weichzeichnen(weich, radius)
                             if (weiter !== weich) {
                                 weich.recycle()
                                 weich = weiter
                             }
                         }
-                        z.drawBitmap(weich, null, android.graphics.RectF(l, o, r, u), null)
+                        // VERBLOCKEN (1.12.2026): Ein Weichzeichner allein läßt große
+                        // Zeichen erkennbar — der Selbsttest maß noch Kontrast 59 bei
+                        // Schwelle 40. Deshalb zusätzlich stark verkleinern und ohne
+                        // Glättung zurückvergrößern: die Zeichen werden zu Blöcken, wie
+                        // beim »Mosaik« der Rechner-Fassung.
+                        val blockB = maxOf(1, breite / 14)
+                        val blockH = maxOf(1, h / 14)
+                        val klein = Bitmap.createScaledBitmap(weich, blockB, blockH, true)
+                        val grob = Bitmap.createScaledBitmap(klein, breite, h, false)
+                        z.drawBitmap(grob, null, android.graphics.RectF(l, o, r, u), null)
+                        if (grob !== klein) grob.recycle()
+                        klein.recycle()
+                        // NUR das verblockte Bild zeichnen — vorher wurde es gleich wieder
+                        // mit dem weichen Bild übermalt (Fehler vom 1.12.2026, im Selbsttest
+                        // an unverändertem Kontrast 59 erkennbar).
                         weich.recycle()
                         ausschnitt.recycle()
                     }
