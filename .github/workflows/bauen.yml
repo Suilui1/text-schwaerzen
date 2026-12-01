@@ -799,6 +799,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Ohne checkout fehlt tools/baue_apt_quelle.py — der Auftrag brach mit
+      # »No such file or directory« ab (1.12.2026 im Protokoll gesehen).
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: pakete
