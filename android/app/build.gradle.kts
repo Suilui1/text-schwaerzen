@@ -47,6 +47,15 @@ android {
             signingConfig = if (hatSignatur) signingConfigs.getByName("fest") else null
         }
     }
+    defaultConfig {
+        // Gerätetests (UIAutomator) laufen über diesen Läufer — angestoßen mit
+        // ./gradlew connectedDebugAndroidTest, gesteuert über Texte und Kennungen
+        // statt über geratene Bildpunkte (1.12.2026).
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -58,6 +67,14 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // Gerätetests: UIAutomator steuert die Oberfläche wie ein Mensch, Espresso prüft
+    // Zustände. Beides zusammen macht »jeder Knopf, jeder Dialog« meßbar.
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.2")
     // Tesseract (tess-two) meldet auf dem Gerät "init fehlgeschlagen" — die Erkennung

@@ -676,6 +676,33 @@ jobs:
         working-directory: android
         run: gradle :app:testDebugUnitTest --no-daemon
 
+      # GERÄTETEST (1.12.2026): Julius — »baue das damit der test vollständig läuft«.
+      # Ein Emulator startet, die App wird installiert und der UIAutomator-Test fährt
+      # jeden Knopf, jeden Dialog, jedes Werkzeug und alle acht Sprachen an. Das ersetzt
+      # das Raten von Bildpunkten durch echte Kennungen und Texte.
+      - name: Emulator starten
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot
+          script: |
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            cd android
+            gradle :app:connectedDebugAndroidTest --no-daemon
+
+      - name: Gerätetest-Bericht
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-geraetetest
+          path: android/app/build/reports/androidTests/**
+          retention-days: 3
+
       - name: Android Lint (Manifest, Ressourcen, API-Nutzung)
         # Anlass 29.11.2026: Julius fragte, ob Android ueberhaupt geprueft wird. Bis dahin
         # liefen nur Einheitstests und der Bau. Lint findet genau das, was dabei durchfaellt:
