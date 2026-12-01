@@ -951,7 +951,7 @@ class MainActivity : AppCompatActivity() {
                         if (letzterTyp == "application/pdf") {
                             speichernPdf.launch("bearbeitet.pdf")
                         } else if (letzterTyp == "text/plain") {
-                            speichernText.launch("geschwaerzt.txt")
+                            speichernText.launch("bearbeitet.txt")
                         } else {
                             speichernBild.launch("bearbeitet.png")
                         }

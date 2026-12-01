@@ -129,7 +129,10 @@ object TextVerarbeitung {
     }
 
     private fun speichere(context: Context, text: String, quellName: String): Uri? {
-        val name = "$quellName-geschwaerzt.txt"
+        // »-bearbeitet« statt »-geschwaerzt« (1.12.2026). Julius sah in »Letzte Dateien«
+        // Namen wie »android-probe-geschwaerzt (2)« — Mac, Windows und Linux hängen
+        // »-bearbeitet« an (textschwaerzen/namen.py). Eine App, ein Name.
+        val name = "$quellName-bearbeitet.txt"
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val werte = ContentValues().apply {

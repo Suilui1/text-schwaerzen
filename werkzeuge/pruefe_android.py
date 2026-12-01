@@ -644,18 +644,23 @@ class Pruefung:
         self.pruefe("Datei wählen" in text, "zurück auf Deutsch", text[:50])
 
     def laufen(self) -> int:
-        self.starte()
-        self.startfenster()
-        self.dateiauswahl()
-        self.mehr_menue()
-        self.darstellung()
-        self.letzte_dateien()
-        self.ergebnisse()
-        self.pdf_weg()
-        self.editor()
-        self.textdatei()
-        self.werkzeuge_zeichnen()
-        self.sprachen()
+        """Jede Phase mit FRISCHEM Start.
+
+        Anlaß 1.12.2026: Ein offener Dialog oder eine verstellte Sprache aus der vorigen
+        Phase brachte alle folgenden Schritte zum Scheitern — die Meldungen sahen nach
+        App-Fehlern aus, waren aber Zustandsreste des Ablaufs. Mit einem Neustart je Phase
+        ist der Ausgangspunkt immer derselbe.
+        """
+        phasen = [self.startfenster, self.dateiauswahl, self.mehr_menue, self.darstellung,
+                  self.letzte_dateien, self.ergebnisse, self.pdf_weg, self.editor,
+                  self.textdatei, self.werkzeuge_zeichnen, self.sprachen]
+        for phase in phasen:
+            self.starte()
+            try:
+                phase()
+            except Exception as fehler:
+                self.pruefe(False, "Phase »%s« abgebrochen" % phase.__name__,
+                            "%s: %s" % (fehler.__class__.__name__, fehler))
 
         print("\n%d Prüfungen, %d Befunde" % (self.schritte, len(self.befunde)))
         for befund in self.befunde:
