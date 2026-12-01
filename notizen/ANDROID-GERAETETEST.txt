@@ -34,12 +34,23 @@ FALLEN, die schon bezahlt sind
    (SharedPreferences »darstellung«/»sprache«), bevor er startet.
 4. Französisch heißt das Menü »Plus…« — fehlte in der Liste der Menünamen.
 
-STAND DER FÜNF PRÜFUNGEN
+STAND DER FÜNF PRÜFUNGEN (1.12.2026, 06:35) — ALLE GRÜN
   startfensterZeigtVierKnoepfe   grün
-  alleSechsFarbsaetze            rot — der Farbsatz-Dialog wird nicht sicher getroffen
-  alleAchtSprachen               rot — Wechsel ab »Français« verliert das Menü
-  editorUndAlleWerkzeuge         rot — Probebild im Systemwähler nicht ausgewählt
-  zeichnenRueckgaengigUndFertig  rot — derselbe Wähler-Schritt
+  alleSechsFarbsaetze            grün (fünf Sätze angenommen und bestätigt)
+  alleAchtSprachen               grün (alle acht, jede mit Neustart)
+  editorUndAlleWerkzeuge         grün (sieben Werkzeuge, Leiste rollt)
+  zeichnenRueckgaengigUndFertig  grün (Kasten, Rückgängig, Fertig)
+  Ergebnis: BUILD SUCCESSFUL — JAVA_HOME=/opt/homebrew/opt/openjdk@17 \
+            gradle :app:connectedDebugAndroidTest --no-daemon
+
+WEITERE FALLEN (gelöst)
+5. MediaStore benennt um (»pruefung-probe (3).png«); ein Leerzeichen im Pfad zerlegte den
+   adb-Befehl. Das Probebild liegt jetzt im CACHE der App: fester Name, keine Leerzeichen.
+6. MarkierActivity ist nicht exportiert — »am start« aus der Shell wird abgewiesen. Der
+   Test startet sie aus dem App-Kontext (setClassName + startActivity).
+7. Vorher MainActivity öffnen, sonst landet »Fertig« auf dem Startbildschirm des Geräts.
+8. Editor-Beschriftungen zweisprachig prüfen (»Fertig«/»Done«) — die Sprache bleibt aus
+   früheren Läufen gespeichert.
 
 IM BAU
 Ein Emulator-Schritt (reactivecircus/android-emulator-runner) ist eingetragen, der
