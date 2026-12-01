@@ -59,7 +59,7 @@ TEXTE = {
     "k_aussehen": 'Aussehen',
     "k_schliessen": 'Schließen',
     "update_aktuell": "Das ist die neueste Fassung (%s).",
-    "update_neuer": "Neu veröffentlicht: %s\n\nDiese Fassung ist %s.\n\nZur Veröffentlichung?",
+    "update_neuer": "Neu veröffentlicht: %s\n\nDiese Fassung ist %s.",
     "update_knoepfe": "In diesem Programm gibt es eine Schaltfläche dafür.",
     "info_text": "Text schwärzen Plus — was die App tut\n\nSchwärzt Text in Bildern, PDFs und Textdateien. Alles geschieht auf diesem Rechner; nichts wird verschickt.\n\nERKENNUNG\nTesseract mit deutscher Sprachdatei. Weitere Sprachen über eine eigene Sprachdatei (tessdata).\n\nSCHWÄRZEN\n· Nur Adressen und Namen — nach Regeln (E-Mail, Telefon, IBAN, Adressen, Buchungsnummern)\n· Alles — jede erkannte Zeile\n· Nur markierte Wörter — Wörter ankreuzen\n· Rahmen ziehen — Bereich selbst bestimmen\n· Markieren von Hand — Rechtecke, Stempel, Stile\n\nBEI PDFS\nJede Seite wird als Bild gerendert und neu geschrieben. Der Text ist danach nicht mehr markierbar oder kopierbar.\n\nGRENZE\nEin Blick auf das Ergebnis bleibt nötig. Namen ohne Adresse oder Nummer erkennt die Automatik nicht sicher.\n\nQuelltext: github.com/Suilui1/text-schwaerzen",
     'satz_tag': 'Tag',
@@ -127,7 +127,7 @@ TEXTE = {
     "k_aussehen": 'Appearance',
     "k_schliessen": 'Close',
     "update_aktuell": "This is the latest version (%s).",
-    "update_neuer": "Newly released: %s\n\nThis version is %s.\n\nOpen the release page?",
+    "update_neuer": "Newly released: %s\n\nThis version is %s.",
     "update_knoepfe": "The program has a button for this.",
     "info_text": "Redact text — what this app does\n\nRedacts text in images, PDFs and text files. Everything happens on this machine; nothing is sent anywhere.\n\nRECOGNITION\nTesseract with the German language file. Other languages need their own language file (tessdata).\n\nREDACTION\n· Addresses and names only — by rules (email, phone, IBAN, addresses, booking numbers)\n· Everything — every recognised line\n· Marked words only — tick words\n· Draw a box — decide the area yourself\n· Mark by hand — rectangles, stamps, styles\n\nPDFs\nEvery page is rendered as an image and rewritten. The text can no longer be selected or copied.\n\nLIMIT\nAlways look at the result. Names without an address or number are not reliably detected.\n\nSource: github.com/Suilui1/text-schwaerzen",
     'satz_tag': 'Day',
@@ -196,7 +196,7 @@ TEXTE["fr"] = {
     "k_aussehen": 'Apparence',
     "k_schliessen": 'Fermer',
     "update_aktuell": "C'est la version la plus récente (%s).",
-    "update_neuer": "Nouvelle publication : %s\n\nCette version est la %s.\n\nOuvrir la page de publication ?",
+    "update_neuer": "Nouvelle publication : %s\n\nCette version est la %s.",
     "update_knoepfe": "Ce programme propose un bouton pour cela.",
     "info_text": "Masquer le texte — ce que fait l'application\n\nMasque le texte dans les images, les PDF et les fichiers texte. Tout se fait sur cet ordinateur ; rien n'est envoyé.\n\nRECONNAISSANCE\nTesseract avec un fichier de langue français. Autres langues via un fichier propre (tessdata).\n\nMASQUER\n· Adresses et noms seulement — selon des règles (e-mail, téléphone, IBAN, adresses, numéros de réservation)\n· Tout — chaque ligne reconnue\n· Mots marqués seulement — cocher les mots\n· Tracer un cadre — choisir la zone soi-même\n· Marquer à la main — rectangles, tampons, styles\n\nDANS LES PDF\nChaque page est rendue en image puis réécrite. Le texte n'est plus sélectionnable ni copiable.\n\nLIMITE\nUn coup d'œil sur le résultat reste nécessaire. Les noms sans adresse ni numéro ne sont pas reconnus avec certitude.\n\nCode source : github.com/Suilui1/text-schwaerzen",
     'satz_tag': 'Jour',
@@ -264,7 +264,7 @@ TEXTE["es"] = {
     "k_aussehen": 'Aspecto',
     "k_schliessen": 'Cerrar',
     "update_aktuell": "Esta es la versión más reciente (%s).",
-    "update_neuer": "Nueva publicación: %s\n\nEsta versión es la %s.\n\n¿Abrir la página de la publicación?",
+    "update_neuer": "Nueva publicación: %s\n\nEsta versión es la %s.",
     "update_knoepfe": "En este programa hay un botón para eso.",
     "info_text": 'Ocultar texto — qué hace la aplicación\n\nOculta texto en imágenes, PDF y archivos de texto. Todo ocurre en este ordenador; no se envía nada.\n\nRECONOCIMIENTO\nTesseract con archivo de idioma español. Otros idiomas mediante un archivo propio (tessdata).\n\nOCULTAR\n· Solo direcciones y nombres — según reglas (correo, teléfono, IBAN, direcciones, números de reserva)\n· Todo — cada línea reconocida\n· Solo palabras marcadas — marcar las palabras\n· Trazar un recuadro — elegir el área uno mismo\n· Marcar a mano — rectángulos, sellos, estilos\n\nEN PDF\nCada página se convierte en imagen y se reescribe. El texto ya no se puede seleccionar ni copiar.\n\nLÍMITE\nSigue siendo necesario mirar el resultado. Los nombres sin dirección ni número no se reconocen con seguridad.\n\nCódigo fuente: github.com/Suilui1/text-schwaerzen',
     'satz_tag': 'Día',
@@ -332,7 +332,7 @@ TEXTE["zh"] = {
     "k_aussehen": '外观',
     "k_schliessen": '关闭',
     "update_aktuell": "这是最新版本（%s）。",
-    "update_neuer": "有新发布：%s\n\n当前版本是 %s。\n\n要打开发布页面吗？",
+    "update_neuer": "有新发布：%s\n\n当前版本是 %s。",
     "update_knoepfe": "本程序中有对应的按钮。",
     "info_text": '遮蔽文本——这个程序做什么\n\n遮蔽图片、PDF 和文本文件中的文字。全部在本机完成，不联网、不需要账户。\n\n识别\nTesseract 加德语语言文件。其他语言可通过自己的语言文件（tessdata）。\n\n遮蔽方式\n· 仅地址和姓名——按规则（电子邮件、电话、IBAN、地址、预订号）\n· 全部——每一识别到的行\n· 仅选中的词——勾选词语\n· 画框——自行确定区域\n· 手动标记——矩形、印章、样式\n\n关于 PDF\n每一页都转换为图片后重写。文字之后无法再选中或复制。\n\n限度\n仍需看一眼结果。没有地址或号码的姓名无法可靠识别。\n\n源代码：github.com/Suilui1/text-schwaerzen',
     'satz_tag': '白天',
@@ -1201,9 +1201,17 @@ class App:
             return
         frage_text = self.t.get(
             "update_neuer",
-            "Es gibt eine neuere Fassung: %s\n\nDies ist %s.\n\nZur Veröffentlichung?")
-        if messagebox.askyesno(self.t.get("update_titel", "Update-Prüfung"),
-                               frage_text % (neueste, __kennung__)):
+            "Neu veröffentlicht: %s\n\nDiese Fassung ist %s.")
+        # EIGENE KNÖPFE statt messagebox (1.12.2026): Julius' Bildschirmfoto zeigte
+        # »No« und »Yes« in einer deutschen Oberfläche — messagebox beschriftet seine
+        # Knöpfe in der Sprache des SYSTEMS. Außerdem war »Zur Veröffentlichung?«
+        # mißverständlich: der Knopf öffnet die Veröffentlichungsseite im Browser.
+        antwort = self.frage_knopf(
+            self.t.get("update_titel", "Update-Prüfung"),
+            [("oeffnen", self.t.get("update_browser", "Seite im Browser")),
+             ("spaeter", self.t.get("k_abbrechen", "Abbrechen"))],
+            text=frage_text % (neueste, __kennung__))
+        if antwort == "oeffnen":
             webbrowser.open("https://github.com/Suilui1/text-schwaerzen/releases")
 
     def groesse_nachziehen(self) -> None:
@@ -1574,7 +1582,8 @@ class App:
         g.RunderKnopf(kopf, text="Schließen", command=fenster.destroy).pack(side="right")
 
     def frage_knopf(self, titel: str, optionen: list[tuple[str, str]],
-                    dateiname: str = "", bei_ansehen=None) -> str | None:
+                    dateiname: str = "", bei_ansehen=None,
+                    text: str = "") -> str | None:
         """Eine Rückfrage mit Knöpfen; gibt den Wert des gedrückten Knopfes zurück.
 
         Eigene Knöpfe statt `messagebox`: bei vier Knöpfen ist die Antwort nicht mehr
@@ -1585,6 +1594,11 @@ class App:
         fenster.grab_set()
         wahl: list[str | None] = [None]
         self._klein(rahmen, titel, gross=True).pack(anchor="w", pady=(0, 2))
+        if text:
+            # Ausführlicher Meldungstext (1.12.2026) — für Rückfragen wie die
+            # Update-Prüfung, deren Inhalt mehr als eine Zeile braucht.
+            ttk.Label(rahmen, text=text, style="Palette.TLabel",
+                      wraplength=420, justify="left").pack(anchor="w", pady=(0, 8))
         if dateiname:
             # Der Name gehört dazu: sonst weiß niemand mehr, welche Datei gemeint ist,
             # wenn der Dateidialog geschlossen ist.
