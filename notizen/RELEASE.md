@@ -1,3 +1,26 @@
+# Text schwärzen Plus 2.10.49
+
+## Was 2.10.49 ändert — das Bild bleibt beim Drehen
+
+Julius: **„das android tool verliert beim drehen ins querformat bei bestimmten bildern den
+focus mit der meldung ›bild konnte nicht geladen werden‹"**.
+
+Gefundene Ursache: Der Editor bekam das Bild **nur über ein statisches Feld**
+(`MarkierActivity.uebergebenesBild`) und **keinen Dateipfad**. Beim Drehen baut Android die
+Activity neu; das Feld ist dann leer, es gibt nichts zum Nachladen — und der Editor schließt
+sich mit jener Meldung. Nach dem Neuladen funktionierte es, weil dann wieder ein Bild
+übergeben wurde.
+
+Behoben: Der Aufrufer legt das Bild **zusätzlich als Datei** ab (`editor-quelle.png` im
+Zwischenspeicher) und übergibt den Pfad. Das erste Öffnen bleibt schnell (Bild direkt), nach
+dem Drehen — und sogar nach einem Prozeßende — lädt der Editor aus der Datei.
+
+**Zwei Gerätetests** (beide grün, mit einem 175 × 154 Punkte kleinen Bild wie seiner Vorlage):
+
+- `drehenBehaeltDasBild` — Querformat und zurück: Editor bleibt offen, keine Meldung.
+- `drehenOhneDateiZeigtDenFehler` — Gegenprobe über den **alten** Weg: der Editor ist nach
+  dem Drehen geschlossen. Damit ist der gemeldete Fehler nachgestellt.
+
 # Text schwärzen Plus 2.10.48
 
 ## Was 2.10.48 ändert — der Update-Hinweis gilt für beide Wege

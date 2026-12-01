@@ -525,10 +525,26 @@ class MainActivity : AppCompatActivity() {
                 val klein = if (anteil >= 1.0) bild
                             else Bitmap.createScaledBitmap(bild, breite, hoehe, true)
                 MarkierActivity.uebergebenesBild = klein
+                // ZUSÄTZLICH ALS DATEI (1.12.2026): Julius — »beim drehen ins querformat
+                // verliert das bild den focus mit ›bild konnte nicht geladen werden‹«.
+                // Ursache: Das Bild wurde NUR über das statische Feld übergeben; beim
+                // Drehen baut Android die Activity neu, das Feld ist dann leer und es gibt
+                // keinen Pfad zum Nachladen. Mit der Kopie im Zwischenspeicher lädt der
+                // Editor nach dem Drehen (und nach einem Prozeßende) aus der Datei.
+                val zwischen = java.io.File(cacheDir, "editor-quelle.png")
+                try {
+                    zwischen.outputStream().use { ziel ->
+                        klein.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, ziel)
+                    }
+                } catch (fehler: Exception) {
+                    android.util.Log.e("Textschwaerzen",
+                        "Editor-Quelle nicht schreibbar", fehler)
+                }
                 runOnUiThread {
                     bildWaehlen.isEnabled = true
                     bericht.text = ""
                     val absicht = Intent(this, MarkierActivity::class.java)
+                    absicht.putExtra("datei", zwischen.absolutePath)
                     bereichAuswahl.launch(absicht)
                 }
             } catch (fehler: Exception) {
