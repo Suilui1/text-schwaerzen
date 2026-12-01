@@ -373,9 +373,22 @@ class Editor:
         self.zeichne()
 
     def blaettern(self, richtung: int) -> None:
+        """"Eine Seite vor oder zurück — mit sauberem Zustand.
+
+        Anlaß 1.12.2026 (Julius, macOS und Windows): »bei mehrseitigem pdf lässt sich nur
+        eine seite bearbeiten, folgeseiten nicht«. GEMESSEN: Beim Blättern blieb
+        `self.auswahl` auf der Form der VORIGEN Seite stehen. `zeichne()` griff damit in
+        die (leere) Formenliste der neuen Seite und warf IndexError — der Zeichenvorgang
+        brach ab, und auf Seite 2 tat kein Werkzeug mehr etwas.
+        """
         neu = self.seite + richtung
         if 0 <= neu < len(self.dokument.seiten):
             self.seite = neu
+            # Auswahl, Griff und Zugbeginn gehören zur alten Seite.
+            self.auswahl = None
+            self.griff = None
+            self.start = None
+            self.zielpunkt = None
             self.zeichne()
 
     # ---------------------------------------------------------------- Maus
@@ -420,7 +433,7 @@ class Editor:
         # beliebigen anderen und vergrößerte es. Jetzt gilt: erst auswählen (Klick in die
         # Form), dann an den sichtbaren Griffen ziehen. Trefferfläche 8 Bildschirmpunkte,
         # umgerechnet in Bildpixel — dieselbe Größe wie der gezeichnete Griff.
-        if self.auswahl is not None:
+        if self.auswahl is not None and self.auswahl < len(self.dokument.formen[self.seite]):
             form = self.dokument.formen[self.seite][self.auswahl]
             rand = max(8, round(8 / self.zoom)) if self.zoom > 0 else 8
             for name, (gx, gy) in (("ende", (form.x2, form.y2)),

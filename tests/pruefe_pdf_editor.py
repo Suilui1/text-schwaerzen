@@ -90,6 +90,30 @@ def main() -> int:
             if e.seite != 2:
                 fehler.append("Blättern bis zur letzten Seite: Seite %d statt 2" % e.seite)
 
+            # ZEICHNEN AUF JEDER SEITE (1.12.2026): Julius — »bei mehrseitigem pdf lässt
+            # sich nur eine seite bearbeiten, folgeseiten nicht«. Ursache war ein
+            # IndexError beim Blättern (die Auswahl der alten Seite blieb stehen).
+            class Maus:
+                def __init__(self, x, y):
+                    self.x, self.y = x, y
+
+            for seite_nr in range(3):
+                e.seite = seite_nr
+                e.auswahl = None
+                e.zeichne()
+                f.update()
+                e.werkzeug = "kasten"
+                e.starten(Maus(100, 100))
+                e.ziehen(Maus(300, 200))
+                e.loslassen(Maus(300, 200))
+                f.update()
+            gezeichnet = [len(formen) for formen in e.dokument.formen]
+            if not all(zahl >= 1 for zahl in gezeichnet):
+                fehler.append("Zeichnen je Seite: %r (jede Seite braucht eine Marke)"
+                              % (gezeichnet,))
+            else:
+                print("  ok    Zeichnen auf allen drei Seiten (%r)" % (gezeichnet,))
+
             # Suchen: »Mustermann« steht auf Seite 1 und 3
             e.suchfeld.setze("Mustermann")
             e.suchen()

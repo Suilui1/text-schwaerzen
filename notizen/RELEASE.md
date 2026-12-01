@@ -1,3 +1,20 @@
+# Text schwärzen Plus 2.10.35
+
+## Was 2.10.35 ändert — mehrseitige PDFs
+
+Julius, auf macOS **und** Windows: **„bei mehrseitigem pdf lässt sich nur eine seite
+bearbeiten, folgeseiten nicht"**.
+
+Ursache, gemessen auf einem echten System: Beim Blättern blieb die **Auswahl** der vorigen
+Seite stehen. `zeichne()` griff damit in die leere Formenliste der neuen Seite und warf
+einen `IndexError` — der Zeichenvorgang brach ab, und auf Seite 2 reagierte kein Werkzeug
+mehr. **Nicht** die Werkzeuge waren defekt, sondern der Seitenwechsel.
+
+Behoben: Beim Blättern werden Auswahl, Griff und Zugbeginn zurückgesetzt; `zeichne()` prüft
+die Auswahl zusätzlich. Geprüft: Marke auf Seite 1, 2 und 3 → `[1, 1, 1]`. Die neue
+Prüfung `tests/pruefe_pdf_editor.py` zeichnet jetzt auf jeder Seite — damit fällt ein
+Rückfall sofort auf.
+
 # Text schwärzen Plus 2.10.34
 
 ## Was 2.10.34 ändert — der Selbsttest maß das Falsche
