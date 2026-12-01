@@ -1,3 +1,24 @@
+# Text schwärzen Plus 2.10.30
+
+## Was 2.10.30 ändert
+
+- **Android: „ÖFFNEN" im Erfolgs-Dialog ging nach außen.** Nach dem Schwärzen öffnete der
+  Knopf PDFs in Google Drive und Bilder in der Galerie. Das war der **dritte** Weg neben
+  „Letzte Dateien" und „Ergebnisse" — alle drei öffnen jetzt im Programm.
+  Im Emulator gemessen: vorher `cmp=com.google.android.apps.photos`/Drive, jetzt
+  `cmp=de.juliusk.textschwaerzen/.MarkierActivity`.
+- **Android: Titel „Text schwärzen Plus"** (der Kopf zeigte noch den alten Namen).
+
+## In dieser Nacht auf echten Systemen geprüft
+
+- **Ubuntu 26.04 (Laptop)**: alle elf Prüfreihen grün — mit Xvfb ohne sudo aus dem
+  Paket entpackt. Dazu Bildweg und Textdatei, Ergebnisse **pixel- bzw. byte-gleich** mit macOS.
+- **Windows 10 (Laptop)**: Paket aus dem ZIP gestartet, Bild/Text/PDF geschwärzt,
+  Ergebnisse **pixelgleich** mit macOS und Linux.
+- **Android (Emulator)**: Editor, neun Farben gemessen, PDF geschwärzt (1 Seite,
+  11 Wörter, 4 geschwärzt), Ergebnis im Editor geöffnet.
+- **macOS**: Bündel geprüft — und dabei den schwersten Fehler gefunden (2.10.29).
+
 # Text schwärzen Plus 2.10.29
 
 ## Der schwerste Fehler dieser Nacht — gefunden, weil ich es auf dem Mac WIRKLICH laufen ließ
