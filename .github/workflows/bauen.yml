@@ -1007,8 +1007,9 @@ jobs:
           set -e
           echo "=== Dateien dieser Veröffentlichung"
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
-            --jq '.assets[] | "\(.name)|\(.browser_download_url)"' | while IFS='|' read -r name url; do
-              code=$(curl -sL -o /dev/null -w "%{http_code}" "$url")
+            --jq '.assets[] | "\(.name)|\(.url)"' | while IFS='|' read -r name url; do
+              [ -n "$url" ] || { echo "FEHLER: $name hat keine Adresse"; exit 1; }
+              code=$(curl -sL --max-time 120 -o /dev/null -w "%{http_code}" "$url")
               groesse=$(curl -sIL "$url" | awk 'tolower($0) ~ /^content-length:/ {gsub("\r",""); print $2}' | tail -1)
               printf "  %-46s HTTP %s · %s Bytes\n" "$name" "$code" "${groesse:-?}"
               [ "$code" = "200" ] || { echo "FEHLER: $name antwortet $code"; exit 1; }
