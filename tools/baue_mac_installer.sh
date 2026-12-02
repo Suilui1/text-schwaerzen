@@ -142,6 +142,15 @@ if [ -d "\$QUELLE" ] && [ "\$QUELLE" != "\$ZIELNAME" ]; then
 fi
 /usr/bin/xattr -dr com.apple.quarantine "\$ZIELNAME" 2>/dev/null
 /usr/bin/xattr -dr com.apple.quarantine "\$QUELLE" 2>/dev/null
+
+# BESITZ AN DEN NUTZER (2.12.2026). Das Installationsprogramm läuft als root, deshalb
+# gehörte die App danach root:wheel — und ließ sich nur noch mit Paßwort ersetzen.
+# Julius: »warum ist die app in root gelandet«. Die App gehört dem, der angemeldet ist.
+NUTZER="$(/usr/bin/stat -f%Su /dev/console 2>/dev/null)"
+case "\$NUTZER" in
+  ""|root|loginwindow) ;;
+  *) /usr/sbin/chown -R "\$NUTZER" "\$ZIELNAME" 2>/dev/null ;;
+esac
 exit 0
 SKRIPT
 chmod 755 "$SKRIPTE/postinstall"

@@ -1,23 +1,23 @@
-# Text schwärzen Plus 2.10.53
+# Text schwärzen Plus 2.10.54
 
-## Aktualisieren mit einem Klick — auf jedem System
+## Die App gehört nach der Installation DIR, nicht root
 
-Julius: **»autoupdate möglich«**, nachdem er in seiner Installation (2.10.47) die Meldung
-»Neu veröffentlicht: v2.10.52 … Trotzdem die Veröffentlichungsseite im Browser öffnen?«
-gesehen hatte.
+Julius: **»warum ist die app in root gelandet«** — berechtigte Frage.
 
-Bisher hat die App die neue Fassung zwar **geladen und entpackt**, danach aber nur den Ordner
-gezeigt — das Ersetzen blieb beim Nutzer. Jetzt wird sie auch **in Gang gebracht**:
+**Ursache:** Das macOS-Installationsprogramm läuft als **root**. Wer die App über das **.pkg**
+installiert, bekommt sie deshalb als `root:wheel` — und kann sie danach nur noch mit Paßwort
+ersetzen. Wer sie aus der **DMG zieht**, bekommt sie als Eigentümer.
 
-| System | Was die App tut |
-|---|---|
-| **Windows** | lädt den Installer und **startet ihn still** — er legt sich über die alte Fassung; das Programm schließt sich dafür |
-| **macOS** | lädt die **DMG** und öffnet sie im Finder: App in »Programme« ziehen, Ersetzen bestätigen |
-| **Linux** | lädt das tar.gz, entpackt es und zeigt den Ordner (ein .deb bräuchte sudo) |
+Belegt auf demselben Rechner:
 
-Die Frage im Dialog heißt jetzt »Jetzt herunterladen und installieren?« statt »Seite im Browser
-öffnen?«. Alle Texte in acht Sprachen.
+| App | Rechte | Weg |
+|---|---|---|
+| Text schwärzen Plus | `root:wheel` | über das .pkg |
+| JamMan Card Tool | `h.a.j.krause:admin` | aus der DMG gezogen |
 
-## Unverändert
+**Behoben:** Das Nachbereitungsskript des Pakets gibt der App jetzt den Besitz des
+angemeldeten Nutzers (`stat -f%Su /dev/console` und `chown -R`). Ab dieser Fassung gehört die
+App nach einer .pkg-Installation dir, und Aktualisieren braucht kein Paßwort mehr.
 
-Erkennung, Schwärzen, PDF-Weg, Wortauswahl — und: nichts wird verschickt.
+Derselbe Fehler steckte im JamMan-Paket; dort ist er ebenfalls behoben und wirkt mit dessen
+nächster Fassung.
