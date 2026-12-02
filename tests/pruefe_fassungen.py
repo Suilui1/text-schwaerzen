@@ -65,6 +65,21 @@ def main() -> int:
     if release.exists():
         text = release.read_text(encoding="utf-8")
         pruefe(rechner in text, "Ankündigung nennt die Fassung %s (%s)" % (rechner, release))
+        # Eine Ankündigung ist für NUTZER (2.12.2026). Julius las in Obtainium einen Satz
+        # über Preise und ein Zitat aus dem Gespräch und sagte: »der Satz ist dumm«.
+        # Geprüft werden die Dateien, die WIRKLICH veröffentlicht werden — nicht das Archiv.
+        for datei in (release, WURZEL / "notizen" / ("release-%s.md" % rechner),
+                      WURZEL / "notizen" / ("release-%s-en.md" % rechner)):
+            if not datei.exists():
+                continue
+            inhalt = datei.read_text(encoding="utf-8")
+            zitate = inhalt.count("Julius")
+            pruefe(zitate == 0, "%s ohne Zitat des Betreibers (%d)" % (datei.name, zitate))
+            erste = inhalt.splitlines()[0] if inhalt.splitlines() else ""
+            pruefe("http" not in erste, "%s ohne Adresse in der ersten Zeile" % datei.name)
+            verboten = [w for w in ("kostet geld", "zu teuer", "ausgeschlossen") if w in inhalt]
+            pruefe(not verboten, "%s ohne interne Erwägung (%s)"
+                   % (datei.name, ", ".join(verboten) or "keine"))
 
     print()
     if befunde:
