@@ -902,6 +902,10 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      # Ohne Checkout fehlte .github/meilensteine.txt — der Aufräumschritt hielt deshalb
+      # JEDE ältere Veröffentlichung für überflüssig und löschte am 2.12.2026 auch die
+      # Vorab-Fassung v2.10.26-beta1, die dort als Meilenstein steht.
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           path: pakete
