@@ -64,7 +64,7 @@ def main() -> int:
     release = WURZEL / "notizen" / "RELEASE.md"
     if release.exists():
         text = release.read_text(encoding="utf-8")
-        pruefe(rechner in text, "Ankündigung nennt die Fassung %s" % rechner)
+        pruefe(rechner in text, "Ankündigung nennt die Fassung %s (%s)" % (rechner, release))
 
     print()
     if befunde:
