@@ -755,18 +755,44 @@ jobs:
           find android/app/build/reports -name "*.html" -o -name "*.txt" 2>/dev/null | head -20
           cat android/app/build/intermediates/lint_intermediate_text_report/debug/*/lint-results-debug.txt 2>/dev/null | head -60 || true
 
-      - name: Android-Paket bauen
+      - name: Signaturschlüssel auspacken
+        # Anlaß 2.12.2026: Der Schlüssel lag seit 24.11. als Secret bereit, wurde aber nie
+        # ausgepackt. Dadurch war SCHWAERZEN_KEYSTORE ein Pfad ins Leere, und gebaut wurde
+        # mit dem STANDARD-DEBUG-SCHLÜSSEL des Bau-Rechners — bei jedem Lauf ein anderer.
+        # Für Obtainium ist das tödlich: gleiche App, fremde Signatur → kein Update.
+        env:
+          SCHLUESSEL: ${{ secrets.SCHWAERZEN_KEYSTORE_BASE64 }}
+        run: |
+          set -e
+          mkdir -p "${{ runner.temp }}/signatur"
+          printf '%s' "$SCHLUESSEL" | base64 --decode > "${{ runner.temp }}/signatur/schwaerzen.jks"
+          test -s "${{ runner.temp }}/signatur/schwaerzen.jks" || { echo "Schlüssel leer"; exit 1; }
+          ls -l "${{ runner.temp }}/signatur/schwaerzen.jks"
+
+      - name: Android-Paket bauen (release, mit eigenem Schlüssel)
         env:
           SCHWAERZEN_KEYSTORE: ${{ runner.temp }}/signatur/schwaerzen.jks
           SCHWAERZEN_STORE_PASS: ${{ secrets.SCHWAERZEN_STORE_PASS }}
           SCHWAERZEN_KEY_ALIAS: ${{ secrets.SCHWAERZEN_KEY_ALIAS }}
         working-directory: android
-        run: gradle :app:assembleDebug --no-daemon
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Signatur des APK prüfen
+        # Ohne diesen Schritt fiele ein Rückfall auf den Debug-Schlüssel erst beim Nutzer auf.
+        run: |
+          set -e
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK" || { echo "Kein Release-APK gebaut"; ls -R android/app/build/outputs/apk | head -20; exit 1; }
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | tail -1)
+          echo "build-tools: $BT"
+          "$BT/apksigner" verify --print-certs "$APK" | head -3
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|native-code" | head -2
 
       - name: Zusammenpacken
         run: |
           mkdir -p paket
-          cp android/app/build/outputs/apk/debug/app-debug.apk "Text-schwaerzen-android.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "Text-schwaerzen-android.apk"
           cp "Text-schwaerzen-android.apk" paket/
           cp README.md paket/ || true
           ls -lh paket
@@ -885,6 +911,25 @@ jobs:
           cd pakete
           ls -l
           zip -r "Text-schwaerzen-alle-systeme.zip" .
+      - name: Android-APK an die Veröffentlichung hängen
+        # Obtainium und andere Verteiler lesen die APK aus der Veröffentlichung
+        # (Julius, 2.12.2026: »GitHub + Obtainium«). Deshalb liegt sie dort als eigene
+        # Datei — nicht nur im Sammel-ZIP.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          APK=$(ls pakete/Text-schwaerzen-android.apk 2>/dev/null || true)
+          if [ -z "$APK" ]; then echo "Kein APK in den Paketen"; ls pakete; exit 1; fi
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "Text schwärzen Plus $GITHUB_REF_NAME" \
+              --notes "Android-APK für Obtainium, Linux-Pakete, macOS und Windows."
+          fi
+          gh release upload "$GITHUB_REF_NAME" "$APK" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '[.assets[].name] | join(", ")'
+
       - name: Alte Veröffentlichungen aufräumen
         # Regel (1.12.2026, Julius: »und immer release aufräumen, nur wichtiges behalten«):
         # Bleiben die neueste und die Meilensteine aus .github/meilensteine.txt; alles

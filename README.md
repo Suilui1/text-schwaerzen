@@ -83,3 +83,20 @@ The result appears next to the original and is named `<name>-bearbeitet.<ext>`
 ## Source and licence
 
 Source: https://github.com/Suilui1/text-schwaerzen-plus · Licence: see [LICENSE](LICENSE) · Feedback: [issues](https://github.com/Suilui1/text-schwaerzen-plus/issues)
+
+## Android with Obtainium
+
+The Android build is attached to every release as an **APK**. If you do not want to publish
+via Google, use [Obtainium](https://github.com/ImranR98/Obtainium): a free app that reads
+releases from GitHub and keeps the app updated from there.
+
+1. Install **Obtainium** once (APK from its own releases).
+2. Tap **+** in Obtainium and paste this address:
+   `https://github.com/Suilui1/text-schwaerzen-plus`
+3. Tap **Add**, install the version it finds — done.
+
+From then on Obtainium reports every new version, downloads and installs it. The app is signed
+with a stable key, so updating works without uninstalling.
+
+**Note:** if the device still carries a very old test build signed with a different key, it has
+to be removed **once**. Obtainium will say so when installing.

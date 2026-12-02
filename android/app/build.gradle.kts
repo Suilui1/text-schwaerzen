@@ -13,8 +13,8 @@ android {
         targetSdk = 34
         // Eigene Zählung statt der Gradle-Voreinstellung „0.1.0": der Info-Knopf zeigte
         // sonst eine Fassung, die es seit Wochen nicht mehr gab (25.11.2026).
-        versionCode = 97
-        versionName = "2.10.49"
+        versionCode = 98
+        versionName = "2.10.50"
     }
 
     // Fester Signaturschlüssel im Projekt: sonst erzeugt jeder Bau-Rechner einen neuen
@@ -57,6 +57,11 @@ android {
         // Gerätetests (UIAutomator) laufen über diesen Läufer — angestoßen mit
         // ./gradlew connectedDebugAndroidTest, gesteuert über Texte und Kennungen
         // statt über geratene Bildpunkte (1.12.2026).
+        // Nur echte Telefone (2.12.2026): x86/x86_64 sind Emulator-Reste und machten
+        // das APK 66 MB groß. arm64 deckt alle Geräte seit 2017, armv7 die älteren.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     testOptions {

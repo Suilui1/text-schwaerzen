@@ -83,3 +83,21 @@ Das Ergebnis liegt neben dem Original und heißt `<name>-bearbeitet.<endung>`
 ## Quelltext und Lizenz
 
 Quelltext: https://github.com/Suilui1/text-schwaerzen-plus · Lizenz: siehe [LICENSE](LICENSE) · Rückmeldung: [Issues](https://github.com/Suilui1/text-schwaerzen-plus/issues)
+
+## Android mit Obtainium installieren und aktualisieren
+
+Die Android-Fassung liegt als **APK** an jeder Veröffentlichung. Wer nicht bei Google
+veröffentlichen will, nimmt [Obtainium](https://github.com/ImranR98/Obtainium): ein freies
+Programm, das Veröffentlichungen aus GitHub liest und die App von dort aktualisiert.
+
+1. **Obtainium** einmal installieren (APK aus dessen Veröffentlichung).
+2. In Obtainium auf **+** tippen und diese Adresse einfügen:
+   `https://github.com/Suilui1/text-schwaerzen-plus`
+3. Auf **Hinzufügen** tippen, die gefundene Fassung installieren — fertig.
+
+Danach meldet Obtainium jede neue Fassung selbst, lädt sie und installiert sie. Die App ist
+mit einem festen Schlüssel signiert, deshalb klappt das Aktualisieren ohne Deinstallieren.
+
+**Wichtig:** Wenn auf dem Gerät noch eine sehr alte Fassung aus dem Testbetrieb liegt, die mit
+einem anderen Schlüssel signiert war, muß sie **einmal** entfernt werden. Obtainium sagt das
+beim Installieren.
