@@ -1,0 +1,16 @@
+pkgbase = text-schwaerzen-plus-bin
+	pkgdesc = Redacts text in images, PDFs and text files — everything on the device
+	pkgver = 2.10.59
+	pkgrel = 1
+	url = https://www.julius-k.de/text/
+	arch = x86_64
+	license = MIT
+	depends = glibc
+	provides = text-schwaerzen-plus
+	conflicts = text-schwaerzen-plus
+	options = !strip
+	options = !debug
+	source = text-schwaerzen-plus-bin-2.10.59.tar.gz::https://github.com/Suilui1/text-schwaerzen-plus/releases/download/v2.10.59/Text-schwaerzen-Plus-linux.tar.gz
+	sha256sums = 8019fbbdceca9cb968bd9123551db3ece4d03939e5d7a907ce35124bd749f2f1
+
+pkgname = text-schwaerzen-plus-bin
