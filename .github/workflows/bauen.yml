@@ -81,7 +81,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      # LINUX: Das PYTHON VON UBUNTU benutzen, nicht setup-python (2.12.2026).
+      # Anlaß: Das mit setup-python gebaute Bündel stürzt auf Julius' Ubuntu-Rechner mit
+      # SIGILL ab (»Ungültiger Maschinenbefehl«, Rückgabe 132) — gemessen auf einem
+      # Intel i5-3210M von 2012, auch ohne Bildschirm. Die setup-python-Builds sind für
+      # eine neuere CPU-Grundlinie übersetzt (AVX2/x86-64-v3); das .deb mit den
+      # Python-Quellen läuft auf derselben Maschine. Das System-Python ist Grundlinie
+      # x86-64 und läuft auch auf alten Rechnern.
+      - name: "Python für Linux — Systempython, damit alte CPUs laufen"
+        if: matrix.system == 'linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3 python3-pip python3-tk python3-venv
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/bauenv"
+          echo "$RUNNER_TEMP/bauenv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bauenv/bin/python" -c "import sys, tkinter; print('Bau-Python:', sys.version.split()[0], '· Tk:', tkinter.TkVersion)"
+
+      - name: Python (macOS und Windows)
+        if: matrix.system != 'linux'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 

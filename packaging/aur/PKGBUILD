@@ -1,0 +1,40 @@
+# Maintainer: Julius Krause <julius at julius-k dot de>
+#
+# Fertiges Programm (PyInstaller-Bündel), deshalb der Namenszusatz »-bin« —
+# so verlangt es die AUR-Richtlinie für vorgebaute Pakete.
+pkgname=text-schwaerzen-plus-bin
+pkgver=2.10.56
+pkgrel=1
+pkgdesc='Redacts text in images, PDFs and text files — everything on the device'
+arch=('x86_64')
+url='https://www.julius-k.de/text/'
+license=('MIT')
+depends=('glibc')
+provides=('text-schwaerzen-plus')
+conflicts=('text-schwaerzen-plus')
+options=('!strip' '!debug')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/Suilui1/text-schwaerzen-plus/releases/download/v$pkgver/Text-schwaerzen-Plus-linux.tar.gz")
+sha256sums=('c384d6b8397fd2e73b0a1730a036ca43ca6c132761ba37e9a15c15340e795771')
+
+package() {
+  # Programm, Sprachdatei und Lizenz nach /opt — das Bündel ist eigenständig.
+  install -d "$pkgdir/opt/$pkgname" "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
+  install -m 755 "$srcdir/Text-schwaerzen-Plus" "$pkgdir/opt/$pkgname/Text-schwaerzen-Plus"
+  cp -r "$srcdir/tessdata" "$pkgdir/opt/$pkgname/"
+  install -m 644 "$srcdir/README.md" "$pkgdir/opt/$pkgname/README.md"
+  install -m 644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE" 2>/dev/null || true
+
+  # Startbefehl
+  ln -s "/opt/$pkgname/Text-schwaerzen-Plus" "$pkgdir/usr/bin/text-schwaerzen-plus"
+
+  # Eintrag im Anwendungsmenü
+  cat > "$pkgdir/usr/share/applications/$pkgname.desktop" <<DESK
+[Desktop Entry]
+Type=Application
+Name=Text schwärzen Plus
+Comment=Text in Bildern, PDFs und Textdateien schwärzen
+Exec=text-schwaerzen-plus
+Terminal=false
+Categories=Graphics;Office;
+DESK
+}

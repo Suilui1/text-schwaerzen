@@ -1,0 +1,22 @@
+# Installer: Inno Setup, Installation nur für den angemeldeten Benutzer
+# (PrivilegesRequired=lowest in tools/windows.iss).
+PackageIdentifier: TextSchwaerzen.Plus
+PackageVersion: 2.10.56
+InstallerLocale: en-US
+InstallerType: inno
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+UpgradeBehavior: install
+ReleaseDate: 2026-12-02
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/Suilui1/text-schwaerzen-plus/releases/download/v2.10.56/Text-schwaerzen-Plus-windows-setup.exe
+    InstallerSha256: ed74dfc3dc651be386cd230842fae8751609dea451165681b5ddf73ad51a19da
+    InstallerSwitches:
+      Silent: /SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS
+      SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS
+ManifestType: installer
+ManifestVersion: 1.6.0
