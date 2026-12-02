@@ -3,7 +3,7 @@
 # Fertiges Programm (PyInstaller-Bündel), deshalb der Namenszusatz »-bin« —
 # so verlangt es die AUR-Richtlinie für vorgebaute Pakete.
 pkgname=text-schwaerzen-plus-bin
-pkgver=2.10.56
+pkgver=2.10.59
 pkgrel=1
 pkgdesc='Redacts text in images, PDFs and text files — everything on the device'
 arch=('x86_64')
@@ -14,7 +14,7 @@ provides=('text-schwaerzen-plus')
 conflicts=('text-schwaerzen-plus')
 options=('!strip' '!debug')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/Suilui1/text-schwaerzen-plus/releases/download/v$pkgver/Text-schwaerzen-Plus-linux.tar.gz")
-sha256sums=('c384d6b8397fd2e73b0a1730a036ca43ca6c132761ba37e9a15c15340e795771')
+sha256sums=('8019fbbdceca9cb968bd9123551db3ece4d03939e5d7a907ce35124bd749f2f1')
 
 package() {
   # Programm, Sprachdatei und Lizenz nach /opt — das Bündel ist eigenständig.
