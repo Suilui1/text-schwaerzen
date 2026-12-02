@@ -327,7 +327,9 @@ class MarkierActivity : Activity() {
             .setTitle(Texte.t("farbe"))
             .setView(stapel)
             .setPositiveButton("OK") { _, _ ->
-                bericht.text = Texte.t("farbe") + ": " +
+                // Klartext statt nur »Farbe: #000000« (2.12.2026, Julius: »was macht der?«):
+                // Die Farbe gilt für Markierungen, Pfeil und Stempel — Text hat seine eigene.
+                bericht.text = String.format(Texte.t("farbe_gilt"), Texte.t("farbe")) + " " +
                     String.format("#%06X", 0xFFFFFF and markierFarbe)
             }
             .setNegativeButton(Texte.t("abbrechen"), null)
