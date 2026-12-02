@@ -34,11 +34,13 @@ cat > "$DMGORDNER/So installieren.txt" <<TEXT
 Text schwärzen — Fassung $FASSUNG — so installieren
 =====================================================
 
-Zwei Wege. Das .pkg ist der einfachere.
+Zwei Wege. Der erste ist der sauberste: dabei gehört das Programm DIR.
+Beim .pkg (Weg B) läuft das Apple-Installationsprogramm als root — es braucht dein
+Paßwort, und die App gehört anschließend trotzdem dir, weil das Paket sie übergibt.
 
 
-A) Das .pkg — der einfache Weg
-------------------------------
+A) Das .dmg — zum Ziehen (empfohlen: keine Administratorrechte nötig)
+---------------------------------------------------------------------
 1. Doppelklick auf Text-schwaerzen-macos.pkg.
 2. macOS meldet: »… kann nicht geöffnet werden, weil Apple nicht prüfen kann, ob sie
    Schadsoftware enthält.« Darunter zwei Knöpfe: »In den Papierkorb« und »Fertig«.
@@ -54,8 +56,8 @@ A) Das .pkg — der einfache Weg
 6. Fertig: "$APPNAME" liegt in »Programme« und startet per Doppelklick.
 
 
-B) Das .dmg — zum Ziehen
-------------------------
+B) Das .pkg — der Installer-Weg (fragt nach Paßwort)
+---------------------------------------------------
 1. Doppelklick auf das .dmg, das Fenster öffnet sich.
 2. "$APPNAME" auf den Ordner »Programme« ziehen, Fenster schließen.
 3. Beim ersten Start dasselbe wie oben ab Schritt 2: Doppelklick auf das Programm,
@@ -146,7 +148,7 @@ fi
 # BESITZ AN DEN NUTZER (2.12.2026). Das Installationsprogramm läuft als root, deshalb
 # gehörte die App danach root:wheel — und ließ sich nur noch mit Paßwort ersetzen.
 # Julius: »warum ist die app in root gelandet«. Die App gehört dem, der angemeldet ist.
-NUTZER="$(/usr/bin/stat -f%Su /dev/console 2>/dev/null)"
+NUTZER="\$(/usr/bin/stat -f%Su /dev/console 2>/dev/null)"
 case "\$NUTZER" in
   ""|root|loginwindow) ;;
   *) /usr/sbin/chown -R "\$NUTZER" "\$ZIELNAME" 2>/dev/null ;;

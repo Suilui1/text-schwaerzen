@@ -1,23 +1,27 @@
-# Text schwärzen Plus 2.10.54
+# Text schwärzen Plus 2.10.55
 
-## Die App gehört nach der Installation DIR, nicht root
+## Die Besitzübergabe im Paket lief ins Leere — jetzt richtig
 
-Julius: **»warum ist die app in root gelandet«** — berechtigte Frage.
+Julius fragte: **»ist die root problematik für das text tool pkg gelöst?«** — die ehrliche
+Antwort war **nein**, und das ausgelieferte Paket hat es gezeigt:
 
-**Ursache:** Das macOS-Installationsprogramm läuft als **root**. Wer die App über das **.pkg**
-installiert, bekommt sie deshalb als `root:wheel` — und kann sie danach nur noch mit Paßwort
-ersetzen. Wer sie aus der **DMG zieht**, bekommt sie als Eigentümer.
+```sh
+NUTZER="runner"        # beim BAU eingesetzt — der Benutzer des Bau-Rechners
+```
 
-Belegt auf demselben Rechner:
+Mein `$(/usr/bin/stat -f%Su /dev/console)` stand in einer **unquotierten** Vorlage und wurde
+deshalb schon beim Bauen ausgewertet. Auf jedem anderen Rechner gibt es keinen Benutzer
+»runner«, der `chown` schlug still fehl — die App wäre wieder root geblieben.
 
-| App | Rechte | Weg |
-|---|---|---|
-| Text schwärzen Plus | `root:wheel` | über das .pkg |
-| JamMan Card Tool | `h.a.j.krause:admin` | aus der DMG gezogen |
+**Behoben:** Das Kommando ist entschärft (`\$(…)`), steht also als Text im Paket und wird
+**beim Installieren** ausgewertet. Nachgewiesen mit einer Probe-Vorlage: das erzeugte Skript
+enthält `$(/usr/bin/stat -f%Su /dev/console)` und ruft beim Laufen den angemeldeten Benutzer ab.
 
-**Behoben:** Das Nachbereitungsskript des Pakets gibt der App jetzt den Besitz des
-angemeldeten Nutzers (`stat -f%Su /dev/console` und `chown -R`). Ab dieser Fassung gehört die
-App nach einer .pkg-Installation dir, und Aktualisieren braucht kein Paßwort mehr.
+Derselbe Fehler steckte **nicht** im JamMan-Paket — dort ist die Vorlage seit jeher in
+Anführungszeichen gesetzt, deshalb stand die Abfrage dort schon richtig.
 
-Derselbe Fehler steckte im JamMan-Paket; dort ist er ebenfalls behoben und wirkt mit dessen
-nächster Fassung.
+## Was das praktisch bedeutet
+
+Nach einer Installation mit dem `.pkg` gehört die App dem angemeldeten Benutzer. Ersetzen und
+Aktualisieren braucht danach **kein Paßwort** mehr. Wer das Paket gar nicht will: die DMG
+macht es von Anfang an so.
