@@ -48,7 +48,7 @@ jobs:
           # Julius' Rechner (Intel i5-3210M von 2012) kann kein AVX2 und starb mit SIGILL
           # (gemessen: Kindprozeß, si_code=ILL_ILLOPN in libpython3.14.so). Ubuntu 24.04
           # bringt Python 3.12 mit Grundlinie x86-64 — damit läuft das Bündel auch dort.
-          LIN='{"system":"linux","runner":"ubuntu-24.04","paket":"Text-schwaerzen-Plus-linux.tar.gz"}'
+          LIN='{"system":"linux","runner":"ubuntu-22.04","paket":"Text-schwaerzen-Plus-linux.tar.gz"}'
           LISTE=""
           for S in macos windows linux; do
             if [ "$A" = "alle" ] || [ "$A" = "$S" ]; then
