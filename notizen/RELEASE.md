@@ -1,16 +1,15 @@
-# Text schwärzen Plus 2.10.58
+# Text schwärzen Plus 2.10.59
 
-## Das Linux-Programm läuft wieder auf älteren Rechnern
+## Zwei Dinge: Linux auf älteren Rechnern, und eine Zeile, die abgeschnitten war
 
-Das mitgelieferte Linux-Programm (`Text-schwaerzen-Plus-linux.tar.gz`) startete auf Rechnern
-mit älteren Prozessoren nicht: Es brach sofort mit »Ungültiger Maschinenbefehl« ab. Gemessen
-wurde das auf einem Intel i5 von 2012 — dem Rechner, auf dem es auffiel. Das `.deb` mit den
-Python-Quellen lief dort die ganze Zeit.
+**Das Linux-Programm** (`Text-schwaerzen-Plus-linux.tar.gz`) startete auf Rechnern mit
+älteren Prozessoren nicht — es brach sofort mit »Ungültiger Maschinenbefehl« ab. Gemessen auf
+einem Intel i5 von 2012. Ursache: gebaut auf einem Bausystem, dessen Programmbibliothek
+neuere Prozessorbefehle voraussetzt. Der Linux-Bau läuft jetzt auf einem älteren Bausystem mit
+dem Python der Distribution. Das `.deb` war nie betroffen.
 
-**Ursache:** Das Programm wurde auf einem Bausystem mit neuerem Python gebaut, und dessen
-Programmbibliothek setzt Prozessorbefehle voraus, die erst neuere Geräte können.
+**Die Statuszeile im Markier-Fenster** war einzeilig und wurde rechts abgeschnitten: deutsch
+fehlte »änderbar)«, japanisch »ます）«. Sie darf jetzt zwei Zeilen — gemessen in acht Sprachen.
 
-**Behoben:** Der Linux-Bau läuft jetzt auf einem älteren Bausystem mit dem Python der
-Distribution. Das Programm startet damit auch auf Rechnern ohne diese Befehle.
-
-Betroffen war nur das **Linux-Programm**. Windows, macOS und Android sind unverändert.
+Alles andere bleibt: Erkennung auf dem Gerät, Schwärzen in Bildern und PDFs, kein Netz,
+keine Berechtigungen.

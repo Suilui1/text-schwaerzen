@@ -173,6 +173,12 @@ class MarkierActivity : Activity() {
             setTextColor(Color.WHITE)
             setBackgroundColor(Color.argb(170, 0, 0, 0))
             setPadding(20, 10, 20, 10)
+            // ZWEI ZEILEN (2.12.2026). Anlaß: Im Emulator mit allen acht Sprachen gemessen —
+            // »Werkzeug: Durchstreichen · Farbe #000000 (hier im Fenster änderbar)« paßt
+            // nicht in eine Zeile, die Klammer wurde rechts abgeschnitten (deutsch und
+            // japanisch gesehen). Einzeilig ist die Vorgabe dieses Widgets gewesen.
+            maxLines = 2
+            ellipsize = null
         }
         val berichtRahmen = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
