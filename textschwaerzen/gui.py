@@ -28,6 +28,9 @@ SPRACHNAMEN = {
 
 TEXTE = {
     "de": {
+    'update_laden_frage': 'Jetzt herunterladen und installieren?',
+    'update_finder': 'Die neue Fassung liegt in »Downloads« und ist im Finder geöffnet. Ziehen Sie die App in den Ordner »Programme« und bestätigen Sie das Ersetzen. Danach dieses Fenster schließen.',
+    'update_installer': 'Der Installer läuft jetzt und legt die neue Fassung über die alte. Das Programm schließt sich dafür.',
     "k_ja": "Ja",
     "k_nein": "Nein",
     "update_holt": "Neue Fassung %s wird geholt …",
@@ -97,6 +100,9 @@ TEXTE = {
     "k_beenden": "Beenden"
 },
     "en": {
+    'update_laden_frage': 'Download and install now?',
+    'update_finder': 'The new version is in “Downloads” and has been opened in Finder. Drag the app into the “Applications” folder and confirm the replacement. Then close this window.',
+    'update_installer': 'The installer is running now and puts the new version over the old one. The program closes for that.',
     "k_ja": "Yes",
     "k_nein": "No",
     "update_holt": "Fetching version %s …",
@@ -169,6 +175,9 @@ TEXTE = {
 }
 
 TEXTE["fr"] = {
+    'update_laden_frage': 'Télécharger et installer maintenant ?',
+    'update_finder': "La nouvelle version est dans « Téléchargements » et a été ouverte dans le Finder. Faites glisser l'application dans le dossier « Applications » et confirmez le remplacement. Fermez ensuite cette fenêtre.",
+    'update_installer': "L'installateur s'exécute maintenant et remplace l'ancienne version. Le programme se ferme pour cela.",
     "k_ja": "Oui",
     "k_nein": "Non",
     "update_holt": "Téléchargement de la version %s …",
@@ -239,6 +248,9 @@ TEXTE["fr"] = {
 }
 
 TEXTE["es"] = {
+    'update_laden_frage': '¿Descargar e instalar ahora?',
+    'update_finder': 'La nueva versión está en «Descargas» y se ha abierto en el Finder. Arrastre la aplicación a la carpeta «Aplicaciones» y confirme el reemplazo. Después cierre esta ventana.',
+    'update_installer': 'El instalador se está ejecutando y coloca la nueva versión sobre la anterior. El programa se cierra para ello.',
     "k_ja": "Sí",
     "k_nein": "No",
     "update_holt": "Descargando la versión %s …",
@@ -309,6 +321,9 @@ TEXTE["es"] = {
 }
 
 TEXTE["zh"] = {
+    'update_laden_frage': '现在下载并安装？',
+    'update_finder': '新版本已存放在“下载”中，并已在 Finder 中打开。请将应用拖入“应用程序”文件夹并确认替换。然后关闭此窗口。',
+    'update_installer': '安装程序正在运行，会以新版本覆盖旧版本。程序将为此关闭。',
     "k_ja": "是",
     "k_nein": "否",
     "update_holt": "正在获取新版本 %s …",
@@ -379,6 +394,9 @@ TEXTE["zh"] = {
 }
 
 TEXTE["it"] = {
+    'update_laden_frage': 'Scaricare e installare adesso?',
+    'update_finder': "La nuova versione è in «Download» ed è stata aperta nel Finder. Trascini l'app nella cartella «Applicazioni» e confermi la sostituzione. Poi chiuda questa finestra.",
+    'update_installer': "L'installatore è in esecuzione e sovrascrive la versione precedente. Il programma si chiude per questo.",
     "k_ja": "Sì",
     "k_nein": "No",
     "update_holt": "Scaricamento della versione %s …",
@@ -449,6 +467,9 @@ TEXTE["it"] = {
 }
 
 TEXTE["pt"] = {
+    'update_laden_frage': 'Baixar e instalar agora?',
+    'update_finder': 'A nova versão está em «Downloads» e foi aberta no Finder. Arraste o aplicativo para a pasta «Aplicativos» e confirme a substituição. Depois feche esta janela.',
+    'update_installer': 'O instalador está em execução e coloca a nova versão sobre a antiga. O programa fecha para isso.',
     "k_ja": "Sim",
     "k_nein": "Não",
     "update_holt": "Baixando a versão %s …",
@@ -519,6 +540,9 @@ TEXTE["pt"] = {
 }
 
 TEXTE["ja"] = {
+    'update_laden_frage': '今すぐダウンロードしてインストールしますか？',
+    'update_finder': '新しいバージョンは「ダウンロード」にあり、Finder で開いています。アプリを「アプリケーション」フォルダーへドラッグし、置き換えを確認してください。その後このウィンドウを閉じてください。',
+    'update_installer': 'インストーラーが実行中で、新しいバージョンを上書きします。そのためにプログラムを終了します。',
     "k_ja": "はい",
     "k_nein": "いいえ",
     "update_holt": "新しいバージョン %s を取得しています …",
@@ -1083,7 +1107,7 @@ class App:
         meldung.pack(anchor="w")
         balken = ttk.Progressbar(rahmen, mode="determinate", maximum=100, length=380)
         balken.pack(anchor="w", pady=(8, 8))
-        zustand = {"archiv": None, "ziel": None}
+        zustand = {"archiv": None, "ziel": None, "weg": None}
 
         def fortschritt(anteil: float) -> None:
             try:
@@ -1099,19 +1123,23 @@ class App:
             try:
                 if stand["fehler"]:
                     raise RuntimeError(stand["fehler"])
-                archiv = akt.finde_archiv(stand["assets"])
+                archiv = akt.finde_installer(stand["assets"])
                 if archiv is None:
                     raise RuntimeError(self.t.get("update_kein_paket",
                                                   "Für dieses System ist kein Paket dabei."))
                 ziel = akt.ziel_ordner(fassung)
                 datei = ziel.parent / archiv["name"]
                 akt.lade(archiv["browser_download_url"], datei, fortschritt)
-                akt.entpacke(datei, ziel)
-                try:
-                    datei.unlink()
-                except OSError:
-                    pass
-                zustand["ziel"] = ziel
+                # Gleich installieren statt nur entpacken (Julius, 2.12.2026:
+                # »autoupdate möglich«). Der Rückgabewert sagt, welchen Weg das System geht.
+                erfolg, weg = akt.installiere(datei, ziel)
+                zustand["weg"] = weg if erfolg else None
+                if erfolg and weg == "entpackt":
+                    try:
+                        datei.unlink()
+                    except OSError:
+                        pass
+                    zustand["ziel"] = ziel
             except Exception as fehler:  # noqa: BLE001
                 fehlertext = str(fehler)
 
@@ -1120,7 +1148,26 @@ class App:
                     balken.configure(value=100)
                 except Exception:
                     pass
-                if zustand["ziel"] is not None:
+                weg = zustand.get("weg")
+                if weg == "finder":
+                    meldung.config(text=self.t.get(
+                        "update_finder",
+                        "Die neue Fassung liegt in »Downloads« und ist im Finder geöffnet. "
+                        "Ziehen Sie die App in den Ordner »Programme« und bestätigen Sie "
+                        "das Ersetzen. Danach dieses Fenster schließen."))
+                    knopf = self._knopf(rahmen, self.t.get("k_schliessen", "Schließen"),
+                                        fenster.destroy, haupt=True)
+                    knopf.pack(anchor="w", pady=(6, 0))
+                elif weg == "installer":
+                    meldung.config(text=self.t.get(
+                        "update_installer",
+                        "Der Installer läuft jetzt und legt die neue Fassung über die alte. "
+                        "Das Programm schließt sich dafür."))
+                    knopf = self._knopf(rahmen, self.t.get("k_schliessen", "Schließen"),
+                                        lambda: (fenster.destroy(), self.wurzel.destroy()),
+                                        haupt=True)
+                    knopf.pack(anchor="w", pady=(6, 0))
+                elif zustand["ziel"] is not None:
                     meldung.config(text=self.t.get(
                         "update_fertig", "Fertig. Die neue Fassung liegt in: %s") % zustand["ziel"])
                     knopf = self._knopf(rahmen, self.t.get("update_ordner", "Ordner zeigen"),
@@ -1241,8 +1288,8 @@ class App:
             [("ja", self.t.get("k_ja", "Ja")),
              ("nein", self.t.get("k_nein", "Nein"))],
             text=frage_text % (neueste, __kennung__)
-                 + "\n\n" + self.t.get("update_browser_frage",
-                                        "Veröffentlichungsseite im Browser öffnen?"))
+                 + "\n\n" + self.t.get("update_laden_frage",
+                                        "Jetzt herunterladen und installieren?"))
         if antwort == "ja":
             webbrowser.open("https://github.com/Suilui1/text-schwaerzen-plus/releases")
 

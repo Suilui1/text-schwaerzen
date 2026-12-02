@@ -123,6 +123,50 @@ def ordner_zeigen(pfad: Path) -> None:
         subprocess.Popen(["xdg-open", str(pfad)])
 
 
+def finde_installer(assets: list[dict], hier: str | None = None) -> dict | None:
+    """Die Datei, mit der sich das Programm AKTUALISIEREN läßt (nicht nur entpacken).
+
+    Anlaß 2.12.2026 (Julius: »autoupdate möglich«): Bisher lud die App ein ZIP und zeigte
+    danach den Ordner — der Nutzer mußte selbst ersetzen. Jetzt:
+      Windows → der Installer (.exe), der sich still über die alte Fassung legt
+      macOS   → die DMG, die im Finder geöffnet wird (Ziehen in »Programme«)
+      Linux   → das tar.gz (wird entpackt; ein .deb bräuchte sudo)
+    """
+    hier = hier or plattform()
+    for a in assets:
+        name = (a.get("name") or "").lower()
+        if "alle-systeme" in name:
+            continue
+        if hier == "windows" and name.endswith("-setup.exe"):
+            return a
+        if hier == "macos" and name.endswith(".dmg"):
+            return a
+        if hier == "linux" and name.endswith(".tar.gz"):
+            return a
+    return finde_archiv(assets, hier)
+
+
+def installiere(datei: Path, ziel: Path) -> tuple[bool, str]:
+    """Die geladene Datei in Gang bringen — je nach System.
+
+    Rückgabe: (erfolg, meldung). Bei Windows startet der Installer; das Programm sollte sich
+    danach beenden, weil seine Dateien ersetzt werden.
+    """
+    import subprocess
+    name = datei.name.lower()
+    if name.endswith("-setup.exe"):
+        subprocess.Popen([str(datei), "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+                          "/CLOSEAPPLICATIONS"])
+        return True, "installer"
+    if name.endswith(".dmg"):
+        subprocess.Popen(["open", str(datei)])
+        return True, "finder"
+    if name.endswith(".tar.gz"):
+        entpacke(datei, ziel)
+        return True, "entpackt"
+    return False, "unbekannt"
+
+
 def finde_archiv(assets: list[dict], hier: str | None = None) -> dict | None:
     """Wählt aus den Dateien einer Veröffentlichung die passende für dieses System."""
     passend = [a for a in assets if passt_zur_plattform(a.get("name", ""), hier)]
