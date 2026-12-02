@@ -17,3 +17,7 @@ lieferung/
 ios/
 android/keystore/
 *.jks
+# Bau-Ausgaben von Gradle/Android (2.12.2026: lagen vorher im Git)
+.gradle/
+android/.gradle/
+android/app/build/

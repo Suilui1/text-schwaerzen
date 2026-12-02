@@ -1,6 +1,7 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 # Beschreibung für die Anzeige in winget
-PackageIdentifier: TextSchwaerzen.Plus
-PackageVersion: 2.10.56
+PackageIdentifier: JuliusKrause.TextSchwaerzenPlus
+PackageVersion: 2.10.59
 PackageLocale: en-US
 Publisher: Julius Krause
 PublisherUrl: https://www.julius-k.de
@@ -21,5 +22,5 @@ Tags:
   - ocr
   - tesseract
 ReleaseNotesUrl: https://github.com/Suilui1/text-schwaerzen-plus/releases
-ManifestType: locale
-ManifestVersion: 1.6.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
