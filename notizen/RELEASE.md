@@ -1,15 +1,17 @@
-# Text schwärzen Plus 2.10.59
+# Text schwärzen Plus 2.10.60
 
-## Zwei Dinge: Linux auf älteren Rechnern, und eine Zeile, die abgeschnitten war
+## Der Bau prüft jetzt, was er ausliefert
 
-**Das Linux-Programm** (`Text-schwaerzen-Plus-linux.tar.gz`) startete auf Rechnern mit
-älteren Prozessoren nicht — es brach sofort mit »Ungültiger Maschinenbefehl« ab. Gemessen auf
-einem Intel i5 von 2012. Ursache: gebaut auf einem Bausystem, dessen Programmbibliothek
-neuere Prozessorbefehle voraussetzt. Der Linux-Bau läuft jetzt auf einem älteren Bausystem mit
-dem Python der Distribution. Das `.deb` war nie betroffen.
+Zwei Fehler der letzten Tage wären so nicht bis zu euch gekommen:
 
-**Die Statuszeile im Markier-Fenster** war einzeilig und wurde rechts abgeschnitten: deutsch
-fehlte »änderbar)«, japanisch »ます）«. Sie darf jetzt zwei Zeilen — gemessen in acht Sprachen.
+- Das Linux-Programm startete auf älteren Rechnern nicht (»Ungültiger Maschinenbefehl«).
+  Der Prüflauf im Bau lief auf **demselben** Rechner, der das Paket gebaut hat — dort
+  funktionierte es. Jetzt startet das **fertige** Paket zusätzlich in Containern älterer
+  Verteilungen (Ubuntu 22.04, Debian 12) und muß nachweislich schwärzen.
+- Das macOS-Paket wurde im Bau **nie gestartet**. Jetzt läuft es dort und muß Bildpunkte
+  ändern.
+- Der Homebrew-Eintrag zeigte einmal auf eine gelöschte Fassung; `brew install` lief in einen
+  404. Jetzt ruft der Bau **jede** Download-Adresse der Veröffentlichung und der Casks ab und
+  bricht ab, wenn eine nicht mit 200 antwortet.
 
-Alles andere bleibt: Erkennung auf dem Gerät, Schwärzen in Bildern und PDFs, kein Netz,
-keine Berechtigungen.
+Am Programm selbst ändert sich nichts.
