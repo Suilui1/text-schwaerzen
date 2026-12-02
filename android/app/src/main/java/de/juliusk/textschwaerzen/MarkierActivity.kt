@@ -74,10 +74,11 @@ class MarkierActivity : Activity() {
     // Werkzeug (Finger in die Form = verschieben, Griff am Ende = drehen). Das Werkzeug
     // hat nur den ANFANG einer Form verzogen. Die Beschriftungen kommen jetzt aus Texte,
     // damit die Sprachwahl auch hier wirkt (vorher blieben sie deutsch).
+    // Die Farbe steht NICHT mehr in dieser Liste (2.12.2026). Sie ist eine Einstellung, kein
+    // Werkzeug: sie zeichnet nichts. Sie steht jetzt getrennt am Ende der Leiste, mit einem
+    // Farbkreis als Anzeige des aktuellen Werts (Julius: »von der Übersichtlichkeit her ist
+    // B+ der klare Favorit«). Damit ist der erste Knopf die Hauptaufgabe: Schwärzen.
     private val werkzeuge = listOf(
-        // Farbe ZUERST (30.11.2026): Julius — »farbwahl knopf unlogische position«. Sie gilt
-        // für alle Markierungen und stand vorher am Ende der rollenden Leiste.
-        "farbe" to Texte.t("farbe"),
         "schwaerzen" to Texte.t("schwaerzen"),
         "markieren" to Texte.t("w_markieren"),
         "pfeil" to Texte.t("w_pfeil"),
@@ -145,7 +146,6 @@ class MarkierActivity : Activity() {
                 setPadding(24, 18, 24, 18)
                 setOnClickListener {
                     when (wert) {
-                        "farbe" -> farbeWaehlen()
                         "pfeil" -> pfeilWaehlen()
                         "text" -> textStilWaehlen()
                         "stempel" -> stempelWaehlen()
@@ -296,41 +296,21 @@ class MarkierActivity : Activity() {
             })
         }
         stapel.addView(gruppe)
-        farbReihe(stapel, Texte.t("farbe"), markierFarbe) {
-            markierFarbe = it
-            ansicht.setzeMarkierFarbe(it)
-        }
+        // Farbe und Stil in EINEM Fenster (2.12.2026). Die Farbe steht bewußt hier und
+        // nirgends sonst: sie gehört zu dem Werkzeug, das sie benutzt. Julius: »ich gehe aus
+        // vom simplen user, der schnell übersicht braucht« — deshalb kein Knopf in der
+        // Werkzeugleiste, der nichts zeichnet.
+        farbReihe(stapel, Texte.t("farbe"), markierFarbe) { markierFarbe = it }
         PalettenDialog(this@MarkierActivity)
             .setTitle(Texte.t("mark_titel"))
             .setView(stapel)
             .setPositiveButton("OK") { _, _ ->
                 val gewaehlt = ((gruppe.checkedRadioButtonId - 700).coerceIn(0, 2))
                 werkzeug = arten[gewaehlt]
+                ansicht.setzeMarkierFarbe(markierFarbe)
                 ansicht.setzeWerkzeug(werkzeug)
-                bericht.text = String.format(Texte.t("werkzeug"), namen[gewaehlt])
-            }
-            .setNegativeButton(Texte.t("abbrechen"), null)
-            .show()
-    }
-
-    /** Farbwahl für alle Markierungen (Kasten, Markieren, Linien, Text). */
-    private fun farbeWaehlen() {
-        val stapel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 16, 24, 8)
-        }
-        farbReihe(stapel, Texte.t("farbe"), markierFarbe) {
-            markierFarbe = it
-            ansicht.setzeMarkierFarbe(it)
-        }
-        PalettenDialog(this@MarkierActivity)
-            .setTitle(Texte.t("farbe"))
-            .setView(stapel)
-            .setPositiveButton("OK") { _, _ ->
-                // Klartext statt nur »Farbe: #000000« (2.12.2026, Julius: »was macht der?«):
-                // Die Farbe gilt für Markierungen, Pfeil und Stempel — Text hat seine eigene.
-                bericht.text = String.format(Texte.t("farbe_gilt"), Texte.t("farbe")) + " " +
-                    String.format("#%06X", 0xFFFFFF and markierFarbe)
+                bericht.text = String.format(Texte.t("mark_mit_farbe"), namen[gewaehlt],
+                    String.format("#%06X", 0xFFFFFF and markierFarbe))
             }
             .setNegativeButton(Texte.t("abbrechen"), null)
             .show()

@@ -2,12 +2,21 @@
 
 ## What is new
 
-The **Colour …** button now says what it does.
+The toolbar now shows **tools only**: Redact · Mark · Arrow · Text · Stamp.
 
-- The three dots show: this opens a window.
-- After confirming, the status line states what the colour applies to:
-  *Colour for markings, arrow and stamp: #RRGGBB*.
-- Text has its **own** colour — set inside the text window.
+The **Colour** button is gone from the toolbar. It did not draw anything, so it raised the
+question of what it was for — a setting sitting in a row of tools.
 
-Nothing else changes: on-device recognition, redaction in images and PDFs, no network and no
-permissions.
+The colour now lives **where it takes effect**: in the **Mark** window, together with the
+style, in one place. The status line names both:
+
+```
+Tool: Highlight · colour #FF0000 (changeable in this window)
+```
+
+Also, after feedback:
+
+- The colour is applied only after **OK**. Before, it took effect as soon as a swatch was
+  tapped, and *Cancel* did not revert it.
+- Tapping the colour button lost the active tool — drawing did nothing afterwards. Fixed.
+- **Redaction always stays black**, whatever colour is chosen. That is intentional.
