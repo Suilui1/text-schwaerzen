@@ -1,0 +1,15 @@
+name: Idea or wish
+description: Something is missing, or could be simpler.
+labels: ["meldung"]
+body:
+  - type: textarea
+    id: wunsch
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: warum
+    attributes:
+      label: Why?
+      description: What do you do today instead, and what does it cost you?

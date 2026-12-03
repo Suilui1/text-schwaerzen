@@ -1,0 +1,45 @@
+name: Something is wrong
+description: A redaction does not work, the program does not start, or a file is damaged.
+labels: ["meldung"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please **do not** paste private documents. A redacted screenshot or a made-up example
+        is enough. For security issues use Security → Report a vulnerability.
+  - type: input
+    id: fassung
+    attributes:
+      label: Version
+      description: In the app under Info. For the Android app, the version in the launcher.
+      placeholder: "2.10.62"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: "macOS 15 / Windows 11 / Ubuntu 24.04 / Android 14"
+    validations:
+      required: true
+  - type: textarea
+    id: was
+    attributes:
+      label: What happens?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. open the app
+        2. drag a picture onto it
+        3. choose "Only addresses and names"
+        4. the line with the IBAN stays readable
+  - type: textarea
+    id: datei
+    attributes:
+      label: Sample file (optional)
+      description: A made-up example that shows the problem. Never a real document.
