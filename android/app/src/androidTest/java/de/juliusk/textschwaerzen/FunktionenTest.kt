@@ -340,12 +340,18 @@ class FunktionenTest {
             println("  ok    Werkzeug vorhanden: $werkzeug")
         }
         // Entscheidung C: Die Farbwahl sitzt im Markieren-Dialog, nicht in der Leiste.
-        val markieren = geraet.findObject(By.textContains("Markieren"))
-        assertNotNull("»Markieren« nicht in der Werkzeugleiste", markieren)
-        markieren.click()
-        geraet.waitForIdle()
-        val farbe = geraet.findObject(By.textContains("Farbe"))
-        assertNotNull("Farbwahl fehlt im Markieren-Dialog", farbe)
+        // 3.12.2026: »textContains« traf auch die Statuszeile unten (»Werkzeug: …«) — der
+        // Klick landete dort und der Dialog ging nie auf. Jetzt wird der KNOPF gesucht
+        // (Klasse enthält »Button«) und auf den Dialog GEWARTET, statt sofort zu suchen.
+        geraet.swipe(geraet.displayWidth - 80, 190, 80, 190, 10)
+        geraet.swipe(geraet.displayWidth - 80, 190, 80, 190, 10)
+        val markieren = geraet.findObjects(By.textContains("Markieren"))
+            .firstOrNull { (it.className ?: "").contains("Button") }
+        assertNotNull("»Markieren« nicht als Knopf gefunden", markieren)
+        markieren!!.click()
+        val farbeDa = geraet.wait(
+            androidx.test.uiautomator.Until.hasObject(By.textContains("Farbe")), 6000)
+        assertTrue("Farbwahl fehlt im Markieren-Dialog", farbeDa)
         println("  ok    Farbwahl im Markieren-Dialog vorhanden")
         schliesseDialog()
     }
