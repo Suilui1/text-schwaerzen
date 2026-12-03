@@ -305,8 +305,11 @@ class FunktionenTest {
         oeffneEditorMitProbebild()
         println("  ok    Editor offen (eigenes Probebild geschwärzt)")
 
-        val werkzeuge = arrayOf("Farbe", "Schwärzen", "Markieren", "Pfeil", "Text",
-                                "Stempel", "Verwischen")
+        // 3.12.2026: »Farbe« und »Verwischen« stehen seit der Entscheidung C NICHT mehr in
+        // der Werkzeugleiste — Farbe ist in den Markieren-Dialog gewandert, Verwischen ist
+        // ein eigenes Werkzeug der Leiste (»Verwischen« gibt es weiter). Geprüft wird, was im
+        // Fenster steht: die fünf Werkzeuge der Leiste und danach die Farbe im Dialog.
+        val werkzeuge = arrayOf("Schwärzen", "Markieren", "Pfeil", "Text", "Stempel", "Verwischen")
         for (werkzeug in werkzeuge) {
             // Werkzeugleiste rollt waagerecht — MEHRFACH wischen. Auf dem Bau-Emulator
             // (kleinerer Bildschirm) lag »Stempel« weiter draußen als ein Wisch reichte
@@ -322,6 +325,14 @@ class FunktionenTest {
             assertNotNull("Werkzeug fehlt: $werkzeug", gefunden)
             println("  ok    Werkzeug vorhanden: $werkzeug")
         }
+        // Entscheidung C: Die Farbwahl sitzt im Markieren-Dialog, nicht in der Leiste.
+        val markieren = geraet.findObject(By.textContains("Markieren"))
+        assertNotNull("»Markieren« nicht in der Werkzeugleiste", markieren)
+        markieren.click()
+        geraet.waitForIdle()
+        val farbe = geraet.findObject(By.textContains("Farbe"))
+        assertNotNull("Farbwahl fehlt im Markieren-Dialog", farbe)
+        println("  ok    Farbwahl im Markieren-Dialog vorhanden")
         schliesseDialog()
     }
 

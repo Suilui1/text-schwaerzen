@@ -36,10 +36,19 @@ class VorschauFoto {
         z.bottom = 750f
         leinwand.drawBitmap(bild, null, z, null)
         val form = Form("verwischen", 0.10f, 0.20f, 0.60f, 0.40f)   // Marke im Bild
+        // 3.12.2026 RICHTIGGESTELLT: Hier stand »z« — das Rechteck des GANZEN Bildes. Die
+        // Funktion zeichnet die Verwischung aber in das Rechteck, das sie bekommt; mit »z«
+        // wurde das ganze Bild verwischt. Die App übergibt das Marken-Rechteck
+        // (MarkierActivity.kt: links/oben/rechts/unten aus z gerechnet) — der Test tut das
+        // jetzt auch. Der Fehlschlag »Daneben ist das Bild unverändert (0)« war dieser
+        // Testfehler, nicht die App; er bestand seit mindestens 2.10.50 unbemerkt.
+        val marke = RectF(
+            z.left + form.x0 * z.width(), z.top + form.y0 * z.height(),
+            z.left + form.x1 * z.width(), z.top + form.y1 * z.height())
         Formen.verwischenZeichnen(
             leinwand, bild,
             form.x0 * bild.width, form.y0 * bild.height,
-            form.x1 * bild.width, form.y1 * bild.height, z)
+            form.x1 * bild.width, form.y1 * bild.height, marke)
 
         // Kontrast in der Anzeige: innerhalb der Marke muß er klein sein, daneben groß
         fun kontrastIn(x0: Int, y0: Int, x1: Int, y1: Int): Int {

@@ -802,6 +802,31 @@ jobs:
             # (»Directory … does not contain a Gradle build«, 1.12.2026).
             gradle -p android :app:connectedDebugAndroidTest --no-daemon
 
+      # 3.12.2026: Der Emulator-Schritt hat »continue-on-error«, damit ein nicht startender
+      # Emulator den Bau nicht rot macht. Dadurch blieben aber ECHTE Testfehlschläge unsichtbar:
+      # VorschauFoto scheiterte seit mindestens 2.10.50, und vier Fassungen galten als grün.
+      # Diese Auswertung trennt beides: kein Bericht = Umgebung (nur Warnung), Bericht mit
+      # Fehlschlägen = Fehler.
+      - name: Gerätetest auswerten (Fehlschläge sind Fehler)
+        if: always()
+        run: |
+          bericht=$(find android/app/build/outputs/androidTest-results -name "TEST-*.xml" 2>/dev/null | head -1)
+          if [ -z "$bericht" ]; then
+            echo "WARNUNG: Kein Testbericht gefunden — der Emulator ist nicht gestartet."
+            echo "Das ist ein Umgebungsfehler, kein Testergebnis."
+            exit 0
+          fi
+          echo "Bericht: $bericht"
+          zahl() { grep -o "$1=\"[0-9]*\"" "$bericht" | head -1 | grep -o "[0-9]*"; }
+          tests=$(zahl tests); fehler=$(zahl failures); abbrueche=$(zahl errors)
+          echo "Tests: ${tests:-?} · Fehlschläge: ${fehler:-0} · Fehler: ${abbrueche:-0}"
+          if [ "${fehler:-0}" != "0" ] || [ "${abbrueche:-0}" != "0" ]; then
+            echo "FEHLER: Der Gerätetest hat Fehlschläge — siehe Bericht."
+            grep -o 'testcase name="[^"]*"' "$bericht" | head -20
+            exit 1
+          fi
+          echo "Gerätetest: alle Tests bestanden"
+
       - name: Gerätetest-Bericht
         if: always()
         uses: actions/upload-artifact@v4

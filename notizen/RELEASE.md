@@ -1,15 +1,20 @@
-# Text schwärzen Plus 2.10.63
+# Text schwärzen Plus 2.10.64
 
-## Der Bau prüft jetzt, was er wirklich hochgeladen hat
+## Die Gerätetests im Bau waren unsichtbar — jetzt zählen sie
 
-Neu in dieser Fassung ist nur die Prüfung selbst — am Programm ändert sich nichts.
+Seit mindestens vier Fassungen lief ein Android-Test im Bau **fehl**, ohne daß es jemand sah:
+Der Schritt hatte »Fehler erlauben«, damit ein nicht startender Emulator den Bau nicht rot
+macht. Dadurch blieb auch ein echter Fehlschlag unsichtbar.
 
-- Das **fertige** Linux-Paket startet in Containern von Ubuntu 22.04 und Debian 12 und muß
-  nachweislich schwärzen.
-- Die **macOS-App** wird im Bau gestartet (vorher nie).
-- **Jede Datei der Veröffentlichung** wird nach dem Hochladen abgerufen (HTTP 200, Größe
-  plausibel), ebenso die drei Homebrew-Einträge. Antwortet eine nicht, bricht der Bau ab.
+**Gefunden und behoben:**
 
-Diese drei Prüfungen haben beim Einbau zwei echte Fehler gefunden: ein Linux-Bündel, das nur
-ab Ubuntu 24.04 lief, und eine Prüfung, die vor dem Hochladen lief und deshalb nur eine Datei
-sah.
+- Der Test **»Vorschau trifft die Marke«** scheiterte seit mindestens 2.10.50. Ursache war der
+  **Test selbst**: er übergab das Rechteck des ganzen Bildes statt das der Marke. Die App rechnet
+  richtig. Der Test rechnet jetzt genauso wie die App.
+- Der Test der Werkzeugleiste erwartete »Farbe« in der Leiste. Seit »Farbe« im
+  Markieren-Dialog sitzt, gehört sie dorthin — der Test prüft jetzt beides: die sechs Werkzeuge
+  der Leiste und die Farbwahl im Dialog.
+- Der Bau wertet den Testbericht jetzt aus: **kein Bericht** (Emulator startet nicht) = nur
+  Warnung, **Bericht mit Fehlschlägen** = Baufehler.
+
+Am Programm selbst ändert sich nichts.
