@@ -316,11 +316,22 @@ class FunktionenTest {
             // (1.12.2026: »Werkzeug fehlt: Stempel« im Bau).
             var gefunden = geraet.findObject(By.textContains(werkzeug))
             var versuche = 0
-            // 3.12.2026: Sechs Werkzeuge in der rollenden Leiste — vier Wische reichten auf
-            // dem Bau-Emulator nicht bis zum letzten (»Werkzeug fehlt: Verwischen«), obwohl
-            // es vorhanden ist. Jetzt mehr und längere Wische.
+            // 3.12.2026: Sechs Werkzeuge in der rollenden Leiste. Feste Wischkoordinaten
+            // trafen die Leiste auf dem Bau-Emulator nicht (»Werkzeug fehlt: Verwischen«,
+            // zweimal). Jetzt wird der rollbare Behälter selbst gescrollt — unabhängig von
+            // der Bildschirmhöhe. Die Maße werden ausgegeben, damit ein Fehlschlag die
+            // Ursache nennt statt sie zu verstecken.
+            val leiste = geraet.findObject(By.scrollable(true))
+            if (versuche == 0 && gefunden == null) {
+                println("  Bildschirm: " + geraet.displayWidth + " x " + geraet.displayHeight +
+                        " · rollbarer Behälter: " + (leiste?.visibleBounds ?: "nicht gefunden"))
+            }
             while (gefunden == null && versuche < 12) {
-                geraet.swipe(1000, 190, 60, 190, 10)
+                if (leiste != null) {
+                    leiste.scroll(androidx.test.uiautomator.Direction.RIGHT, 0.9f)
+                } else {
+                    geraet.swipe(geraet.displayWidth - 80, 190, 80, 190, 10)
+                }
                 geraet.waitForIdle()
                 gefunden = geraet.findObject(By.textContains(werkzeug))
                 versuche++
