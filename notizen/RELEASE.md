@@ -1,26 +1,15 @@
-# Text schwärzen Plus 2.10.62
+# Text schwärzen Plus 2.10.63
 
-## Das Linux-Programm läuft jetzt ab Ubuntu 22.04 und Debian 12
+## Der Bau prüft jetzt, was er wirklich hochgeladen hat
 
-Der Rauchtest im Bau hat es gefunden, bevor es euch traf:
+Neu in dieser Fassung ist nur die Prüfung selbst — am Programm ändert sich nichts.
 
-```
-Failed to load Python shared library 'libpython3.12.so.1.0':
-libm.so.6: version `GLIBC_2.38' not found
-```
-
-Das Bündel war auf einem sehr neuen Bausystem gebaut und verlangte **glibc 2.38**
-(Ubuntu 24.04). Auf Ubuntu 22.04 und Debian 12 startete es nicht.
-
-**Behoben:** Der Linux-Bau läuft auf Ubuntu 22.04 mit dem Python der Distribution. Geprüft in
-Containern beider Verteilungen: 153 561 Bildpunkte geschwärzt, in beiden gleich.
-
-## Der Bau prüft jetzt, was er ausliefert
-
-- Das **fertige** Linux-Paket startet in Containern älterer Verteilungen und muß schwärzen.
+- Das **fertige** Linux-Paket startet in Containern von Ubuntu 22.04 und Debian 12 und muß
+  nachweislich schwärzen.
 - Die **macOS-App** wird im Bau gestartet (vorher nie).
-- **Jede Download-Adresse** der Veröffentlichung und der Homebrew-Einträge wird abgerufen;
-  antwortet eine nicht mit 200, bricht der Bau ab. (Beim ersten Lauf war die Prüfung selbst
-  fehlerhaft — sie fragte ein Feld ab, das es nicht gibt. Behoben.)
+- **Jede Datei der Veröffentlichung** wird nach dem Hochladen abgerufen (HTTP 200, Größe
+  plausibel), ebenso die drei Homebrew-Einträge. Antwortet eine nicht, bricht der Bau ab.
 
-Am Programm selbst ändert sich nichts.
+Diese drei Prüfungen haben beim Einbau zwei echte Fehler gefunden: ein Linux-Bündel, das nur
+ab Ubuntu 24.04 lief, und eine Prüfung, die vor dem Hochladen lief und deshalb nur eine Datei
+sah.

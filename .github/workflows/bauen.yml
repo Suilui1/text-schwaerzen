@@ -1002,50 +1002,6 @@ jobs:
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
             --jq '[.assets[].name] | join(", ")'
 
-      # ALLE DOWNLOAD-ADRESSEN PRÜFEN (3.12.2026). Anlaß: Der Text-Cask im Homebrew-Tap
-      # zeigte auf v2.10.49, deren Veröffentlichung längst gelöscht war — »brew install«
-      # lief in einen 404. Das fand ein Nutzer, keine Prüfung. Hier wird jede Adresse
-      # abgerufen, bevor der Lauf grün endet.
-      - name: Alle Download-Adressen prüfen
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          echo "=== Dateien dieser Veröffentlichung"
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
-            --jq '.assets[] | "\(.name)|\(.url)"' | while IFS='|' read -r name url; do
-              [ -n "$url" ] || { echo "FEHLER: $name hat keine Adresse"; exit 1; }
-              code=$(curl -sL --max-time 120 -o /dev/null -w "%{http_code}" "$url")
-              groesse=$(curl -sIL "$url" | awk 'tolower($0) ~ /^content-length:/ {gsub("\r",""); print $2}' | tail -1)
-              printf "  %-46s HTTP %s · %s Bytes\n" "$name" "$code" "${groesse:-?}"
-              [ "$code" = "200" ] || { echo "FEHLER: $name antwortet $code"; exit 1; }
-              [ "${groesse:-0}" -gt 1000 ] || { echo "FEHLER: $name ist zu klein"; exit 1; }
-            done
-          echo "=== Casks im Homebrew-Tap"
-          python3 - <<'PY'
-          import re, subprocess, sys, urllib.request
-          tap = ("text-schwaerzen-plus", "jamman-card-tool", "i-see-logic-pro")
-          schlecht = 0
-          for cask in tap:
-              roh = urllib.request.urlopen(
-                  "https://raw.githubusercontent.com/Suilui1/homebrew-tap/master/Casks/%s.rb" % cask,
-                  timeout=30).read().decode("utf-8", "replace")
-              version = (re.search(r'version "([^"]+)"', roh) or [None, "?"])[1]
-              for muster in re.findall(r'url "([^"]+)"', roh):
-                  adresse = muster.replace("#{version}", version)
-                  if not adresse.startswith("http"):
-                      continue
-                  code = subprocess.run(["curl", "-sL", "-o", "/dev/null", "-w", "%{http_code}",
-                                         "--max-time", "60", adresse],
-                                        capture_output=True, text=True).stdout.strip()
-                  print("  %-24s %-10s HTTP %s" % (cask, version, code))
-                  if code != "200":
-                      print("  FEHLER: %s zeigt auf eine Adresse, die %s antwortet" % (cask, code))
-                      schlecht += 1
-          sys.exit(1 if schlecht else 0)
-          PY
-          echo "Alle Adressen erreichbar"
-
       - name: Alte Veröffentlichungen aufräumen
         # Regel (1.12.2026, Julius: »und immer release aufräumen, nur wichtiges behalten«):
         # Bleiben die neueste und die Meilensteine aus .github/meilensteine.txt; alles
@@ -1108,6 +1064,50 @@ jobs:
 
       # Nach der Veröffentlichung die Zwischenpakete löschen. Sie liegen jetzt am
       # Release (dort kostenlos) — als Artefakte zählen sie gegen das Kontingent.
+      # ALLE DOWNLOAD-ADRESSEN PRÜFEN (3.12.2026). Anlaß: Der Text-Cask im Homebrew-Tap
+      # zeigte auf v2.10.49, deren Veröffentlichung längst gelöscht war — »brew install«
+      # lief in einen 404. Das fand ein Nutzer, keine Prüfung. Hier wird jede Adresse
+      # abgerufen, bevor der Lauf grün endet.
+      - name: Alle Download-Adressen prüfen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          echo "=== Dateien dieser Veröffentlichung"
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | "\(.name)|\(.url)"' | while IFS='|' read -r name url; do
+              [ -n "$url" ] || { echo "FEHLER: $name hat keine Adresse"; exit 1; }
+              code=$(curl -sL --max-time 120 -o /dev/null -w "%{http_code}" "$url")
+              groesse=$(curl -sIL "$url" | awk 'tolower($0) ~ /^content-length:/ {gsub("\r",""); print $2}' | tail -1)
+              printf "  %-46s HTTP %s · %s Bytes\n" "$name" "$code" "${groesse:-?}"
+              [ "$code" = "200" ] || { echo "FEHLER: $name antwortet $code"; exit 1; }
+              [ "${groesse:-0}" -gt 1000 ] || { echo "FEHLER: $name ist zu klein"; exit 1; }
+            done
+          echo "=== Casks im Homebrew-Tap"
+          python3 - <<'PY'
+          import re, subprocess, sys, urllib.request
+          tap = ("text-schwaerzen-plus", "jamman-card-tool", "i-see-logic-pro")
+          schlecht = 0
+          for cask in tap:
+              roh = urllib.request.urlopen(
+                  "https://raw.githubusercontent.com/Suilui1/homebrew-tap/master/Casks/%s.rb" % cask,
+                  timeout=30).read().decode("utf-8", "replace")
+              version = (re.search(r'version "([^"]+)"', roh) or [None, "?"])[1]
+              for muster in re.findall(r'url "([^"]+)"', roh):
+                  adresse = muster.replace("#{version}", version)
+                  if not adresse.startswith("http"):
+                      continue
+                  code = subprocess.run(["curl", "-sL", "-o", "/dev/null", "-w", "%{http_code}",
+                                         "--max-time", "60", adresse],
+                                        capture_output=True, text=True).stdout.strip()
+                  print("  %-24s %-10s HTTP %s" % (cask, version, code))
+                  if code != "200":
+                      print("  FEHLER: %s zeigt auf eine Adresse, die %s antwortet" % (cask, code))
+                      schlecht += 1
+          sys.exit(1 if schlecht else 0)
+          PY
+          echo "Alle Adressen erreichbar"
+
       - name: Zwischenpakete löschen
         if: always()
         env:
