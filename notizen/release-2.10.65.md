@@ -1,4 +1,4 @@
-# Text schwärzen Plus 2.10.64
+# Text schwärzen Plus 2.10.65
 
 ## Die Gerätetests im Bau waren unsichtbar — jetzt zählen sie
 

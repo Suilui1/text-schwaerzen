@@ -1,4 +1,4 @@
-# Text schwärzen Plus 2.10.64
+# Text schwärzen Plus 2.10.65
 
 ## The device tests in the build were invisible — now they count
 

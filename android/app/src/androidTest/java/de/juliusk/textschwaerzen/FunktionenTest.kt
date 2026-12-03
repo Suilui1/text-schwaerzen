@@ -316,8 +316,11 @@ class FunktionenTest {
             // (1.12.2026: »Werkzeug fehlt: Stempel« im Bau).
             var gefunden = geraet.findObject(By.textContains(werkzeug))
             var versuche = 0
-            while (gefunden == null && versuche < 4) {
-                geraet.swipe(900, 190, 120, 190, 15)
+            // 3.12.2026: Sechs Werkzeuge in der rollenden Leiste — vier Wische reichten auf
+            // dem Bau-Emulator nicht bis zum letzten (»Werkzeug fehlt: Verwischen«), obwohl
+            // es vorhanden ist. Jetzt mehr und längere Wische.
+            while (gefunden == null && versuche < 12) {
+                geraet.swipe(1000, 190, 60, 190, 10)
                 geraet.waitForIdle()
                 gefunden = geraet.findObject(By.textContains(werkzeug))
                 versuche++
