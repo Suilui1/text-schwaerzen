@@ -1064,6 +1064,20 @@ jobs:
 
       # Nach der Veröffentlichung die Zwischenpakete löschen. Sie liegen jetzt am
       # Release (dort kostenlos) — als Artefakte zählen sie gegen das Kontingent.
+      # CASK FORTSCHREIBEN (3.12.2026, Weg A). Die Aufräumregel behält nur die neueste
+      # Veröffentlichung — der Cask zeigte danach auf die gelöschte Vorgängerfassung und
+      # `brew install` lief in einen 404. Hier wird er VOR der Adressprüfung fortgeschrieben.
+      # Fehlt das Geheimnis TAP_TOKEN, bricht der Bau nicht ab, aber die Adressprüfung
+      # danach schlägt an — laut statt still.
+      - name: Homebrew-Cask fortschreiben
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+        run: |
+          set -e
+          python3 tools/cask_aktualisieren.py --cask text-schwaerzen-plus \
+            --version "${GITHUB_REF_NAME#v}" \
+            --url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/Text-schwaerzen-macos.dmg"
+
       # ALLE DOWNLOAD-ADRESSEN PRÜFEN (3.12.2026). Anlaß: Der Text-Cask im Homebrew-Tap
       # zeigte auf v2.10.49, deren Veröffentlichung längst gelöscht war — »brew install«
       # lief in einen 404. Das fand ein Nutzer, keine Prüfung. Hier wird jede Adresse
