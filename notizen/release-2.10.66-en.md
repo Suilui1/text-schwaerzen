@@ -18,3 +18,11 @@ also hid a real failure.
   only, **report with failures** = build error.
 
 Nothing changes in the program itself.
+
+## How this release was checked
+
+- **18 unit tests** check the rules and helpers of the program.
+- **Android:** 11 device tests on a real emulator, 78 dialog checks, 761 interface texts in eight languages.
+- **Linux:** the finished package starts in Ubuntu 22.04 and Debian 12 and has to work for real.
+- **macOS and Windows:** the finished package is started and has to change pixels.
+- **Every download file** is fetched after the upload; if one does not answer, the release is not published.

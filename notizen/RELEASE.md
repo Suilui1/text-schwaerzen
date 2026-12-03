@@ -18,3 +18,11 @@ macht. Dadurch blieb auch ein echter Fehlschlag unsichtbar.
   Warnung, **Bericht mit Fehlschlägen** = Baufehler.
 
 Am Programm selbst ändert sich nichts.
+
+## Wie diese Fassung geprüft wurde
+
+- **18 Einzeltests** prüfen die Regeln und Helfer des Programms.
+- **Android:** 11 Gerätetests auf einem echten Emulator, 78 Dialogprüfungen, 761 Anzeigetexte in acht Sprachen.
+- **Linux:** das fertige Paket startet in Ubuntu 22.04 und Debian 12 und muß nachweislich wirken.
+- **macOS und Windows:** das fertige Paket wird gestartet und muß Bildpunkte ändern.
+- **Jede Download-Datei** wird nach dem Hochladen abgerufen; antwortet eine nicht, wird die Fassung nicht ausgeliefert.
