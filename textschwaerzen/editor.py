@@ -20,11 +20,11 @@ from .markieren import ARTEN, PFEIL_STILE, STEMPEL, STILE, Form, baue_pdf, speic
 
 WAHL_FARBEN = {"Schwarz": (0, 0, 0), "Rot": (200, 30, 30), "Gelb": (255, 235, 0),
               "Blau": (30, 90, 200), "Grün": (20, 140, 60), "Weiß": (255, 255, 255)}
-FARBEN = {"kasten": (0, 0, 0), "markieren": (255, 235, 0), "unterstreichen": (0, 0, 0),
+FARBEN = {"schwaerzen": (0, 0, 0), "kasten": (0, 0, 0), "markieren": (255, 235, 0), "unterstreichen": (0, 0, 0),
           "durchstreichen": (200, 30, 30), "linie": (0, 0, 0), "pfeil": (30, 90, 200),
           "ellipse": (200, 30, 30), "text": (200, 30, 30), "stempel": (200, 30, 30),
           "verwischen": (0, 0, 0)}
-ANZEIGE = {"kasten": "#000000", "markieren": "#ffeb00", "unterstreichen": "#000000",
+ANZEIGE = {"schwaerzen": "#000000", "kasten": "#000000", "markieren": "#ffeb00", "unterstreichen": "#000000",
            "durchstreichen": "#c81e1e", "linie": "#000000", "pfeil": "#1e5ac8",
            "ellipse": "#c81e1e", "text": "#c81e1e", "stempel": "#c81e1e",
            "verwischen": "#777777"}
@@ -320,7 +320,9 @@ class Editor:
                  (getattr(self, "feld_groesse", None), self.werkzeug in ("text", "stempel")),
                  # Farbe wirkt überall außer beim Verwischen; die Dicke nur bei Strichen
                  # und Rahmen (Text und Stempel haben ihre Schriftgröße).
-                 (getattr(self, "feld_farbe", None), self.werkzeug != "verwischen"),
+                 # Schwärzen und Verwischen haben keine Farbwahl (5.12.2026).
+                 (getattr(self, "feld_farbe", None),
+                  self.werkzeug not in ("verwischen", "schwaerzen")),
                  (getattr(self, "feld_dicke", None),
                   self.werkzeug in ("kasten", "linie", "pfeil", "ellipse", "unterstreichen",
                                     "durchstreichen")),

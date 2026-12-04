@@ -1704,6 +1704,14 @@ class App:
         """
         fenster, rahmen = self._dialog(titel)
         fenster.resizable(False, False)
+        # Auf Windows erschien die Rückfrage HINTER dem Hauptfenster (Julius, 5.12.2026:
+        # »es läßt sich nicht bearbeiten weil dialog hinter dem fenster«). Deshalb: erst
+        # fertig zeichnen, dann nach vorn holen, den Fokus nehmen und kurz über allem halten.
+        fenster.update_idletasks()
+        fenster.lift()
+        fenster.focus_force()
+        fenster.attributes("-topmost", True)
+        fenster.after(400, lambda: fenster.attributes("-topmost", False))
         fenster.grab_set()
         wahl: list[str | None] = [None]
         self._klein(rahmen, titel, gross=True).pack(anchor="w", pady=(0, 2))
