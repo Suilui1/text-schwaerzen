@@ -92,6 +92,21 @@ def tesseract_pfad() -> str:
     return pfad
 
 
+def _umgebung() -> dict:
+    """Umgebung für fremde Programme (Tesseract, Vision-Helfer).
+
+    Anlaß 5.12.2026 (auf Ubuntu gemessen): Im PyInstaller-Paket setzt der Starter
+    LD_LIBRARY_PATH auf seine entpackten Bibliotheken. Ein damit gestartetes
+    SYSTEM-Tesseract kann an fremden Bibliotheken scheitern — und die App meldete dann
+    still »nichts Sensibles gefunden«. Deshalb starten fremde Programme ohne diese Pfade.
+    """
+    umgebung = dict(os.environ)
+    for name in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "DYLD_FRAMEWORK_PATH",
+                 "DYLD_LIBRARY_PATH_FRAMEWORKS"):
+        umgebung.pop(name, None)
+    return umgebung
+
+
 def vision_helfer() -> str | None:
     """Liegt der Vision-Helfer bereit? (macOS; im Paket mitgeliefert)
 
@@ -126,7 +141,8 @@ def _erkenne_mit_vision(helfer: str, bildpfad: Path) -> list[Wort]:
     """Wortkästen von Apple Vision in das Format der App umrechnen."""
     from PIL import Image
 
-    lauf = subprocess.run([helfer, "--worte", str(bildpfad)], capture_output=True)
+    lauf = subprocess.run([helfer, "--worte", str(bildpfad)], capture_output=True,
+                          env=_umgebung())
     if lauf.returncode != 0:
         meldung = lauf.stderr.decode("utf-8", errors="replace").strip()
         raise TesseractFehlt("Die Texterkennung (Vision) ist gescheitert: %s"
@@ -164,7 +180,7 @@ def erkenne_worte(bildpfad: Path | str, sprache: str = "deu", psm: int = 3) -> l
         return _erkenne_mit_vision(helfer, bildpfad)
     lauf = subprocess.run(
         [tesseract_pfad(), str(bildpfad), "stdout", "-l", sprache, "--psm", str(psm), "tsv"],
-        capture_output=True,
+        capture_output=True, env=_umgebung(),
     )
     if lauf.returncode != 0:
         # NICHT STILL LEER ZURÜCKGEBEN (1.12.2026). Genau das war der Fehler: Im
@@ -236,10 +252,15 @@ def erkenne_zeilen(bildpfad: Path | str, sprache: str = "deu") -> list[Wort]:
         return _zeilen_aus_woertern(_erkenne_mit_vision(helfer, bildpfad))
     lauf = subprocess.run(
         [tesseract_pfad(), str(bildpfad), "stdout", "-l", sprache, "--psm", "3", "tsv"],
-        capture_output=True,
+        capture_output=True, env=_umgebung(),
     )
     if lauf.returncode != 0:
-        return []
+        # NICHT still leer zurückgeben (5.12.2026): Genau das ließ die App auf Ubuntu
+        # »nichts Sensibles gefunden« melden, obwohl Tesseract scheiterte. Jetzt mit Grund.
+        meldung = lauf.stderr.decode("utf-8", errors="replace").strip()
+        raise TesseractFehlt(
+            "Die Texterkennung ist gescheitert (Tesseract, Rückgabe %d).\n%s"
+            % (lauf.returncode, meldung[:400] or "(keine Meldung von Tesseract)"))
     zeilen: dict[tuple[int, int, int], list[Wort]] = {}
     for zeile in lauf.stdout.decode("utf-8", errors="replace").splitlines()[1:]:
         felder = zeile.split("\t")
