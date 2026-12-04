@@ -1,4 +1,4 @@
-# Text schwärzen Plus 2.10.68
+# Text schwärzen Plus 2.10.69
 
 ## Die App läuft wieder auf Intel-Macs
 
