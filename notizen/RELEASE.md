@@ -1,28 +1,26 @@
-# Text schwärzen Plus 2.10.67
+# Text schwärzen Plus 2.10.68
 
-## Die Gerätetests im Bau waren unsichtbar — jetzt zählen sie
+## Die App läuft wieder auf Intel-Macs
 
-Seit mindestens vier Fassungen lief ein Android-Test im Bau **fehl**, ohne daß es jemand sah:
-Der Schritt hatte »Fehler erlauben«, damit ein nicht startender Emulator den Bau nicht rot
-macht. Dadurch blieb auch ein echter Fehlschlag unsichtbar.
+Die zuletzt ausgelieferte Fassung war **nur für Apple Silicon** gebaut. Auf einem Intel-Mac
+verweigerte macOS den Start: „… auf diesem Mac nicht unterstützt". Die 2.9.0 lief dort noch —
+seitdem war der Intel-Teil verlorengegangen.
 
-**Gefunden und behoben:**
+Diese Fassung ist **wieder universell**: `x86_64 arm64`, geprüft direkt vom Image.
 
-- Der Test **»Vorschau trifft die Marke«** scheiterte seit mindestens 2.10.50. Ursache war der
-  **Test selbst**: er übergab das Rechteck des ganzen Bildes statt das der Marke. Die App rechnet
-  richtig. Der Test rechnet jetzt genauso wie die App.
-- Der Test der Werkzeugleiste erwartete »Farbe« in der Leiste. Seit »Farbe« im
-  Markieren-Dialog sitzt, gehört sie dorthin — der Test prüft jetzt beides: die sechs Werkzeuge
-  der Leiste und die Farbwahl im Dialog.
-- Der Bau wertet den Testbericht jetzt aus: **kein Bericht** (Emulator startet nicht) = nur
-  Warnung, **Bericht mit Fehlschlägen** = Baufehler.
+## Drei Selbsttests, unabhängig voneinander
 
-Am Programm selbst ändert sich nichts.
+- **macOS-App** (`selbsttest/selbsttest_macos.py`): Architektur, Signatur, Wirkung (gezielt und
+  alles), Standfestigkeit, Fehlerfall — gegen ein Prüfbild, Bildpunkt für Bildpunkt verglichen.
+- **Android** (`selbsttest/selbsttest_android.sh`): Bau, JVM-Tests, Gerätetests auf dem
+  Emulator, Start und Absturzprüfung, Bildschirmfoto.
+- **Python/Tk** (`selbsttest/selbsttest_python.sh`, macOS/Windows/Linux): alle vier Modi, jede
+  Ausgabe gegen die Quelle geprüft.
 
-## Wie diese Fassung geprüft wurde
+## Behoben
 
-- **18 Einzeltests** prüfen die Regeln und Helfer des Programms.
-- **Android:** 11 Gerätetests auf einem echten Emulator, 78 Dialogprüfungen, 761 Anzeigetexte in acht Sprachen.
-- **Linux:** das fertige Paket startet in Ubuntu 22.04 und Debian 12 und muß nachweislich wirken.
-- **macOS und Windows:** das fertige Paket wird gestartet und muß Bildpunkte ändern.
-- **Jede Download-Datei** wird nach dem Hochladen abgerufen; antwortet eine nicht, wird die Fassung nicht ausgeliefert.
+- **`WindowLeaked`:** Ein Dialog konnte auf einer bereits beendeten Ansicht erscheinen.
+- **Gerätetests** waren sprachabhängig (der Emulator stand auf Französisch) und prüften den
+  Editor, ohne auf ihn zu warten.
+- **Bau-Skript:** Es schrieb die Fassung fest auf 2.9.0, rief den Kopflauf mit `--bild` statt
+  `--test` auf und baute nach `Text schwärzen.app` — ohne „Plus".
