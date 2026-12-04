@@ -258,8 +258,10 @@ jobs:
             --icon "$SYMBOL" \
             --add-data "vorlage/icon.png:." \
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client \
+            --hidden-import pytesseract \
             --collect-data certifi \
-            --add-data "tessdata:tessdata" start.py
+            --add-data "tessdata:tessdata" \
+            $EXTRA start.py
 
       - name: Zusammenpacken (Windows)
         if: matrix.system == 'windows'

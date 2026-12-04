@@ -198,6 +198,14 @@ def main():
         else:
             schlecht("nicht lesbares Bild wurde nicht abgelehnt")
 
+    # 10b. Selbsttest des Programms (4.12.2026): Fassung, Bauarten, Schwärzen — im Programm
+    lauf = subprocess.run([binary, "--selbsttest"], capture_output=True, text=True)
+    if lauf.returncode == 0 and "alles in Ordnung" in lauf.stdout:
+        gut("Selbsttest des Programms: %s" % [z for z in lauf.stdout.splitlines() if z.startswith("ok")][-1].strip())
+    else:
+        schlecht("Selbsttest des Programms meldet einen Befund: %s"
+                 % " | ".join(z for z in lauf.stdout.splitlines() if z.startswith("FEHL"))[:160])
+
     # 11. Blinde Flecken benennen
     sag("  [Hinweis] Nicht geprüft: PDF-Schwärzung und »nur markierte Wörter« — beide")
     sag("            laufen nur über die Oberfläche, nicht über --test.")

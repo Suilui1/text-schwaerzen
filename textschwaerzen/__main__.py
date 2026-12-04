@@ -185,6 +185,9 @@ def starte_oberflaeche() -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--selbsttest":
+        from .selbsttest import haupt
+        sys.exit(haupt())
     if len(sys.argv) > 1 and sys.argv[1] in ("--bild", "--pdf", "--text", "--updatepruefung",
                                              "--help", "-h"):
         sys.exit(befehlszeile(sys.argv[1:]))

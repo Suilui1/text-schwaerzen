@@ -53,6 +53,7 @@ TEXTE = {
     "keine_letzte": "Noch keine Datei geöffnet",
     "k_text": "Textdatei schwärzen",
     "k_info": "Info",
+    "k_selbsttest": "Selbsttest…",
     "k_entfernen": "Aus Liste entfernen",
     "k_update": "Auf Update prüfen",
     "update_titel": "Update-Prüfung",
@@ -126,6 +127,7 @@ TEXTE = {
     "keine_letzte": "No file opened yet",
     "k_text": "Redact a text file",
     "k_info": "Info",
+    "k_selbsttest": "Self-test…",
     "k_entfernen": "Remove from list",
     "k_update": "Check for update",
     "update_titel": "Update check",
@@ -200,6 +202,7 @@ TEXTE["fr"] = {
     "keine_letzte": "Aucun fichier ouvert pour l'instant",
     "k_text": "Masquer un fichier texte",
     "k_info": "Infos",
+    "k_selbsttest": "Autotest…",
     "k_entfernen": "Retirer de la liste",
     "k_update": "Vérifier la mise à jour",
     'update_titel': 'Vérification de mise à jour',
@@ -273,6 +276,7 @@ TEXTE["es"] = {
     "keine_letzte": "Todavía no se ha abierto ningún archivo",
     "k_text": "Ocultar un archivo de texto",
     "k_info": "Información",
+    "k_selbsttest": "Autoprueba…",
     "k_entfernen": "Quitar de la lista",
     "k_update": "Buscar actualización",
     'update_titel': 'Comprobación de actualización',
@@ -346,6 +350,7 @@ TEXTE["zh"] = {
     "keine_letzte": "还没有打开过文件",
     "k_text": "遮蔽文本文件",
     "k_info": "信息",
+    "k_selbsttest": "自检…",
     "k_entfernen": "从列表中移除",
     "k_update": "检查更新",
     'update_titel': '更新检查',
@@ -419,6 +424,7 @@ TEXTE["it"] = {
     'keine_letzte': 'Nessun file aperto',
     'k_text': 'Oscurare file di testo',
     'k_info': 'Info',
+    'k_selbsttest': "Autotest…",
     'k_entfernen': "Rimuovi dall'elenco",
     'k_update': 'Verifica aggiornamenti',
     'update_titel': 'Verifica aggiornamenti',
@@ -492,6 +498,7 @@ TEXTE["pt"] = {
     'keine_letzte': 'Nenhum arquivo aberto',
     'k_text': 'Tarjar arquivo de texto',
     'k_info': 'Info',
+    'k_selbsttest': "Autoteste…",
     'k_entfernen': 'Remover da lista',
     'k_update': 'Verificar atualização',
     'update_titel': 'Verificação de atualização',
@@ -565,6 +572,7 @@ TEXTE["ja"] = {
     'keine_letzte': '開いたファイルはまだありません',
     'k_text': 'テキストファイルを黒塗り',
     'k_info': '情報',
+    'k_selbsttest': "自己診断…",
     'k_entfernen': '一覧から削除',
     'k_update': '更新を確認',
     'update_titel': '更新の確認',
@@ -901,6 +909,13 @@ class App:
                              command=self.info_zeigen)
         info.pack(anchor="w", pady=(6, 0))
 
+        # Selbsttest (4.12.2026): Julius — »selbsttest taucht nirgendwo auf«. Er prüft
+        # Fassung, Bauart, Texterkennung, Schwärzen und die mitgelieferten Bibliotheken
+        # und zeigt den Befund im Fenster — ohne Konsole, ohne zweites Programm.
+        selbst = g.RunderKnopf(rahmen, text=self.t.get("k_selbsttest", "Selbsttest…"),
+                               command=self.selbsttest_zeigen)
+        selbst.pack(anchor="w", pady=(4, 0))
+
         # Fenstergröße aus dem Inhalt ableiten. `geometry("")` allein genügte nicht:
         # auf Windows blieb „Abbrechen" weiter abgeschnitten (Bild vom 24.11.2026),
         # weil das Fenster seine angeforderte Größe nicht übernahm. Deshalb ausdrücklich
@@ -986,6 +1001,21 @@ class App:
     def _knopf(self, rahmen, text: str, befehl, haupt: bool = False, breite=None):
         from . import gestaltung as g
         return g.RunderKnopf(rahmen, text=text, command=befehl, haupt=haupt, breite=breite)
+
+    def selbsttest_zeigen(self) -> None:
+        """Führt den Selbsttest aus und zeigt jede Zeile im Fenster."""
+        from . import gestaltung as g
+        from .selbsttest import pruefe
+        try:
+            zeilen = pruefe()
+        except Exception as fehler:  # noqa: BLE001 — ein Selbsttest darf nie abstürzen
+            zeilen = ["FEHL  Selbsttest nicht ausführbar: %s" % fehler]
+        fenster, rahmen = self._dialog(self.t.get("k_selbsttest", "Selbsttest…"))
+        tk.Label(rahmen, text="\n".join(zeilen), bg=g.FARBE_HINTERGRUND,
+                 fg=g.FARBE_SCHRIFT, font=g.schrift(10), justify="left",
+                 anchor="w").pack(anchor="w", pady=(0, 8))
+        g.RunderKnopf(rahmen, text=self.t.get("k_schliessen", "Schließen"),
+                      command=fenster.destroy).pack(anchor="e")
 
     def info_zeigen(self) -> None:
         """Zeigt Fassung, Fähigkeiten und Grenzen — in der gewählten Sprache."""
