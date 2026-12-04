@@ -74,11 +74,20 @@ def pruefe() -> list[str]:
     ok("Bauart: %s · %s · Python %s" % (platform.system(), platform.machine(),
                                         platform.python_version()))
 
-    # Texterkennung: Tesseract oder (auf macOS) Apple Vision
-    from .erkennung import vision_helfer
+    # Texterkennung: Tesseract (auch der mitgelieferte) oder auf macOS Apple Vision.
+    # WICHTIG (5.12.2026, auf Windows gemessen): tesseract_pfad() sucht AUCH neben dem
+    # Programm — im Paket liegt tesseract/tesseract.exe mit tessdata. Die frühere Fassung
+    # fragte nur shutil.which() und meldete deshalb auf Windows fälschlich »fehlt«.
+    from .erkennung import TesseractFehlt, tesseract_pfad, vision_helfer
 
-    tesseract = shutil.which("tesseract")
     vision = vision_helfer()
+    tesseract = None
+    try:
+        tesseract = tesseract_pfad()
+    except TesseractFehlt:
+        tesseract = None
+    except Exception:
+        tesseract = None
     if tesseract:
         ok("Texterkennung: %s" % tesseract)
     elif vision:
@@ -111,8 +120,7 @@ def pruefe() -> list[str]:
                 fehl("Schwärzen scheiterte: %s" % fehler)
 
     # Abhängigkeiten, die im Paket fehlen könnten
-    for modul, name in (("PIL", "Bildbibliothek"), ("pytesseract", "Tesseract-Anbindung"),
-                        ("fitz", "PDF (PyMuPDF)"), ("certifi", "Zertifikate")):
+    for modul, name in (("PIL", "Bildbibliothek"), ("fitz", "PDF (PyMuPDF)"), ("certifi", "Zertifikate")):
         try:
             __import__(modul)
             ok("%s vorhanden" % name)
