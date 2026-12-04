@@ -145,6 +145,10 @@ class MarkierActivity : Activity() {
                 textSize = 13f
                 setPadding(24, 18, 24, 18)
                 setOnClickListener {
+                    // Diagnose (4.12.2026): Der Gerätetest findet die Farbwahl im
+                    // Markieren-Dialog nicht. Diese Zeile zeigt im Protokoll, ob der
+                    // Klick überhaupt ankommt — ohne sie rät man.
+                    android.util.Log.i("Selbsttest", "Werkzeugklick: $wert")
                     when (wert) {
                         "pfeil" -> pfeilWaehlen()
                         "text" -> textStilWaehlen()

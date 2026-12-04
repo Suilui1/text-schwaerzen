@@ -193,6 +193,14 @@ object Darstellung {
 class PalettenDialog(context: Context) : android.app.AlertDialog.Builder(context) {
 
     override fun show(): android.app.AlertDialog {
+        // Schutz (4.12.2026): Ist die Activity schon beendet (Drehen, Sprachwechsel,
+        // Zurück), wirft das Anzeigen eines Dialogs »WindowLeaked« — im Protokoll des
+        // Emulators sah man genau das: »MainActivity has leaked window DecorView«.
+        // Ein Dialog auf einer toten Activity nützt niemandem, also lieber gar nicht.
+        val aktivitaet = context as? android.app.Activity
+        if (aktivitaet != null && (aktivitaet.isFinishing || aktivitaet.isDestroyed)) {
+            return create()
+        }
         // erst bauen, dann färben, DANN anzeigen: `setOnShowListener` nach `show()`
         // zu setzen brachte nichts — der Zuhörer wurde nie aufgerufen (29.11.2026,
         // die Knöpfe blieben in der Plattformfarbe).

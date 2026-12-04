@@ -343,14 +343,32 @@ class FunktionenTest {
         // 3.12.2026: »textContains« traf auch die Statuszeile unten (»Werkzeug: …«) — der
         // Klick landete dort und der Dialog ging nie auf. Jetzt wird der KNOPF gesucht
         // (Klasse enthält »Button«) und auf den Dialog GEWARTET, statt sofort zu suchen.
-        geraet.swipe(geraet.displayWidth - 80, 190, 80, 190, 10)
-        geraet.swipe(geraet.displayWidth - 80, 190, 80, 190, 10)
+        // Nach RECHTS wischen (4.12.2026): Die Leiste beginnt bei »Markieren…«. Ein Wischen
+        // nach links schob sie aus dem Bild, der Klick traf nichts — im Protokoll stand
+        // danach kein »Werkzeugklick: markieren«. Rechts herum liegt sie wieder vorn.
+        geraet.swipe(80, 190, geraet.displayWidth - 80, 190, 10)
+        geraet.swipe(80, 190, geraet.displayWidth - 80, 190, 10)
         val markieren = geraet.findObjects(By.textContains("Markieren"))
             .firstOrNull { (it.className ?: "").contains("Button") }
         assertNotNull("»Markieren« nicht als Knopf gefunden", markieren)
-        markieren!!.click()
+        // Auf den SICHTBAREN Teil klicken (4.12.2026): Die Werkzeugleiste ist breiter als der
+        // Bildschirm; nach dem Wischen liegt »Markieren…« am linken Rand, sein Mittelpunkt
+        // aber außerhalb — der Klick ging ins Leere und der Dialog öffnete nie.
+        val sichtbar = markieren!!.visibleCenter
+        geraet.click(sichtbar.x, sichtbar.y)
         val farbeDa = geraet.wait(
             androidx.test.uiautomator.Until.hasObject(By.textContains("Farbe")), 6000)
+        if (!farbeDa) {
+            // Befund festhalten statt nur zu scheitern (4.12.2026): Bild und sichtbare
+            // Texte zeigen, ob der Dialog offen ist und was er anbietet.
+            val foto = File(androidx.test.platform.app.InstrumentationRegistry
+                .getInstrumentation().targetContext.cacheDir, "funktionen-fehler.png")
+            geraet.takeScreenshot(foto)
+            android.util.Log.i("Selbsttest", "Fehlerfoto: ${foto.absolutePath} (${foto.length()} Bytes)")
+            val texte = geraet.findObjects(By.text(java.util.regex.Pattern.compile(".+")))
+                .mapNotNull { it.text }.take(20)
+            android.util.Log.i("Selbsttest", "Sichtbare Texte: " + texte.joinToString(" | "))
+        }
         assertTrue("Farbwahl fehlt im Markieren-Dialog", farbeDa)
         println("  ok    Farbwahl im Markieren-Dialog vorhanden")
         schliesseDialog()

@@ -56,7 +56,11 @@ class DrehenTest {
             .putExtra("datei", bild.absolutePath)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         kontext.startActivity(absicht)
-        assertTrue("Editor öffnet nicht", editorOffen())
+        // WARTEN statt sofort prüfen (4.12.2026): Unter Last braucht der Editor ein bis
+        // zwei Sekunden; die frühere Sofortprüfung machte den Test unzuverlässig.
+        val offen = geraet.wait(Until.hasObject(By.textContains("Fertig")), 10_000) ||
+            geraet.wait(Until.hasObject(By.textContains("Done")), 2_000)
+        assertTrue("Editor öffnet nicht", offen)
         Thread.sleep(1500)
 
         // Ins Querformat drehen und zurück
@@ -101,7 +105,11 @@ class DrehenTest {
             .setClassName(kontext, "$paket.MarkierActivity")
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         kontext.startActivity(absicht)
-        assertTrue("Editor öffnet nicht", editorOffen())
+        // WARTEN statt sofort prüfen (4.12.2026): Unter Last braucht der Editor ein bis
+        // zwei Sekunden; die frühere Sofortprüfung machte den Test unzuverlässig.
+        val offen = geraet.wait(Until.hasObject(By.textContains("Fertig")), 10_000) ||
+            geraet.wait(Until.hasObject(By.textContains("Done")), 2_000)
+        assertTrue("Editor öffnet nicht", offen)
         Thread.sleep(1500)
 
         geraet.setOrientationLeft(); geraet.waitForIdle()
