@@ -124,10 +124,35 @@ def pruefe() -> list[str]:
     return zeilen
 
 
+def bericht_pfad() -> Path:
+    """Wohin der Bericht geschrieben wird, wenn keine Konsole da ist (Windows-Fensterprogramm)."""
+    import sys
+    if getattr(sys, "frozen", False):
+        basis = Path(sys.executable).parent
+    else:
+        basis = Path.cwd()
+    return basis / "selbsttest-bericht.txt"
+
+
 def haupt() -> int:
     zeilen = pruefe()
-    for zeile in zeilen:
-        print(zeile)
+    # Auf Windows läuft das Fensterprogramm OHNE Konsole: sys.stdout ist dort None und
+    # print() würde eine Ausnahme auslösen. Deshalb nur ausgeben, wenn es eine Konsole gibt.
+    import sys as _sys
+    if _sys.stdout is not None:
+        for zeile in zeilen:
+            print(zeile)
+    # Zusätzlich in eine Datei (4.12.2026): Auf Windows läuft das Programm ohne Konsole —
+    # ein print() ist dort unsichtbar. Ohne diese Datei ließe sich der Selbsttest auf einem
+    # Windows-Rechner nicht prüfen.
+    try:
+        bericht_pfad().write_text("\n".join(zeilen) + "\n", encoding="utf-8")
+    except Exception:
+        fallback = Path(tempfile.gettempdir()) / "selbsttest-bericht.txt"
+        try:
+            fallback.write_text("\n".join(zeilen) + "\n", encoding="utf-8")
+        except Exception:
+            pass
     return 0 if zeilen[-1].startswith("Ergebnis: alles") else 1
 
 

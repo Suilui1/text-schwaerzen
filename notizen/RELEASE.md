@@ -1,4 +1,4 @@
-# Text schwärzen Plus 2.10.69
+# Text schwärzen Plus 2.10.70
 
 ## Ein Selbsttest, den man findet
 
