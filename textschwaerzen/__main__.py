@@ -73,6 +73,35 @@ def bericht(ziel: Path, zahlen: dict, sprache: str = "de") -> None:
     schreibe_bericht("  Datei: " + str(ziel))
 
 
+def _melde(text: str) -> None:
+    """Meldet einen Fehler auf stderr — ohne Konsole (Windows, --windowed) still."""
+    try:
+        print("Fehler: " + text, file=sys.stderr)
+    except Exception:
+        pass
+
+
+def befehlszeile_sicher(argumente: list[str]) -> int:
+    """Befehlszeile ausführen und Fehler sauber melden.
+
+    Anlaß 5.12.2026: Bei fehlender Datei endete die Linux-Fassung mit einem
+    Python-Traceback, die Windows-Fassung mit einem blockierenden Fehlerdialog
+    (PyInstaller fängt unbehandelte Ausnahmen so ab). Jetzt: eine Zeile Meldung,
+    Rückgabe 2 — und nichts, was auf einen Klick wartet.
+    """
+    try:
+        return befehlszeile(argumente)
+    except FileNotFoundError as fehler:
+        _melde("Datei nicht gefunden: %s" % (getattr(fehler, "filename", "") or fehler))
+        return 2
+    except (PermissionError, IsADirectoryError) as fehler:
+        _melde("%s: %s" % (type(fehler).__name__, fehler))
+        return 2
+    except Exception as fehler:  # noqa: BLE001 — jede Ursache soll lesbar werden
+        _melde("%s: %s" % (type(fehler).__name__, fehler))
+        return 2
+
+
 def befehlszeile(argumente: list[str]) -> int:
     p = argparse.ArgumentParser(prog="textschwaerzen",
                                 description="Text in Bildern und PDFs schwärzen")
@@ -190,5 +219,5 @@ if __name__ == "__main__":
         sys.exit(haupt())
     if len(sys.argv) > 1 and sys.argv[1] in ("--bild", "--pdf", "--text", "--updatepruefung",
                                              "--help", "-h"):
-        sys.exit(befehlszeile(sys.argv[1:]))
+        sys.exit(befehlszeile_sicher(sys.argv[1:]))
     sys.exit(starte_oberflaeche())

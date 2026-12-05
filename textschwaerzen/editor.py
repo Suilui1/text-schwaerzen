@@ -553,10 +553,15 @@ class Editor:
     def rueckgaengig(self) -> None:
         if self.dokument.formen[self.seite]:
             self.dokument.formen[self.seite].pop()
+            # Die Auswahl mit aufheben: sie zeigte auf die entfernte Form. Ohne das
+            # griff zeichne() ins Leere und warf IndexError (5.12.2026 im Durchklicken
+            # gefunden: zeichnen, dann »Rückgängig« → Absturz).
+            self.auswahl = None
             self.zeichne()
 
     def leeren(self) -> None:
         self.dokument.formen[self.seite].clear()
+        self.auswahl = None
         self.zeichne()
 
     # ---------------------------------------------------------------- Suche

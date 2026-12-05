@@ -1,41 +1,29 @@
-# Text schwärzen Plus 2.10.72
+# Text schwärzen Plus 2.10.73
 
-## Das Werkzeug heißt jetzt »Schwärzen«
+## Rückgängig und Alles löschen arbeiten wieder verläßlich
 
-Bisher stand dort »Kasten«. Das Werkzeug füllt **immer schwarz** und hat **keine Farbwahl** mehr —
-so, wie es das Schwärzen verlangt. »Markieren« deckt das farbige Markieren ab. Auf Android hieß
-das Werkzeug schon immer so; jetzt sind alle Fassungen gleich.
+Wurde eine Markierung entfernt, verschwanden die übrigen Markierungen **vom Bildschirm**,
+blieben aber im Dokument. Wer danach speicherte, bekam ein anderes Bild als das, was zu
+sehen war. Jetzt bleibt die Anzeige bei dem, was gespeichert wird.
 
-Der interne Name bleibt erhalten, damit früher gespeicherte Markierungen gültig bleiben.
+## Fehlende Datei wird klar gemeldet
 
-## Rückfragen kommen nach vorn
+Ein Aufruf auf der Befehlszeile mit einer nicht vorhandenen Datei endete bisher mit einer
+Fehlermeldung aus dem Innern des Programms — unter Linux als langer Ablaufbericht, unter
+Windows als Dialog, der auf einen Klick wartete. Jetzt steht dort **eine** Zeile:
 
-Auf Windows blieb die Rückfrage »Was schwärzen?« hinter dem Hauptfenster und ließ sich nicht
-bedienen. Sie holt sich jetzt nach dem Zeichnen nach vorn und behält ihre Sperre. Dasselbe gilt
-für die vier anderen Dialoge (Text ansehen, Rahmen ziehen, Fortschritt, Schließen).
+    Fehler: Datei nicht gefunden: /pfad/zur/datei
 
-## Texterkennung: auf dem Mac ohne Zusatzinstallation
+und das Programm endet mit der Rückgabe 2. Damit läßt es sich auch in Skripten verwenden,
+ohne daß jemand einen Dialog wegklicken muß.
 
-Auf macOS erkennt Apple Vision (deutsch und englisch) — Tesseract muß dort nicht installiert
-werden. Auf Windows und Linux bleibt es bei Tesseract, das die Pakete mitbringen. Fremde
-Programme starten jetzt mit gesäuberter Umgebung; scheitert die Erkennung, wird der Grund
-**gemeldet** statt verschwiegen.
+## Unverändert
 
-## Selbsttest im Programm
-
-Knopf neben »Info« und Menüpunkt »Ablage → Selbsttest…«. Er prüft Fassung, Bauart,
-Texterkennung, Schwärzen an einem Probebild und die Bibliotheken. Ohne Fenster:
-`--selbsttest`; auf Windows schreibt er zusätzlich `selbsttest-bericht.txt`.
-
-## Behoben in dieser Fassung
-
-- **Linux: der Editor stürzte ab** (`PIL._tkinter_finder` fehlte im Paket) — Bildbearbeitung
-  war dort nicht möglich. Baustufe ergänzt.
-- **macOS-Bündel** trägt jetzt die richtige Fassung (vorher `0.0.0`) und eine saubere Kennung;
-  im Image liegen zwei Apps: Apple Silicon und Intel.
+Texterkennung (Apple Vision auf dem Mac, Tesseract auf Windows und Linux), das Werkzeug
+»Schwärzen« mit fester schwarzer Füllung, der Selbsttest als Knopf und über `--selbsttest`,
+sowie die Paketquelle für Ubuntu (`apt update && apt upgrade`).
 
 ## Nicht geprüft
 
-- Windows und Ubuntu: die Fenster habe ich fotografiert, aber nicht jede Funktion angeklickt.
-- Android: nicht auf einem echten Gerät (nur Emulator, Android 14).
-- Der MacBook (Intel) wird nachgezogen, sobald er wieder läuft.
+- Android: nicht auf einem echten Gerät (nur Emulator).
+- Der Intel-MacBook wird nachgezogen, sobald er wieder läuft.
