@@ -31,11 +31,12 @@ ARTEN = {
     # Farbe steht NICHT mehr im Namen (30.11.2026): Julius — »knopf markieren gelb ist
     # sinnlos, da ich markierungsfarben auswählen kann«. Die Farbe kommt aus dem Feld
     # »Farbe« links neben »Dicke«.
-    # »Schwärzen« als eigenes Werkzeug (5.12.2026). Julius auf Windows: »wo ist schwärzen,
-    # da ist nur kasten«. Kasten füllt in der gewählten Farbe — Schwärzen füllt IMMER
-    # schwarz, ohne Farbwahl. Das ist der Unterschied, den man beim Schwärzen erwartet.
-    "schwaerzen": "Schwärzen",
-    "kasten": "Kasten",
+    # »Schwärzen« statt »Kasten« (5.12.2026). Julius: »kasten funktioniert mit speichern,
+    # sollte aber schwärzen sein in allen versionen, da markieren das schon abdeckt«.
+    # Das Werkzeug füllt IMMER schwarz (keine Farbwahl) — wie auf Android, wo »Schwärzen«
+    # das erste Werkzeug ist. Der Schlüssel bleibt »kasten«, damit alte Markierungen gültig
+    # bleiben; nur der Name und die Farbe ändern sich.
+    "kasten": "Schwärzen",
     "markieren": "Markieren",
     "unterstreichen": "Unterstreichen",
     "durchstreichen": "Durchstreichen",
@@ -153,11 +154,9 @@ def zeichne_formen(bild: Image.Image, formen: list[Form]) -> Image.Image:
         oben, unten = sorted((form.y1, form.y2))
         farbe = (*form.farbe, 255)
 
-        if form.art == "schwaerzen":
-            # Immer schwarz, egal welche Farbe im Feld steht.
+        if form.art == "kasten":
+            # Schwärzen ist immer schwarz (5.12.2026) — egal welche Farbe im Feld steht.
             zeichner.rectangle((links, oben, rechts, unten), fill=(0, 0, 0, 255))
-        elif form.art == "kasten":
-            zeichner.rectangle((links, oben, rechts, unten), fill=farbe)
         elif form.art == "markieren":
             zeichner.rectangle((links, oben, rechts, unten), fill=(*form.farbe, 110))
         elif form.art == "linie":
