@@ -237,6 +237,9 @@ jobs:
           pyinstaller --noconfirm --onefile --windowed --name "Text-schwaerzen-Plus" `
             --icon "vorlage\icon.ico" `
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client `
+            --hidden-import pytesseract `
+            --hidden-import PIL._tkinter_finder `
+            --collect-submodules PIL `
             --collect-data certifi `
             --add-data "vorlage\icon.png;." `
             --add-data "tessdata;tessdata" start.py
@@ -259,6 +262,8 @@ jobs:
             --add-data "vorlage/icon.png:." \
             --hidden-import ssl --hidden-import _ssl --hidden-import http.client \
             --hidden-import pytesseract \
+            --hidden-import PIL._tkinter_finder \
+            --collect-submodules PIL \
             --collect-data certifi \
             --add-data "tessdata:tessdata" \
             $EXTRA start.py

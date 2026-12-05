@@ -25,3 +25,4 @@ android/app/build/
 # Pakete gehören an die Veröffentlichung, nicht ins Repo (über 100 MB nimmt GitHub nicht an).
 Text-schwaerzen-macos.dmg
 Text-schwaerzen-macos.pkg
+.bau-umgebungen/
