@@ -1,35 +1,41 @@
 # Text schwärzen Plus 2.10.72
 
-## Ein Selbsttest, den man findet
+## Das Werkzeug heißt jetzt »Schwärzen«
 
-Bis jetzt gab es Prüfungen nur im Bau — im Programm war keiner zu sehen. Jetzt sitzt er
-**im Fenster**: als Knopf neben »Info« und als Menüpunkt »Ablage → Selbsttest…«.
+Bisher stand dort »Kasten«. Das Werkzeug füllt **immer schwarz** und hat **keine Farbwahl** mehr —
+so, wie es das Schwärzen verlangt. »Markieren« deckt das farbige Markieren ab. Auf Android hieß
+das Werkzeug schon immer so; jetzt sind alle Fassungen gleich.
 
-Er prüft, was sich am laufenden Programm messen läßt, und zeigt das Ergebnis im Fenster
-(mit »Bericht kopieren«): Fassung, Bauart des Programms, die Texterkennung, das Schwärzen
-an einem selbst gezeichneten Probebild — mit Bildpunktvergleich — und die mitgelieferten
-Bibliotheken. Ohne Fenster geht es auch: `--selbsttest` auf der Befehlszeile.
+Der interne Name bleibt erhalten, damit früher gespeicherte Markierungen gültig bleiben.
 
-## Die Mac-App wieder mit ihrem Menü — und auf beiden Mac-Arten
+## Rückfragen kommen nach vorn
 
-Die zuletzt ausgelieferte Mac-Fassung war nur für Apple Silicon gebaut und startete auf
-Intel-Macs nicht. Im Image liegen deshalb **zwei Apps**:
+Auf Windows blieb die Rückfrage »Was schwärzen?« hinter dem Hauptfenster und ließ sich nicht
+bedienen. Sie holt sich jetzt nach dem Zeichnen nach vorn und behält ihre Sperre. Dasselbe gilt
+für die vier anderen Dialoge (Text ansehen, Rahmen ziehen, Fortschritt, Schließen).
 
-- **Text schwärzen Plus (Apple Silicon).app** für M1 bis M4
-- **Text schwärzen Plus (Intel).app** für Intel-Macs
+## Texterkennung: auf dem Mac ohne Zusatzinstallation
 
-Beide haben das gewohnte Fenster: Datei öffnen…, Ergebnis-Ordner wählen…, Zuletzt geöffnet,
-Zuletzt bearbeitet, Sprache (acht Sprachen), Aussehen, Beenden.
+Auf macOS erkennt Apple Vision (deutsch und englisch) — Tesseract muß dort nicht installiert
+werden. Auf Windows und Linux bleibt es bei Tesseract, das die Pakete mitbringen. Fremde
+Programme starten jetzt mit gesäuberter Umgebung; scheitert die Erkennung, wird der Grund
+**gemeldet** statt verschwiegen.
 
-## Texterkennung auf dem Mac ohne Zusatzinstallation
+## Selbsttest im Programm
 
-Auf macOS erkennt **Apple Vision** die Wörter (deutsch und englisch) — Tesseract muß dort
-nicht mehr installiert werden. Auf Windows und Linux bleibt es bei Tesseract, das die
-Pakete mitbringen.
+Knopf neben »Info« und Menüpunkt »Ablage → Selbsttest…«. Er prüft Fassung, Bauart,
+Texterkennung, Schwärzen an einem Probebild und die Bibliotheken. Ohne Fenster:
+`--selbsttest`; auf Windows schreibt er zusätzlich `selbsttest-bericht.txt`.
 
-## Was schon gemessen ist
+## Behoben in dieser Fassung
 
-- Selbsttest auf einem Intel-MacBook: Fassung, Bauart, Vision, Schwärzen (4 % → 47 %),
-  PDF, Zertifikate — ohne Befund.
-- Selbsttest beider Mac-Apps direkt aus dem Image — ohne Befund.
-- Android: versionCode 117, mit dem eigenen Schlüssel signiert.
+- **Linux: der Editor stürzte ab** (`PIL._tkinter_finder` fehlte im Paket) — Bildbearbeitung
+  war dort nicht möglich. Baustufe ergänzt.
+- **macOS-Bündel** trägt jetzt die richtige Fassung (vorher `0.0.0`) und eine saubere Kennung;
+  im Image liegen zwei Apps: Apple Silicon und Intel.
+
+## Nicht geprüft
+
+- Windows und Ubuntu: die Fenster habe ich fotografiert, aber nicht jede Funktion angeklickt.
+- Android: nicht auf einem echten Gerät (nur Emulator, Android 14).
+- Der MacBook (Intel) wird nachgezogen, sobald er wieder läuft.
